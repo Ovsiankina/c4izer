@@ -23,10 +23,10 @@ use crate::worker::{self, ViewRef};
 
 /// An estate of every view kind, roles only: a landscape, two context
 /// views, a container view, a filtered view on the ledger's container
-/// view (which leaves that base out of the view list, P2-314), a
-/// component view, a dynamic view of the shop and an unscoped one, a
-/// deployment view, a custom view of a custom element; `bare` has containers but no view, so
-/// it enters an EDIT-15 default view.
+/// view (both listed, P2-314), a component view, a dynamic view of the
+/// shop and an unscoped one, a deployment view, a custom view of a custom
+/// element; `bare` has containers but no view, so it enters an EDIT-15
+/// default view.
 const ESTATE: &str = r#"workspace "Estate" {
     model {
         staff = person "Operator" "Runs the shop."
@@ -91,11 +91,12 @@ const ESTATE: &str = r#"workspace "Estate" {
 "#;
 
 /// The keys of the map's nodes, in view-list order.
-const KEYS: [&str; 10] = [
+const KEYS: [&str; 11] = [
     "estate",
     "shop-context",
     "ledger-context",
     "shop-containers",
+    "ledger-containers",
     "ledger-front",
     "web-components",
     "checkout",
@@ -338,7 +339,7 @@ fn p4_100_view_map_folds_and_keeps_state() {
 }
 
 /// P4-101: one node per view of the view list, a filtered view's base
-/// and an unwritten default view left out.
+/// included (P2-314), an unwritten default view left out.
 #[test]
 fn p4_101_one_node_per_listed_view() {
     let m = map();
@@ -347,7 +348,7 @@ fn p4_101_one_node_per_listed_view() {
     let sh = Shell::with(ESTATE);
     let listed: Vec<String> = sh.s.views().iter().map(|e| e.view.key()).collect();
     assert_eq!(listed, KEYS, "the view list's views, in its order");
-    assert!(!keys.contains(&"ledger-containers"), "P2-314: the filtered base is not listed");
+    assert!(keys.contains(&"ledger-containers"), "P2-314: the filtered base is listed");
     assert!(!keys.iter().any(|k| k.starts_with("bare")), "no default view node");
 }
 
@@ -440,6 +441,12 @@ fn p4_105_links_follow_the_enter_menu() {
         pair("shop-containers", "web-components"),
         pair("checkout", "web-components"),
         pair("overview", "shop-containers"),
+        // P2-314: the ledger's box enters the filtered view's base from
+        // every view above it that draws the ledger.
+        pair("estate", "ledger-containers"),
+        pair("shop-context", "ledger-containers"),
+        pair("ledger-context", "ledger-containers"),
+        pair("overview", "ledger-containers"),
     ] {
         assert!(links.contains(&expected), "{expected:?} in {links:?}");
     }
@@ -476,9 +483,15 @@ fn p4_107_children_sit_under_their_parent() {
     let mut row2: Vec<_> = m.nodes.iter().filter(|n| n.row == 2).collect();
     row2.sort_by(|a, b| a.column.total_cmp(&b.column));
     let row2: Vec<&str> = row2.iter().map(|n| n.key.as_str()).collect();
-    // Nothing enters a filtered, dynamic or deployment view: they follow
-    // shop-containers (under shop-context) in view-list order.
-    assert_eq!(row2, ["shop-containers", "ledger-front", "checkout", "live"], "parentless nodes last");
+    // shop-containers and ledger-containers both hang under shop-context
+    // (their leftmost drawn parent), in view-list order; nothing enters a
+    // filtered, dynamic or deployment view: they follow, in view-list
+    // order.
+    assert_eq!(
+        row2,
+        ["shop-containers", "ledger-containers", "ledger-front", "checkout", "live"],
+        "parentless nodes last"
+    );
     for row in 0..=4 {
         let mut cols: Vec<f32> = m.nodes.iter().filter(|n| n.row == row).map(|n| n.column).collect();
         cols.sort_by(f32::total_cmp);

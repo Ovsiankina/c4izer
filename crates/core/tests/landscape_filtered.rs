@@ -1463,7 +1463,6 @@ fn p2_8_fixture_renders_every_view() {
         ]
     );
     assert_eq!(parsed.model.default_view_key(), Some("landscape"));
-    assert_eq!(parsed.model.filtered_bases(), ["landscape"]);
     for v in &all.views {
         assert!(export::svg(&v.scene).starts_with("<svg"), "{}", v.scene.key);
     }

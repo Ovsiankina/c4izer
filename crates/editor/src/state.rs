@@ -3230,20 +3230,14 @@ pub fn view_into(model: &Model, element: ElementId) -> Option<ViewRef> {
     })
 }
 
-/// The declared views of the view list (EDIT-8) in its order (P2-716),
+/// The declared views of the view list (EDIT-8) in its order (P2-716):
+/// every declared view, filtered views' bases included (P2-314),
 /// `current` marking the view on screen; the view map's nodes with
 /// `current` `None` (P4-101).
 pub(crate) fn listed_views(model: &Model, current: Option<&ViewRef>) -> Vec<ViewEntry> {
-    // P2-314: a filtered view's base is left out of the list, unless
-    // it is on screen (opened by EDIT-15 or EDIT-16).
-    // TODO(srs): P2-314, EDIT-15/16 opening a base view. DECISION:
-    // reading taken (B landscape-filtered 5): they may open it, and it
-    // shows in the list until another view is opened.
-    let hidden = model.filtered_bases();
     let mut out: Vec<ViewEntry> = model
         .views
         .iter()
-        .filter(|v| !hidden.contains(&v.key.as_str()) || current.is_some_and(|s| s.key() == v.key))
         .map(|v| {
             let view = ViewRef::Declared(v.key.clone());
             ViewEntry {

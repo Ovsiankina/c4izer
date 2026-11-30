@@ -298,13 +298,9 @@ fn cli_2_binary_exit_codes() {
     }
 }
 
-/// P2-314: a view that is the base of a filtered view still renders
-/// (`<baseKey>.svg`), next to the filtered view's own file.
-// TODO(srs): P2-314, `render` on a base view. Reading taken (B
-// landscape-filtered 5): it still writes `<baseKey>.svg`; this test pins
-// it until the owner settles the TODO.
+/// P2-314: a view that is the base of a filtered view renders (<baseKey>.svg), next to the filtered view's own file.
 #[test]
-fn p2_314_cli_still_renders_base_view() {
+fn p2_314_cli_renders_base_view() {
     let dir = Scratch::new("filtered-base");
     let file = dir.file(
         "estate.dsl",

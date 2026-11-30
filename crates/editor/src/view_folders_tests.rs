@@ -20,7 +20,7 @@ use crate::view_folders::{FolderCache, ViewFolder, folder_of, folders};
 use crate::worker::{self, ViewRef};
 
 /// Every folder: views declared out of folder order, a filtered view
-/// whose base (C2) is hidden, an image view of a component (C4) and one
+/// and its base, both C2, an image view of a component (C4) and one
 /// of a system (Other).
 pub(crate) const ESTATE: &str = r#"workspace "Estate" {
     model {
@@ -86,7 +86,7 @@ pub(crate) const ESTATE: &str = r#"workspace "Estate" {
 /// `ESTATE`'s folders and their views, in list order.
 const FOLDERS: [(ViewFolder, &[&str]); 5] = [
     (ViewFolder::C1, &["estate", "shop-context"]),
-    (ViewFolder::C2, &["shop-containers", "ledger-front"]),
+    (ViewFolder::C2, &["shop-containers", "ledger-containers", "ledger-front"]),
     (ViewFolder::C3, &["web-components"]),
     (ViewFolder::C4, &["cart-code"]),
     (ViewFolder::Other, &["checkout", "shop-picture", "live", "board"]),
@@ -219,8 +219,6 @@ fn p5_600_folder_of_each_view_kind() {
             assert_eq!(folder_of(m, &declared(k)), folder, "{k}");
         }
     }
-    // The hidden base of `ledger-front` is a C2 view too.
-    assert_eq!(folder_of(m, &declared("ledger-containers")), ViewFolder::C2);
     // An unwritten default view goes by its kind.
     let scope = m.full_key(m.find_written("web").expect("web")).expect("a key");
     assert_eq!(folder_of(m, &ViewRef::Default { scope, kind: c4rizer_core::model::ViewKind::Component }), ViewFolder::C3);

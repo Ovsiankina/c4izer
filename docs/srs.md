@@ -154,7 +154,7 @@ Every Structurizr feature has a phase; nothing is left unplaced. Built from the 
 | view type | `systemContext <system> [key] [desc]` | 1 | |
 | view type | `container <system> [key] [desc]` | 1 | |
 | view type | `component <container> [key] [desc]` | 1 | |
-| view type | `filtered <baseKey> <include\|exclude> <tags> [key] [desc]` | 2 | |
+| view type | `filtered <baseKey> <include\|exclude> <tags> [key] [desc]` | 2 | differs (accepted): the base view stays in the view list; Structurizr hides it (P2-314) |
 | view type | `custom [key] [title] [desc]` | 2 | Custom elements only |
 | view type | `image <*\|element> [key]` with `image <file\|url>` source | 2 | Static PNG/SVG "if feasible" |
 | view type | `image` view with `plantuml` / `mermaid` source | never | Needs `plantuml.url` / `mermaid.url` remote renderers; parsed, placeholder shown |
@@ -1556,13 +1556,16 @@ is marked "(memory)" and stays TODO(srs).
   Either it writes the base view's `at`/`size` line (DSL-9, EDIT-26),
   which follows from P2-9 sharing the lines, or the move is refused with
   a status-bar message. Depends on P2-307.
-- **P2-314** A view that is the base of at least one filtered view is
-  left out of the editor's view list. This amends EDIT-8 (reference: the
-  base view "no longer shows in the list of viewable diagrams. This is
-  by design.").
-  - TODO(srs): whether `c4rizer render` still writes it (CLI-1 says one
-    SVG per view).
-  - TODO(srs): whether EDIT-15 and EDIT-16 may still open it.
+- **P2-314** A view that is the base of one or more filtered views is
+  listed like any other declared view: it is in the editor's view list
+  (EDIT-8) in the folder of its filtered views (P5-600), and so in
+  quick navigation (P2-715), the Previous/Next walk (P2-713, P5-605)
+  and the view map (P4-101); "Export all views" (EDIT-7) and
+  `c4rizer render` (CLI-1) write it. Owner's ruling 2026-11-30,
+  replacing "left out of the editor's view list": Structurizr hides the
+  base view ("no longer shows in the list of viewable diagrams. This is
+  by design."), c4rizer does not, recorded as "differs (accepted)" in
+  the parity table.
 - **P2-315** TODO(srs): the key generated for a filtered, custom or
   image view with no key. The reference says only that generated keys
   "are not guaranteed to be stable". The DSL-7 pattern would give
@@ -3429,9 +3432,9 @@ view-map
 - **P4-100** The left panel holds a "View map" section below the view
   list; a click on its header folds or opens it, and that state is kept
   for the session, across view changes and reloads.
-- **P4-101** The map has one node per view of the view list (EDIT-8,
-  P2-314), never drawn on the diagram canvas; an EDIT-15 default view
-  that is not written has no node.
+- **P4-101** The map has one node per view of the view list (EDIT-8; a
+  filtered view's base included, P2-314), never drawn on the diagram
+  canvas; an EDIT-15 default view that is not written has no node.
 - **P4-102** Nodes sit in rows from top to bottom by C4 level:
   landscape, C1 system context, C2 container, C3 component, then one row
   for views with no level (custom, image); a row with no node is left

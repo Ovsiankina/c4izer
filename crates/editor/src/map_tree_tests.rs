@@ -119,14 +119,18 @@ fn p5_701_tree_lines_read_like_tree() {
         listing(&map),
         // `web-components` is entered from `checkout` (C2 · dynamic) and
         // from `shop-containers`: same level, `checkout` comes first in
-        // the map (P5-702).
+        // the map (P5-702). `ledger-containers` (listed, P2-314) is
+        // entered from `estate` and `shop-context`; `estate`'s link is
+        // covered by `shop-context`'s (P4-106), so it hangs under
+        // `shop-context`, after `shop-containers` in map order.
         [
             "checkout",
             "└─ web-components",
             "   └─ cart-code",
             "estate",
             "└─ shop-context",
-            "   └─ shop-containers",
+            "   ├─ shop-containers",
+            "   └─ ledger-containers",
             "ledger-front",
             "shop-picture",
             "live",

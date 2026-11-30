@@ -3152,28 +3152,6 @@ impl Model {
         self.view(&filter.base.value)
     }
 
-    /// The keys of the views that are the base of at least one `filtered`
-    /// view, in declaration order, each once: the editor leaves them out
-    /// of its view list (EDIT-8). Serves P2-314.
-    // TODO(srs): P2-314, `render` and EDIT-15/16 on a base view. Reading
-    // taken (B landscape-filtered 5): `c4rizer render` still writes
-    // `<baseKey>.svg`; EDIT-15 and EDIT-16 may open it, and it then shows
-    // in the list until another view is opened.
-    pub fn filtered_bases(&self) -> Vec<&str> {
-        let bases: BTreeSet<&str> = self
-            .views
-            .iter()
-            .filter(|v| v.kind == ViewKind::Filtered)
-            .filter_map(|v| v.filter.as_ref())
-            .map(|f| f.base.value.as_str())
-            .collect();
-        self.views
-            .iter()
-            .map(|v| v.key.as_str())
-            .filter(|k| bases.contains(k))
-            .collect()
-    }
-
     /// The key of the view the editor opens when no last-viewed view
     /// applies (EDIT-13): the view carrying `default`; `None` when no view
     /// does. Serves P2-338.

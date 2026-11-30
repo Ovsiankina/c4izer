@@ -2,7 +2,7 @@
 //! (P2-305, P2-313, P2-314, P2-338), driven headlessly like `state`'s own
 //! tests: effects run synchronously with `files` and `worker::serve`.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 use c4rizer_core::model::{Model, ViewKind};
@@ -10,9 +10,11 @@ use c4rizer_core::scene::Scene;
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};
-use crate::state::{Button, Command, Effect, Event, Input, Modifiers, Overlay, State, initial_view};
+use crate::state::{Button, Command, Effect, Event, Input, Key, Modifiers, Overlay, State, ViewEntry, initial_view};
+use crate::view_folders::ViewFolder;
+use crate::view_map::ViewMap;
 use crate::testutil::TempDir;
-use crate::worker::{self, ViewRef};
+use crate::worker::{self, ExportFormat, ViewRef};
 
 /// A shop estate, roles only: a landscape view first, a context view, a
 /// container view with a filtered view on it, and a second landscape.
@@ -249,27 +251,130 @@ fn p2_313_filtered_move_writes_base_view_line() {
     assert_eq!(sh.scene().centres[b.0 as usize].x * 10, moved.0);
 }
 
-/// A view that is the base of a filtered view is missing from the view
-/// list (`Model::filtered_bases`).
-// TODO(srs): P2-314. Reading taken (B landscape-filtered 5): `c4rizer
-// render` still writes it; EDIT-15/16 may open it, and it then shows in
-// the list until another view is opened.
+/// The keys of `entries`, in order.
+fn keys(entries: &[ViewEntry]) -> Vec<String> {
+    entries.iter().map(|e| e.view.key()).collect()
+}
+
+/// The fixture's view list: every declared view, the filtered view's
+/// base included (P2-314).
+const LISTED: [&str; 5] = ["context", "estate", "containers", "front", "estate2"];
+
+/// P2-314: a view that is the base of a filtered view is listed like any
+/// other declared view, in the folder of its filtered view (P5-600),
+/// whichever view is on screen.
 #[test]
-fn p2_314_base_view_hidden_from_view_list() {
+fn p2_314_base_view_listed_like_any_view() {
     let mut sh = Shell::with(ESTATE);
-    assert_eq!(sh.model().filtered_bases(), ["containers"]);
-    let listed: Vec<String> = sh.s.views().iter().map(|v| v.view.key()).collect();
-    assert_eq!(listed, ["context", "estate", "front", "estate2"]);
-    // EDIT-15 may open it: the context menu on the shop in the context view.
+    assert_eq!(keys(&sh.s.views()), LISTED);
+    let folders: Vec<(ViewFolder, Vec<String>)> =
+        sh.s.view_folders().iter().map(|f| (f.folder, keys(&f.views))).collect();
+    assert_eq!(
+        folders,
+        [
+            (ViewFolder::C1, vec!["context".to_owned(), "estate".to_owned(), "estate2".to_owned()]),
+            (ViewFolder::C2, vec!["containers".to_owned(), "front".to_owned()]),
+        ]
+    );
+    for on_screen in ["containers", "front"] {
+        sh.show(on_screen);
+        let views = sh.s.views();
+        assert_eq!(keys(&views), LISTED, "{on_screen} on screen");
+        let current: Vec<String> = views.iter().filter(|e| e.current).map(|e| e.view.key()).collect();
+        assert_eq!(current, [on_screen], "exactly one current entry");
+    }
+    // Entering the shop from the context view opens the base; it stays
+    // listed once its filtered view is shown.
     sh.show("context");
     sh.enter("shop");
     assert_eq!(sh.s.view, Some(declared("containers")));
-    let listed: Vec<String> = sh.s.views().iter().map(|v| v.view.key()).collect();
-    assert!(listed.contains(&"containers".to_owned()), "{listed:?}");
-    // Gone again once another view is opened.
     sh.show("front");
-    let listed: Vec<String> = sh.s.views().iter().map(|v| v.view.key()).collect();
-    assert!(!listed.contains(&"containers".to_owned()), "{listed:?}");
+    let listed = keys(&sh.s.views());
+    assert!(listed.contains(&"containers".to_owned()), "base containers listed: {listed:?}");
+}
+
+/// P2-314 with P2-713 and P5-605: Previous/Next view walk the base view
+/// like any other, in its folder before its filtered view.
+#[test]
+fn p2_314_walk_visits_base_and_filtered_view() {
+    let mut sh = Shell::with(ESTATE);
+    sh.show("estate2");
+    sh.event(Event::Command(Command::NextView));
+    assert_eq!(sh.s.view, Some(declared("containers")));
+    sh.event(Event::Command(Command::NextView));
+    assert_eq!(sh.s.view, Some(declared("front")));
+    // P2-713: the walk stops at the end.
+    sh.event(Event::Command(Command::NextView));
+    assert_eq!(sh.s.view, Some(declared("front")));
+    sh.event(Event::Command(Command::PreviousView));
+    assert_eq!(sh.s.view, Some(declared("containers")));
+}
+
+/// P2-314 with P2-715: quick navigation offers the base view and opens
+/// it.
+#[test]
+fn p2_314_quick_navigation_finds_base_view() {
+    let mut sh = Shell::with(ESTATE);
+    sh.event(Event::Command(Command::QuickNavigation));
+    assert_eq!(keys(&sh.s.quick_nav_entries()), LISTED, "no text: the whole list");
+    // "Inside the shop" is the base view's title alone.
+    sh.event(Event::Text("inside".to_owned()));
+    assert_eq!(keys(&sh.s.quick_nav_entries()), ["containers"]);
+    sh.event(Event::Input(Input::KeyDown {
+        key: Key::Enter,
+        mods: Modifiers::default(),
+        text_focus: false,
+    }));
+    assert_eq!(sh.s.overlay, None);
+    assert_eq!(sh.s.view, Some(declared("containers")));
+}
+
+/// P2-314 with EDIT-7: "Export all views" and the one-PDF export write
+/// the base view too.
+#[test]
+fn p2_314_export_all_includes_base_view() {
+    let sh = Shell::with(ESTATE);
+    let targets = crate::app::export_all_targets(&sh.s, Path::new("out"), ExportFormat::Svg);
+    let exported: Vec<String> = targets.iter().map(|(v, _)| v.key()).collect();
+    assert_eq!(exported, LISTED);
+    let pages = crate::app::export_document_targets(&sh.s, Path::new("all.pdf"));
+    assert_eq!(pages.len(), LISTED.len());
+}
+
+/// P2-314 with P4-101, P4-103, P4-105, P4-106: the view map has a node
+/// for the base view, on its filtered view's row, entered from the
+/// context view and both landscapes.
+#[test]
+fn p2_314_view_map_has_base_node_and_enter_link() {
+    let sh = Shell::with(ESTATE);
+    let map = ViewMap::build(sh.model());
+    let nodes: Vec<&str> = map.nodes.iter().map(|n| n.key.as_str()).collect();
+    assert_eq!(nodes, LISTED);
+    let at = |key: &str| nodes.iter().position(|&k| k == key).expect("node");
+    let (context, estate, containers, front, estate2) =
+        (at("context"), at("estate"), at("containers"), at("front"), at("estate2"));
+    // P4-103: a filtered view sits on its base view's row.
+    assert_eq!(map.nodes[containers].level, map.nodes[front].level);
+    assert_eq!(map.nodes[containers].row, map.nodes[front].row);
+    // P4-105 with EDIT-15: the shop's box enters `containers` from every
+    // view that draws it; a landscape's shop also enters `context`. No
+    // view is scoped to `front`, so nothing links to it, and nothing on
+    // its own row links to it.
+    let mut links = vec![
+        (context, containers),
+        (estate, context),
+        (estate, containers),
+        (estate2, context),
+        (estate2, containers),
+    ];
+    links.sort_unstable();
+    assert_eq!(map.links, links);
+    assert!(!map.links.contains(&(containers, front)) && !map.links.contains(&(front, containers)));
+    // P4-106: a landscape reaches `containers` through `context`, so only
+    // the context view's link to it is drawn.
+    let mut drawn = vec![(context, containers), (estate, context), (estate2, context)];
+    drawn.sort_unstable();
+    assert_eq!(map.drawn, drawn);
 }
 
 /// With no last-viewed view, the editor opens the view carrying
