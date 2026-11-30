@@ -1208,7 +1208,7 @@ fn p3_517_embed_draws_view_unknown_key_placeholder() {
     let (mut e, p) = explore();
     let m = &p.model;
     match e.embed(m, "context") {
-        Embed::View(build) => assert!(!build.scene.boxes.is_empty()),
+        Embed::View(build) => assert_ne!(build.scene.boxes, [] as [c4rizer_core::scene::SceneBox; 0]),
         Embed::Placeholder(t) => panic!("{t}"),
     }
     match e.embed(m, "no-such-view") {
@@ -1218,7 +1218,7 @@ fn p3_517_embed_draws_view_unknown_key_placeholder() {
     // Dynamic views are drawn since dynamic-view merged; Structurizr
     // embeds them like any other diagram.
     match e.embed(m, "checkout") {
-        Embed::View(build) => assert!(!build.scene.boxes.is_empty()),
+        Embed::View(build) => assert_ne!(build.scene.boxes, [] as [c4rizer_core::scene::SceneBox; 0]),
         Embed::Placeholder(t) => panic!("{t}"),
     }
     // Drawn on the shop's Context section: the context view at its fitted

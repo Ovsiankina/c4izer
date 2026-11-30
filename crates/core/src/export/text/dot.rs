@@ -75,8 +75,7 @@ fn inside(ws: &Workspace<'_>, view: &View<'_>, node: ElementId) -> Option<Elemen
 impl Diagram for Dot<'_> {
     fn header(&mut self, w: &mut Writer, ws: &Workspace<'_>, view: &View<'_>) {
         let description = Workspace::description(view.spec)
-            .map(|d| format!("<br /><font point-size=\"24\">{d}</font>"))
-            .unwrap_or_default();
+            .map_or_default(|d| format!("<br /><font point-size=\"24\">{d}</font>"));
         w.line("digraph {");
         w.indent();
         w.line("compound=true");

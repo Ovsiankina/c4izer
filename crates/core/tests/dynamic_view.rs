@@ -632,7 +632,7 @@ fn p3_214_wildcard_has_no_boundary() {
             customer -> shop
             shop -> bank
         }"#));
-    assert!(build(&m, "estate").plan.boundaries.is_empty());
+    assert_eq!(build(&m, "estate").plan.boundaries, [] as [c4rizer_core::view::Boundary; 0]);
 }
 
 /// `tests/data/dynamic_view.dsl` (the row fixture).

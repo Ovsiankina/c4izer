@@ -4797,7 +4797,7 @@ mod tests {
         check_core_6(&r);
         let (p, c) = grid_plan(false);
         let r = run_cheap(&p, &c);
-        assert!(r.unroutable().is_empty());
+        assert_eq!(r.unroutable(), [] as [crate::view::EdgeId; 0]);
         check_core_6(&r);
     }
 
@@ -4843,7 +4843,7 @@ mod tests {
         let p = mk(&[BOX, BOX], &[(0, 1), (0, 1)], false);
         let c = [pt(0, 0), pt(60, 0)];
         let r = run(&p, &c);
-        assert!(r.unroutable().is_empty());
+        assert_eq!(r.unroutable(), [] as [crate::view::EdgeId; 0]);
         check_all(&p, &c, &r);
     }
 
@@ -4909,7 +4909,7 @@ mod tests {
         let (p, c) = fan_in(false);
         let r = run(&p, &c);
         check_all(&p, &c, &r);
-        assert!(r.unroutable().is_empty());
+        assert_eq!(r.unroutable(), [] as [crate::view::EdgeId; 0]);
         for line in r.lines.iter().flatten() {
             assert!(matches!(line.end, LineEnd::Arrow(_)));
         }
@@ -4968,7 +4968,7 @@ mod tests {
         let p = mk(&[BOX, BOX], &[(0, 1), (1, 0)], false);
         let c = [pt(0, 0), pt(60, 0)];
         let r = run(&p, &c);
-        assert!(r.unroutable().is_empty());
+        assert_eq!(r.unroutable(), [] as [crate::view::EdgeId; 0]);
         check_all(&p, &c, &r);
         // A person above three boxes and a cylinder below: the person's
         // single top port, its side ports below the head, the cylinder's
@@ -4980,7 +4980,7 @@ mod tests {
         );
         let c = [pt(0, 0), pt(-50, 40), pt(50, 40), pt(0, 80), pt(0, -60)];
         let r = run(&p, &c);
-        assert!(r.unroutable().is_empty());
+        assert_eq!(r.unroutable(), [] as [crate::view::EdgeId; 0]);
         check_all(&p, &c, &r);
         let (p, c) = grid_plan(true);
         check_all(&p, &c, &run_cheap(&p, &c));
@@ -5079,8 +5079,8 @@ mod tests {
         assert!(same_way_gaps(&[run(0), run(3)]).contains(&3));
         // Opposite ways and disjoint stretches are not lanes.
         let back = vec![pt(10, 1), pt(0, 1)];
-        assert!(same_way_gaps(&[run(0), back]).is_empty());
-        assert!(same_way_gaps(&[run(0), vec![pt(20, 1), pt(30, 1)]]).is_empty());
+        assert_eq!(same_way_gaps(&[run(0), back]), [] as [i32; 0]);
+        assert_eq!(same_way_gaps(&[run(0), vec![pt(20, 1), pt(30, 1)]]), [] as [i32; 0]);
     }
 
     #[test]
@@ -5740,7 +5740,7 @@ mod tests {
         );
         let c = [pt(0, 0), pt(-90, 50), pt(-30, 50), pt(30, 50), pt(90, 50)];
         let r = run(&p, &c);
-        assert!(r.unroutable().is_empty());
+        assert_eq!(r.unroutable(), [] as [crate::view::EdgeId; 0]);
         check_all(&p, &c, &r);
         let ports: BTreeSet<Point> = r.lines.iter().flatten().map(|l| l.source.at).collect();
         assert_eq!(ports.len(), 4);
@@ -5994,7 +5994,7 @@ mod tests {
         let (p, c) = lane_plan();
         let r = run(&p, &c);
         let lanes = r.lanes();
-        assert!(!lanes.is_empty());
+        assert_ne!(lanes, [] as [crate::route::Lane; 0]);
         for lane in &lanes {
             assert!(lane.a < lane.b);
         }

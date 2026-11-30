@@ -235,7 +235,7 @@ fn p3_301_dynamic_via_names_step() {
     };
     assert_eq!(of("3"), [Point::new(40, 50), Point::new(40, 70)], "`via 3:` names step 3");
     assert_eq!(of("2"), [Point::new(0, 50), Point::new(0, 70)], "the plain form names the lowest-numbered step");
-    assert!(of("1").is_empty());
+    assert_eq!(of("1"), [] as [c4rizer_core::geom::Point; 0]);
     // The two forms naming the same step are two `via` lines for one line.
     let e = error(&dynamic("            via 2: web -> db 0 500\n            via web -> db 0 600"));
     assert!(matches!(e.kind, ModelErrorKind::DuplicateVia { .. }), "{e}");
@@ -881,7 +881,7 @@ fn p3_318_json_in_hostile_vertices() {
         assert!(points(&m).is_empty(), "{bad}: dropped, the workspace still reads");
     }
     // A line the view does not draw (C is not in the view): dropped.
-    assert!(points(&read(r#"{"id": "13", "vertices": [{"x": 600, "y": 300}]}"#)).is_empty());
+    assert_eq!(points(&read(r#"{"id": "13", "vertices": [{"x": 600, "y": 300}]}"#)), [] as [std::vec::Vec<(i32, i32)>; 0]);
     // Two relationship views on one drawn line: the first wins, no
     // DuplicateVia.
     let m = read(r#"{"id": "11", "vertices": [{"x": 600, "y": 300}]}, {"id": "11", "vertices": [{"x": 700, "y": 300}]}"#);

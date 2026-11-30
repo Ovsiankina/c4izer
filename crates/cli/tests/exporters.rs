@@ -58,8 +58,7 @@ fn reference(fixture: &str, format: &str, name: &str) -> String {
 /// The file names in `dir`, sorted.
 fn names(dir: &Path) -> Vec<String> {
     let mut v: Vec<String> = fs::read_dir(dir)
-        .map(|r| r.map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect())
-        .unwrap_or_default();
+        .map_or_default(|r| r.map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect());
     v.sort();
     v
 }
@@ -289,7 +288,7 @@ fn p3_405_unsupported_views_skipped() {
     ] {
         assert!(out.contains(line), "{line}: {out}");
     }
-    assert!(names(&dir.0.join("wsd")).is_empty());
+    assert_eq!(names(&dir.0.join("wsd")), [] as [std::string::String; 0]);
     let o = export(&dir.0, &file, "mermaid", &dir.0.join("mmd"));
     let out = text(&o.stdout);
     assert!(out.contains("== live-apps: skipped (mermaid does not support filtered views)"), "{out}");

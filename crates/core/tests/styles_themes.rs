@@ -1497,7 +1497,7 @@ fn p2_427_bad_theme_is_parse_error_naming_file() {
             panic!("{what}: {e:?}");
         };
         assert_eq!(path, "bad.json", "{what}");
-        assert!(!reason.is_empty());
+        assert_ne!(reason, "");
         let text = e.to_string();
         assert!(text.contains("bad.json") && text.contains(" — "), "{what}: {text}");
     }
@@ -1506,7 +1506,7 @@ fn p2_427_bad_theme_is_parse_error_naming_file() {
     let mut loader = MemLoader::with(&[("/outside.json", b"{}")]);
     let e = parse_files(&src, &mut loader).unwrap_err();
     assert!(matches!(e.kind, ModelErrorKind::PathOutsideRoot { .. }), "{e:?}");
-    assert!(loader.reads.is_empty());
+    assert_eq!(loader.reads, [] as [std::path::PathBuf; 0]);
 
     // Without a file path (stdin, `parse`), a theme file cannot be found.
     let e = error(&theme_ws("        theme t.json"));
@@ -1564,7 +1564,7 @@ fn p2_429_url_or_name_theme_notice() {
     assert_eq!(notice.position.unwrap().line, 7);
     // `default` is bundled (Apache-2.0, structurizr/themes): it draws.
     let m = parse(&theme_ws("        theme default"));
-    assert!(m.notices.is_empty());
+    assert_eq!(m.notices, [] as [c4rizer_core::model::Notice; 0]);
     let st = m.style_of(sys(&m));
     assert_eq!(st.background, rgb(0x11, 0x68, 0xbd));
     assert_eq!(st.color, rgb(0xff, 0xff, 0xff));
@@ -1836,7 +1836,7 @@ fn p2_408_hidden_metadata_and_description() {
     let m = parse(&src);
     let s = build_in(&m, "ctx", Mode::Light).scene;
     let b = &s.boxes[0];
-    assert!(b.type_line.lines.is_empty());
+    assert_eq!(b.type_line.lines, [] as [std::string::String; 0]);
     assert!(b.description.as_ref().is_some_and(|d| d.fits));
 }
 
@@ -2004,7 +2004,7 @@ fn p2_422_jumps_at_crossings() {
             assert!(s.lines.iter().any(|e| e.edge != l.edge && on_line(&e.points, *at)), "{at:?} crosses no line");
         }
         if r_tag(&m, l) != later {
-            assert!(l.jumps.is_empty());
+            assert_eq!(l.jumps, [] as [c4rizer_core::geom::Point; 0]);
         }
     }
     // Only the earlier line jumps: it hops over the later one too, which
@@ -2014,7 +2014,7 @@ fn p2_422_jumps_at_crossings() {
     let early = s.lines.iter().find(|l| r_tag(&m, l) == earlier).unwrap();
     let late = s.lines.iter().find(|l| r_tag(&m, l) == later).unwrap();
     assert!(early.jumps.iter().any(|at| on_line(&late.points, *at)), "{:?}", early.jumps);
-    assert!(late.jumps.is_empty());
+    assert_eq!(late.jumps, [] as [c4rizer_core::geom::Point; 0]);
     // No jump: no hops.
     let m = parse(&k33_ws(""));
     assert!(build_in(&m, "ctx", Mode::Light).scene.lines.iter().all(|l| l.jumps.is_empty()));
@@ -2378,7 +2378,7 @@ fn p2_440_enterprise_boundary_no_effect() {
     assert_eq!(m.notices.len(), 1, "{:?}", m.notices);
     assert_eq!(m.notices[0].kind, NoticeKind::NoEffect);
     assert!(m.notices[0].subject.contains("Boundary:Enterprise"), "{}", m.notices[0].subject);
-    assert!(plain.notices.is_empty());
+    assert_eq!(plain.notices, [] as [c4rizer_core::model::Notice; 0]);
 }
 
 // ---- Key (styles-themes-13)

@@ -2339,7 +2339,7 @@ impl State {
                         .collect();
                 }
                 Some(Details {
-                    name: rel.description.as_ref().map(|d| d.value.clone()).unwrap_or_default(),
+                    name: rel.description.as_ref().map_or_default(|d| d.value.clone()),
                     kind: "Relationship".to_owned(),
                     description: rel.description.as_ref().map(|d| d.value.clone()),
                     technology: rel.technology.as_ref().map(|t| t.value.clone()),
@@ -2357,11 +2357,11 @@ impl State {
                 let view = self.view.as_ref()?;
                 let (name, description) = match model.view(&view.key()) {
                     Some(spec) => (
-                        spec.drawn_title().map(|t| t.value.clone()).unwrap_or_default(),
+                        spec.drawn_title().map_or_default(|t| t.value.clone()),
                         spec.subtitle.as_ref().map(|s| s.value.clone()),
                     ),
                     None => (
-                        view_scope(model, view).map(|id| model.element(id).name.value.clone()).unwrap_or_default(),
+                        view_scope(model, view).map_or_default(|id| model.element(id).name.value.clone()),
                         None,
                     ),
                 };
@@ -2530,7 +2530,7 @@ impl State {
     fn parse_doc(&mut self, path: &Path, text: &str) -> Result<Parsed, ModelError> {
         let mut reads = files::Reads::default();
         let result = if is_json_text(text) {
-            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = path.file_name().map_or_default(|n| n.to_string_lossy().into_owned());
             // The stub is parsed at a sibling path that is never read or
             // written, so `extends` of the file itself is no cycle. The
             // name is a DSL string: `"` and `\` escaped, so it names this
@@ -3868,7 +3868,7 @@ impl State {
     /// whose two ends moved by the same delta move too, in the same write
     /// (P3-314).
     fn write_moves(&mut self, to: &BTreeMap<BoxId, Point>, from: Option<&BTreeMap<BoxId, Point>>) -> Vec<Effect> {
-        let carried = from.map(|f| self.carried_vias(f, to)).unwrap_or_default();
+        let carried = from.map_or_default(|f| self.carried_vias(f, to));
         let (Some(view), Some(scene), Some(model)) = (self.view.clone(), self.scene(), self.scene_model()) else {
             return Vec::new();
         };
@@ -6064,7 +6064,7 @@ fn items_of(scene: &Scene, model: &Model, selected: &Selected) -> Vec<ItemKey> {
     match selected {
         Selected::Element(key) => model
             .find(key)
-            .map(|id| {
+            .map_or_default(|id| {
                 let mut items: Vec<ItemKey> = scene.boxes_of(id).into_iter().map(ItemKey::Box).collect();
                 // P3-131: a selected deployment node is its boundary.
                 items.extend(
@@ -6076,18 +6076,16 @@ fn items_of(scene: &Scene, model: &Model, selected: &Selected) -> Vec<ItemKey> {
                         .map(|(i, _)| ItemKey::Boundary(u32::try_from(i).unwrap_or(u32::MAX))),
                 );
                 items
-            })
-            .unwrap_or_default(),
+            }),
         Selected::Relationship(r) => resolve_relationship(model, r)
-            .map(|id| {
+            .map_or_default(|id| {
                 scene
                     .lines
                     .iter()
                     .filter(|l| l.relationship == id)
                     .map(|l| ItemKey::Line(l.edge))
                     .collect()
-            })
-            .unwrap_or_default(),
+            }),
         Selected::Step(step) => steps::step_items(scene, model, *step),
         Selected::Title => {
             if scene.title.is_some() {
@@ -6233,8 +6231,7 @@ fn layout_batch(
     // lines are added.
     let placed: Vec<ElementId> = model
         .view(&view.key())
-        .map(|v| v.positions.iter().map(|a| a.element.value).collect())
-        .unwrap_or_default();
+        .map_or_default(|v| v.positions.iter().map(|a| a.element.value).collect());
     let mut entries: Vec<(ElementId, &ElementKey, (i32, i32))> = layout
         .iter()
         .filter_map(|(k, &c)| {
@@ -7277,7 +7274,7 @@ mod tests {
                 .collect()
         };
         assert!(texts(ItemKey::Box(id)).is_empty(), "{:?}", texts(ItemKey::Box(id)));
-        assert!(!texts(ItemKey::Box(h.box_id("db"))).is_empty());
+        assert_ne!(texts(ItemKey::Box(h.box_id("db"))), [] as [std::string::String; 0]);
 
         // A line label: the description where the label draws it, the
         // technology line below it.
@@ -7487,7 +7484,7 @@ mod tests {
 
         assert_eq!(h.scene(), &scene, "the diagram is unchanged");
         assert_eq!(h.work.len(), builds, "nothing rebuilt");
-        assert!(h.writes.is_empty());
+        assert_eq!(h.writes, [] as [crate::files::WriteRequest; 0]);
     }
 
     /// EDIT-10 (plan editor-04): Ctrl-click and right-click select without
@@ -8772,7 +8769,7 @@ mod tests {
         assert!(h.s.read_only());
         assert_eq!(h.scene(), &scene);
         h.drag_box("customer", 100.0, 0.0);
-        assert!(h.writes.is_empty());
+        assert_eq!(h.writes, [] as [crate::files::WriteRequest; 0]);
 
         h.external(SHOP);
         assert_eq!(h.s.status().problem, None);
@@ -8814,7 +8811,7 @@ mod tests {
         h.move_to(pt(p.x + 2.0, p.y + 1.0));
         h.up(pt(p.x + 2.0, p.y + 1.0), Button::Left);
         assert_eq!(h.selection(), vec![el("customer")], "still a click");
-        assert!(h.writes.is_empty());
+        assert_eq!(h.writes, [] as [crate::files::WriteRequest; 0]);
 
         let p = h.screen("shop");
         h.press(p, Button::Left, NONE);

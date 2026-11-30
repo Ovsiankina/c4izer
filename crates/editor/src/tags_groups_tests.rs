@@ -299,7 +299,7 @@ fn body_p5_206_several_boxes_one_step_and_mixed_selection(ids: Ids) {
     sh.click_box("b", SHIFT);
     let row = sh.s.tag_row().expect("a tags row");
     assert_eq!(row.tags, ["Element", "Container"], "only the shared tags");
-    assert!(row.removable.is_empty());
+    assert_eq!(row.removable, [] as [std::string::String; 0]);
     sh.command(Command::AddTag("Edge".to_owned()));
     let text = sh.text();
     assert_eq!(text.matches("tags \"Edge\"").count(), 2, "{text}");
@@ -339,7 +339,7 @@ fn body_p5_106_group_row_choices_and_pick(ids: Ids) {
     let row = sh.s.group_row().expect("a group row");
     assert!(row.enabled && !row.grouped && !row.mixed);
     assert_eq!(row.current, None);
-    assert!(row.choices.is_empty());
+    assert_eq!(row.choices, [] as [std::string::String; 0]);
     // "New group…" opens the popup, prefilled.
     sh.command(Command::GroupPopup);
     assert_eq!(sh.s.overlay, Some(Overlay::GroupName { name: "Group".to_owned() }));
@@ -559,7 +559,7 @@ fn body_p5_109_boxes_of_different_parents(ids: Ids) {
     sh.click_box("a", SHIFT);
     let row = sh.s.group_row().expect("a group row");
     assert!(!row.enabled, "the row is disabled");
-    assert!(row.choices.is_empty());
+    assert_eq!(row.choices, [] as [std::string::String; 0]);
     let menu = sh.menu_on("a");
     assert!(!labels(&menu).contains(&"Group…"), "greyed: not offered");
     sh.key(Key::Escape, NONE);

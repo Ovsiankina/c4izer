@@ -93,7 +93,7 @@ pub fn import_layout(parsed: &Parsed, workspace_json: &str) -> Result<Import, Im
     };
     let mut out = Import { edits: Vec::new(), views: Vec::new(), notices: Vec::new() };
     // P2-510 / P2-13: themes are named once and not fetched.
-    let themes = views.get("configuration").and_then(|c| c.get("themes")).map(Value::items).unwrap_or_default();
+    let themes = views.get("configuration").and_then(|c| c.get("themes")).map_or_default(Value::items);
     if !themes.is_empty() {
         out.notices.push(Notice {
             kind: NoticeKind::NotImported,
@@ -156,7 +156,7 @@ fn not_imported(json_view: &Value, vertices_left: bool) -> Vec<&'static str> {
             out.push(member);
         }
     }
-    let relationships = json_view.get("relationships").map(Value::items).unwrap_or_default();
+    let relationships = json_view.get("relationships").map_or_default(Value::items);
     if vertices_left {
         out.push("vertices");
     }
@@ -261,21 +261,21 @@ fn json_elements(model: Option<&Value>) -> BTreeMap<String, JsonElement> {
             },
         );
     };
-    for person in model.get("people").map(Value::items).unwrap_or_default() {
+    for person in model.get("people").map_or_default(Value::items) {
         add(person, "Person", &[]);
     }
-    for system in model.get("softwareSystems").map(Value::items).unwrap_or_default() {
+    for system in model.get("softwareSystems").map_or_default(Value::items) {
         add(system, "SoftwareSystem", &[]);
         let system_name = system.get("name").and_then(Value::as_str).unwrap_or_default();
-        for container in system.get("containers").map(Value::items).unwrap_or_default() {
+        for container in system.get("containers").map_or_default(Value::items) {
             add(container, "Container", &[system_name]);
             let container_name = container.get("name").and_then(Value::as_str).unwrap_or_default();
-            for component in container.get("components").map(Value::items).unwrap_or_default() {
+            for component in container.get("components").map_or_default(Value::items) {
                 add(component, "Component", &[system_name, container_name]);
             }
         }
     }
-    for custom in model.get("customElements").map(Value::items).unwrap_or_default() {
+    for custom in model.get("customElements").map_or_default(Value::items) {
         add(custom, "Custom", &[]);
     }
     out
@@ -360,7 +360,7 @@ fn import_view(
         out.notices.push(notice(NoticeKind::GeneratedKey, key, key));
     }
     let mut candidates = Vec::new();
-    for element_view in json_view.get("elements").map(Value::items).unwrap_or_default() {
+    for element_view in json_view.get("elements").map_or_default(Value::items) {
         let id = element_view.get("id").and_then(Value::as_str).unwrap_or_default();
         match elements.get(id) {
             Some(element) => candidates.push((element_view, element)),
@@ -415,8 +415,8 @@ fn import_vertices(
     out: &mut Import,
 ) -> bool {
     let mut left = false;
-    for r in json_view.get("relationships").map(Value::items).unwrap_or_default() {
-        let raw = r.get("vertices").map(Value::items).unwrap_or_default();
+    for r in json_view.get("relationships").map_or_default(Value::items) {
+        let raw = r.get("vertices").map_or_default(Value::items);
         // DECISION: as JSON in does (`snapped_vertex`), a vertex that is
         // not two numbers, or whose snapped point is out of `i32`, drops
         // the whole line's vertices, counted as unmatched (the P2-510
@@ -467,8 +467,7 @@ type SizeStyles = Vec<(String, Option<i32>, Option<i32>)>;
 
 fn size_styles(views: &Value) -> SizeStyles {
     let list = views.get("configuration").and_then(|c| c.get("styles")).and_then(|s| s.get("elements"));
-    list.map(Value::items)
-        .unwrap_or_default()
+    list.map_or_default(Value::items)
         .iter()
         .filter_map(|style| {
             let tag = style.get("tag").and_then(Value::as_str)?;
@@ -486,7 +485,7 @@ fn size_styles(views: &Value) -> SizeStyles {
 /// property, as DSL-15 resolves styles (P2-508).
 fn box_size(element: Option<&JsonElement>, styles: &SizeStyles) -> (i32, i32) {
     let (mut w, mut h) = DEFAULT_SIZE;
-    for tag in element.map(|e| e.tags.as_slice()).unwrap_or_default() {
+    for tag in element.map_or_default(|e| e.tags.as_slice()) {
         for (style_tag, width, height) in styles {
             if style_tag == tag {
                 w = width.unwrap_or(w);

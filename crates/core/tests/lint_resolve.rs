@@ -117,7 +117,7 @@ fn resolve_l6(hier: bool, boxes: &[(&str, i32, i32)], clean: bool) -> (Resolutio
     assert_eq!(l6.len(), 1, "fixture has one L6: {l6:?}");
     let r = resolve(&p.model, &s, &l6[0]).expect("L6 resolves");
     assert_eq!(r.label, "Move apart");
-    assert!(r.sizes.is_empty());
+    assert_eq!(r.sizes, [] as [(c4rizer_core::view::BoxId, (i32, i32)); 0]);
     let after_text = written(&text, &r);
     let q = parsed(&after_text);
     let t = scene(&q.model);
@@ -229,9 +229,9 @@ fn p5_402_l5_snaps_at_and_size() {
         let rs: Vec<Resolution> = l5.iter().map(|f| resolve(&p.model, &s, f).expect("L5 resolves")).collect();
         assert!(rs.iter().all(|r| r.label == "Snap to grid"));
         assert_eq!(rs[0].moves, vec![(a, at(210, 200))]);
-        assert!(rs[0].sizes.is_empty());
+        assert_eq!(rs[0].sizes, [] as [(c4rizer_core::view::BoxId, (i32, i32)); 0]);
         assert_eq!(rs[1].sizes, vec![(a, (260, 140))]);
-        assert!(rs[1].moves.is_empty());
+        assert_eq!(rs[1].moves, [] as [(c4rizer_core::view::BoxId, c4rizer_core::geom::Point); 0]);
         for r in &rs {
             let q = parsed(&written(&text, r));
             let t = scene(&q.model);
@@ -255,7 +255,7 @@ fn p5_403_l25_grows_the_box_to_fit() {
         assert_eq!(l25.len(), 1);
         let r = resolve(&p.model, &s, &l25[0]).expect("L25 resolves");
         assert_eq!(r.label, "Fit text");
-        assert!(r.moves.is_empty());
+        assert_eq!(r.moves, [] as [(c4rizer_core::view::BoxId, c4rizer_core::geom::Point); 0]);
         let [(b, (w, h))] = r.sizes[..] else { panic!("{r:?}") };
         assert_eq!(b, a);
         assert!(w >= 100 && h >= 60 && w % 20 == 0 && h % 20 == 0, "{w}x{h}");

@@ -174,7 +174,7 @@ fn p2_15_big_bank_import() {
     let parsed = c4rizer_core::model::parse(&after).unwrap_or_else(|e| panic!("the result parses: {e}"));
     assert_eq!(non_at_words(&after), non_at_words(&original), "only `at` lines (and DSL-9 splits) differ");
     let ats = at_values(&after);
-    assert!(!ats.is_empty());
+    assert_ne!(ats, [] as [(i32, i32); 0]);
     assert!(ats.iter().all(|(x, y)| x % 10 == 0 && y % 10 == 0), "on the 10px grid: {ats:?}");
     // Keys read from the pinned files: drawn in both, and skipped.
     for key in ["SystemLandscape", "SystemContext", "Containers", "Components", "SignIn"] {

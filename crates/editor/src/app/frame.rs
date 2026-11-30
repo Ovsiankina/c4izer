@@ -397,7 +397,7 @@ impl App {
             job
         };
         if let Some(view) = &self.state.view {
-            let kind = self.state.kind_of(view).map(super::level_title).unwrap_or_default();
+            let kind = self.state.kind_of(view).map_or_default(super::level_title);
             let mut text = format!("{}  ·  {kind}", view.key());
             if matches!(self.state.status().problem, Some(Problem::Parse(_) | Problem::Missing)) {
                 text.push_str("  ·  last good");
@@ -1702,7 +1702,7 @@ mod tests {
             ]
         );
         let line_rows = menu_rows(&[], true);
-        assert!(!line_rows.is_empty());
+        assert_ne!(line_rows, [] as [crate::app::frame::MenuRow<'_>; 0]);
         assert!(line_rows.iter().all(|r| r.entry.is_none()), "{:?}", texts(&line_rows));
     }
 }

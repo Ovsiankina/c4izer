@@ -103,7 +103,7 @@ fn p4_600_reported_view_runs_clear_of_the_stroke() {
     let m = parse(WORKSPACE);
     let views = build_all(&m, &AtomicBool::new(false)).expect("never stopped");
     let startup = views.views.iter().find(|v| v.plan.key == "C3-startup").expect("C3-startup");
-    assert!(!startup.scene.boundaries.is_empty());
+    assert_ne!(startup.scene.boundaries, [] as [c4rizer_core::scene::SceneBoundary; 0]);
     for v in &views.views {
         assert!(v.routes.unroutable().is_empty(), "{}: unroutable", v.plan.key);
         let hits: Vec<_> = band_hits(&v.scene).into_iter().filter(|h| h.1 != "page edge").collect();

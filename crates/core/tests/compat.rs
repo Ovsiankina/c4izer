@@ -37,9 +37,9 @@ fn sha1_hex(data: &[u8]) -> String {
         msg.push(0);
     }
     msg.extend_from_slice(&bit_len.to_be_bytes());
-    for chunk in msg.chunks_exact(64) {
+    for chunk in msg.as_chunks::<64>().0 {
         let mut w = [0u32; 80];
-        for (i, word) in chunk.chunks_exact(4).enumerate() {
+        for (i, word) in chunk.as_chunks::<4>().0.iter().enumerate() {
             w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
         }
         for i in 16..80 {
@@ -305,7 +305,7 @@ fn p2_14_corpus_parses() {
         assert!(roots.contains(path), "KNOWN_GAPS names {path}, which is not a MANIFEST root");
     }
     // Exporters row (P3-419): no gap left.
-    assert!(KNOWN_GAPS.is_empty());
+    assert_eq!(KNOWN_GAPS.as_slice(), []);
     let failures: Vec<String> = openable()
         .into_iter()
         .filter_map(|(name, path)| open(&path).err().map(|e| format!("{name}: {e}")))

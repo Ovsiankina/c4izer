@@ -227,7 +227,7 @@ impl Shell {
     }
 
     fn view(&self) -> String {
-        self.s.view.as_ref().map(ViewRef::key).unwrap_or_default()
+        self.s.view.as_ref().map_or_default(ViewRef::key)
     }
 
     /// The views the context menu of the box at `at` enters, in menu

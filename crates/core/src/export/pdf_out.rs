@@ -594,7 +594,7 @@ mod tests {
         assert!(bytes[start..].starts_with(b"xref\n"), "startxref points at the table");
         let table = text(&bytes[start..]);
         let entries: Vec<&str> = table.lines().skip(3).take_while(|l| !l.starts_with("trailer")).collect();
-        assert!(!entries.is_empty());
+        assert_ne!(entries, [] as [&str; 0]);
         for (i, entry) in entries.iter().enumerate() {
             let offset: usize = entry[..10].parse().expect("offset");
             let head = format!("{} 0 obj", i + 1);

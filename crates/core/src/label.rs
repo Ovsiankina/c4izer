@@ -1968,7 +1968,7 @@ mod tests {
         let other = mk(2, &[(0, 1, "Reads", "SQL"), (0, 1, "Writes", "SQL")]);
         let r = routes(far(2), lines());
         let labels = place_labels(&other, &r);
-        assert!(labels.shared.is_empty());
+        assert_eq!(labels.shared, [] as [(crate::view::EdgeId, crate::view::EdgeId); 0]);
         let l = label(&labels, 1);
         assert_eq!(l.fit, Fit::Clear);
         let own = r.line(EdgeId(1)).expect("routed");
@@ -2064,8 +2064,8 @@ mod tests {
         );
         let labels = place_labels(&p, &r);
         assert_eq!(labels.labels, [None, None, None]);
-        assert!(labels.shared.is_empty());
-        assert!(label_lines(&p.edges[2], &p.options).is_empty());
+        assert_eq!(labels.shared, [] as [(crate::view::EdgeId, crate::view::EdgeId); 0]);
+        assert_eq!(label_lines(&p.edges[2], &p.options), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -2194,7 +2194,7 @@ mod tests {
         assert_eq!(l.fit, Fit::NoRoom);
         assert_eq!(l.centre, pt(5, 0));
         assert_eq!(labels.no_room(), [EdgeId(0)]);
-        assert!(labels.over_lines().is_empty());
+        assert_eq!(labels.over_lines(), [] as [crate::view::EdgeId; 0]);
         // Long enough for the gaps, but every spot is over a box: still
         // no room, never placed as clear.
         let mut p = mk(3, &[(0, 1, "Reads", "")]);
@@ -2225,7 +2225,7 @@ mod tests {
         assert_eq!(label(&labels, 0).fit, Fit::Clear);
         assert_eq!(label(&labels, 1).centre, pt(8, 1));
         assert_eq!(label(&labels, 1).fit, Fit::Clear);
-        assert!(labels.no_room().is_empty());
+        assert_eq!(labels.no_room(), [] as [crate::view::EdgeId; 0]);
     }
 
     #[test]
@@ -2241,7 +2241,7 @@ mod tests {
         let labels = place_labels(&p, &r);
         assert_eq!(label(&labels, 0).centre, pt(3, 2));
         assert_eq!(label(&labels, 0).fit, Fit::Clear);
-        assert!(labels.over_lines().is_empty());
+        assert_eq!(labels.over_lines(), [] as [crate::view::EdgeId; 0]);
     }
 
     #[test]

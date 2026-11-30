@@ -2611,7 +2611,7 @@ fn p2_153_implied_true_equals_default() {
     let m = model_of(&implied("        !impliedRelationships true\n"));
     assert_eq!(m.implied_relationships, model::ImpliedRelationships::True);
     assert_eq!(builds(&m), builds(&default));
-    assert!(m.notices.is_empty());
+    assert_eq!(m.notices, [] as [c4rizer_core::model::Notice; 0]);
 }
 
 /// `!impliedRelationships <fqcn>` behaves as default and adds one notice.
@@ -3142,7 +3142,7 @@ fn p2_140_at_and_size_go_to_root_file() {
         ],
     )
     .unwrap_or_else(|e| panic!("{e}"));
-    assert!(applied.files.is_empty());
+    assert_eq!(applied.files, [] as [(c4rizer_core::text::FileId, std::string::String); 0]);
     assert_ne!(applied.text, root);
     assert!(applied.text.contains("at user 100 200"), "{}", applied.text);
     assert!(applied.text.contains("size user 240 160"), "{}", applied.text);
@@ -3249,7 +3249,7 @@ fn p2_2_build_all_lists_unsupported_views() {
         c4rizer_core::export::svg(&alone.views[0].scene)
     );
     assert_eq!(all.has_errors(), alone.has_errors());
-    assert!(alone.unsupported.is_empty());
+    assert_eq!(alone.unsupported, [] as [c4rizer_core::pipeline::UnsupportedView; 0]);
     // Every view kind is drawable now (dynamic-view, deployment-view), so
     // no file reaches the CLI line text (P2-122) any more.
     for kind in [

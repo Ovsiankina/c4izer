@@ -62,7 +62,7 @@ pub(crate) struct Slot {
 #[must_use]
 pub(crate) fn slots(scene: &Scene, item: ItemKey, fields: &[TextField]) -> Vec<Slot> {
     let mut out = match item {
-        ItemKey::Box(id) => scene.boxes.get(id.0 as usize).map(|b| box_slots(b, fields)).unwrap_or_default(),
+        ItemKey::Box(id) => scene.boxes.get(id.0 as usize).map_or_default(|b| box_slots(b, fields)),
         ItemKey::Line(edge) | ItemKey::Label(edge) => label_slots(scene, edge, fields),
         ItemKey::Title | ItemKey::Subtitle => title_slots(scene, fields),
         _ => Vec::new(),

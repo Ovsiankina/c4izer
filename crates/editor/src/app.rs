@@ -169,7 +169,7 @@ impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, file: Option<PathBuf>, startup: Startup) -> App {
         theme::install(&cc.egui_ctx);
         let ui_state_path = files::state_file();
-        let ui = ui_state_path.as_deref().map(UiState::load).unwrap_or_default();
+        let ui = ui_state_path.as_deref().map_or_default(UiState::load);
         let worker = Worker::spawn(waker(&cc.egui_ctx));
         let (file_tx, file_rx) = mpsc::channel();
         let (include_tx, include_rx) = mpsc::channel();

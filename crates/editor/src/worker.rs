@@ -782,7 +782,7 @@ fn export_files(parsed: &Parsed, targets: &[ExportTarget], format: ExportFormat)
     // A workspace JSON is read through a stub `<name>.c4rizer-json.dsl`
     // beside it (`state::parse_doc`): the file is the JSON, with no DSL.
     let root = parsed.paths.first().cloned().unwrap_or_default();
-    let root_name = root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let root_name = root.file_name().map_or_default(|n| n.to_string_lossy().into_owned());
     let json_doc = root_name.ends_with(JSON_STUB_SUFFIX);
     let file = if json_doc { root.with_file_name(root_name.trim_end_matches(JSON_STUB_SUFFIX)) } else { root.clone() };
     let dsl = (!json_doc).then(|| parsed.trees.first().map(c4rizer_core::text::SyntaxTree::print)).flatten();
@@ -843,7 +843,7 @@ fn export_files(parsed: &Parsed, targets: &[ExportTarget], format: ExportFormat)
             plan.push((target.path.clone(), bytes));
             let legend = PathBuf::from(format!("structurizr-{key}-key.{ext}"));
             if let Some((_, bytes)) = files.iter().find(|(n, _)| *n == legend) {
-                let stem = target.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+                let stem = target.path.file_stem().map_or_default(|s| s.to_string_lossy().into_owned());
                 plan.push((target.path.with_file_name(format!("{stem}-key.{ext}")), bytes));
             }
         }

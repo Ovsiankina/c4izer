@@ -1575,7 +1575,7 @@ mod tests {
         }
         for (i, e) in p.edges.iter().enumerate() {
             assert_eq!(e.id, EdgeId(u32::try_from(i).unwrap()));
-            assert!(!e.relationships.is_empty());
+            assert_ne!(e.relationships, [] as [crate::model::RelationshipId; 0]);
         }
     }
 
@@ -1859,7 +1859,7 @@ mod tests {
         assert_indexed(&p);
         assert_eq!(box_keys(&m, &p), ["mail", "web", "db", "job"]);
         let user = m.find_written("user").unwrap();
-        assert!(p.boxes_of(user).is_empty());
+        assert_eq!(p.boxes_of(user), [] as [crate::view::BoxId; 0]);
         assert!(edge_lines(&m, &p).iter().all(|l| !l.contains("user")));
         let r0 = m.find_relationship(user, m.find_written("web").unwrap())[0];
         assert!(p.edges.iter().all(|e| !e.relationships.contains(&r0)));
@@ -2055,7 +2055,7 @@ mod tests {
         let (m, p) = container_plan("", "            at web 100 200");
         let web = box_named(&m, &p, "web");
         assert_eq!(p.boxes_of(web.element), [web.id]);
-        assert!(p.boxes_of(m.find_written("other").unwrap()).is_empty());
+        assert_eq!(p.boxes_of(m.find_written("other").unwrap()), [] as [crate::view::BoxId; 0]);
         assert_eq!(
             web.rect(),
             Some(Rect {
@@ -2147,9 +2147,9 @@ mod tests {
             .map(|&id| key(&m, p.boxes[id.0 as usize].element))
             .collect();
         assert_eq!(members, ["api", "auth"]);
-        assert!(context_plan("").1.boundaries.is_empty());
+        assert_eq!(context_plan("").1.boundaries, [] as [crate::view::Boundary; 0]);
         let (_, p) = container_plan("", "            exclude web db job");
-        assert!(p.boundaries.is_empty());
+        assert_eq!(p.boundaries, [] as [crate::view::Boundary; 0]);
     }
 
     #[test]

@@ -116,7 +116,7 @@ fn perf_core_24_rerender_after_move_under_100ms() {
     });
     let after = after.expect("ran");
     assert_eq!(after.scene.centres[mail.0 as usize], Point::new(at.x + 2, at.y));
-    assert!(after.routes.unroutable().is_empty());
+    assert_eq!(after.routes.unroutable(), [] as [c4rizer_core::view::EdgeId; 0]);
     check("perf_core_24", took, 100);
 }
 

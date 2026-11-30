@@ -580,7 +580,7 @@ impl Explore {
                     id: element_id_text(model, e),
                     name: el.name.value.clone(),
                     type_line: type_line(model, e),
-                    description: el.description.as_ref().map(|d| d.value.clone()).unwrap_or_default(),
+                    description: el.description.as_ref().map_or_default(|d| d.value.clone()),
                     tags: el.tags.clone(),
                     in_no_view: self.in_no_view(e),
                     matched: hits.as_ref().is_none_or(|h| h.contains(&e)),
@@ -598,8 +598,8 @@ impl Explore {
             RelationshipLine {
                 outgoing,
                 other: if outgoing { r.destination } else { r.source },
-                description: rel.description.as_ref().map(|d| d.value.clone()).unwrap_or_default(),
-                technology: rel.technology.as_ref().map(|d| d.value.clone()).unwrap_or_default(),
+                description: rel.description.as_ref().map_or_default(|d| d.value.clone()),
+                technology: rel.technology.as_ref().map_or_default(|d| d.value.clone()),
                 implied: r.implied,
             }
         };
@@ -629,8 +629,8 @@ impl Explore {
                     id,
                     source: model.element(r.source).name.value.clone(),
                     destination: model.element(r.destination).name.value.clone(),
-                    description: rel.description.as_ref().map(|d| d.value.clone()).unwrap_or_default(),
-                    technology: rel.technology.as_ref().map(|d| d.value.clone()).unwrap_or_default(),
+                    description: rel.description.as_ref().map_or_default(|d| d.value.clone()),
+                    technology: rel.technology.as_ref().map_or_default(|d| d.value.clone()),
                     tags: if r.implied { "Relationship".to_owned() } else { rel.tags.join(", ") },
                 }
             })
@@ -1653,7 +1653,7 @@ impl Explore {
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.weak(format!("{} · {}", owner_name(model, section.owner), section.path.display()));
                 ui.add_space(4.0);
-                let folder = section.path.parent().map(Path::to_path_buf).unwrap_or_default();
+                let folder = section.path.parent().map_or_default(Path::to_path_buf);
                 match section.format {
                     docs::Format::Markdown => {
                         self.followed = None;
@@ -1738,7 +1738,7 @@ impl Explore {
                     });
                 }
                 ui.separator();
-                let folder = d.path.parent().map(Path::to_path_buf).unwrap_or_default();
+                let folder = d.path.parent().map_or_default(Path::to_path_buf);
                 self.followed = None;
                 self.render_markdown(ui, model, &d.text, &folder);
                 if let Some(to) = self.followed.take().and_then(|url| self.decision_for_link(self.decision, &url)) {

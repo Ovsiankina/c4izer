@@ -240,7 +240,7 @@ impl<'m> Workspace<'m> {
         let id = self.next;
         self.next += 1;
         let r = self.model.relationship(origin);
-        let text = |l: &Option<crate::model::Literal>| l.as_ref().map(|l| l.value.clone()).unwrap_or_default();
+        let text = |l: &Option<crate::model::Literal>| l.as_ref().map_or_default(|l| l.value.clone());
         self.rels.push(Rel {
             id,
             source,
@@ -401,7 +401,7 @@ impl<'m> Workspace<'m> {
             (ViewKind::Container, ViewScope::Element(e)) => format!("Container View: {}", name(e.value)),
             (ViewKind::Component, ViewScope::Element(e)) => {
                 let c = e.value;
-                let system = model.element(c).parent.map(name).unwrap_or_default();
+                let system = model.element(c).parent.map_or_default(name);
                 format!("Component View: {system} - {}", name(c))
             }
             (ViewKind::Dynamic, ViewScope::Element(e)) => format!("Dynamic View: {}", scoped(e.value)),
@@ -529,8 +529,7 @@ impl<'m> Workspace<'m> {
             None if el.kind == ElementKind::DeploymentNode => {
                 let env = el
                     .environment
-                    .map(|i| self.model.environments[i.0 as usize].name.value.clone())
-                    .unwrap_or_default();
+                    .map_or_default(|i| self.model.environments[i.0 as usize].name.value.clone());
                 format!("{}.{}", word(&env), word(&el.name.value))
             }
             None => word(&el.name.value),

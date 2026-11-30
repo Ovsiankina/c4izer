@@ -417,7 +417,7 @@ fn p4_213_no_end_handles_on_json_workspace() {
     assert!(sh.s.read_only());
     let before = sh.text();
     sh.select_line("Web", "Db");
-    assert!(sh.s.end_handles().is_empty());
+    assert_eq!(sh.s.end_handles(), [] as [crate::camera::ScreenPoint; 0]);
     let (_, end) = sh.ends("Web", "Db");
     sh.drag(end, sh.at(142, 727));
     assert!(sh.s.status().notice.is_some_and(|n| n.contains("JSON")), "{:?}", sh.s.status());

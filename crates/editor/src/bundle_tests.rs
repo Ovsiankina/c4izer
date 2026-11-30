@@ -235,7 +235,7 @@ fn body_p4_424_group_as_bus_from_menu_and_panel(ids: Ids) {
     assert_eq!(sh.undo_steps(), 2);
     // One line selected and off every bus: nothing to offer.
     sh.click_line("A", "X", NONE);
-    assert!(sh.s.bus_entries().is_empty());
+    assert_eq!(sh.s.bus_entries(), [] as [crate::state::MenuEntry; 0]);
 }
 
 #[test]

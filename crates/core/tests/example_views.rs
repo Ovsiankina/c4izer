@@ -81,7 +81,7 @@ fn core_30_example_texts_fit() {
     assert_eq!(views.views.len(), 4);
     for v in &views.views {
         let texts = texts(&v.scene);
-        assert!(!texts.is_empty());
+        assert_ne!(texts, [] as [(&str, &c4rizer_core::scene::TextBlock); 0]);
         for (what, t) in texts {
             assert!(t.fits, "{}: {what} {:?} does not fit", v.plan.key, t.lines);
         }

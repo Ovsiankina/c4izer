@@ -211,9 +211,9 @@ fn p4_402_plan_carries_bundles() {
     let (_, b) = grid_build(STRAIGHT);
     assert_eq!(b.plan.bundles, vec![vec![EdgeId(0), EdgeId(1), EdgeId(2)]]);
     let (_, b) = grid_build("");
-    assert!(b.plan.bundles.is_empty());
-    assert!(b.routes.bundles.is_empty());
-    assert!(b.scene.bundles.is_empty());
+    assert_eq!(b.plan.bundles, [] as [std::vec::Vec<c4rizer_core::view::EdgeId>; 0]);
+    assert_eq!(b.routes.bundles, [] as [c4rizer_core::route::RoutedBundle; 0]);
+    assert_eq!(b.scene.bundles, [] as [c4rizer_core::route::RoutedBundle; 0]);
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn p4_403_no_bundle_same_scene_and_same_boxes() {
     // bytes).
     let m = parse(EXAMPLE);
     for key in ["C1", "C2", "C3-serving", "C3-startup"] {
-        assert!(build(&m, key).routes.bundles.is_empty());
+        assert_eq!(build(&m, key).routes.bundles, [] as [c4rizer_core::route::RoutedBundle; 0]);
     }
     // With one: the boxes stay where they were (an autoLayout view).
     let src = example_with("\"C2\" \"Container diagram for Atomanja\" {", "            bundle admin -> app worker -> app witness -> app");
@@ -314,7 +314,7 @@ fn p4_408_no_shared_stretch_falls_back_with_l31() {
     // Neighbours in one row: no stretch between the groups.
     let (m, b) = grid_build("            bundle a -> b b -> c");
     assert!(b.routes.bundles[0].fallback, "{:?}", b.routes.bundles[0]);
-    assert!(b.routes.unroutable().is_empty());
+    assert_eq!(b.routes.unroutable(), [] as [c4rizer_core::view::EdgeId; 0]);
     let f = findings(&m, &b, "L31");
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(f[0].contains("has no shared stretch; routed as ordinary lines"), "{f:?}");
@@ -380,7 +380,7 @@ fn p4_412_members_never_cross_when_an_order_exists() {
         let r = routed(&b);
         assert_eq!(member_crossings(&b, r), 0, "{lines}");
         assert_eq!(r.crossings, 0, "{lines}");
-        assert!(findings(&m, &b, "L30").is_empty());
+        assert_eq!(findings(&m, &b, "L30"), [] as [std::string::String; 0]);
     }
     // Permuted ends: whatever crossings remain are counted and reported
     // (the fan-outs may also get round the boxes instead).
@@ -390,7 +390,7 @@ fn p4_412_members_never_cross_when_an_order_exists() {
     assert_eq!(r.crossings, x);
     let f = findings(&m, &b, "L30");
     if x == 0 {
-        assert!(f.is_empty());
+        assert_eq!(f, [] as [std::string::String; 0]);
     } else {
         assert_eq!(f.len(), 1);
         assert!(f[0].contains(&format!("crosses itself {x} times: its ends are in opposite orders")), "{f:?}");
@@ -460,7 +460,7 @@ fn p4_416_vertices_kept_on_fan_outs() {
     let (m, b) = grid_build(&format!("{STRAIGHT}\n            via a -> x 300 260"));
     let r = routed(&b);
     let e = edge(&m, &b, "A", "X");
-    assert!(r.left.is_empty());
+    assert_eq!(r.left, [] as [c4rizer_core::view::EdgeId; 0]);
     assert!(r.tracks.contains(&e));
     assert!(line(&b, e).points.contains(&Point::new(30, 26)), "{:?}", line(&b, e).points);
 }

@@ -282,7 +282,7 @@ fn cli_2_binary_exit_codes() {
         "{}",
         stderr(&run)
     );
-    assert!(stdout(&run).is_empty());
+    assert_eq!(stdout(&run), "");
 
     for args in [
         &["render", clean][..],

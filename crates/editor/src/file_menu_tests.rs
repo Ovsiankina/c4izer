@@ -136,7 +136,7 @@ fn file_save_writes_nothing_and_says_so() {
     let before = std::fs::read(&path).expect("file");
     h.cmd(Command::Save);
     assert_eq!(h.writes, 0);
-    assert!(h.dialogs.is_empty());
+    assert_eq!(h.dialogs, [] as [crate::state::Dialog; 0]);
     assert_eq!(std::fs::read(&path).expect("file"), before);
     assert!(h.notice().starts_with("saved"), "{}", h.notice());
     assert!(h.notice().contains("shop.dsl"), "{}", h.notice());

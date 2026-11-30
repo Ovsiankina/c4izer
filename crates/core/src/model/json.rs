@@ -234,7 +234,7 @@ impl<'v> Writer<'v> {
                 ("customElements", Kind::Custom),
                 ("deploymentNodes", Kind::DeploymentNode),
             ] {
-                for e in model.get(key).map(Value::items).unwrap_or_default() {
+                for e in model.get(key).map_or_default(Value::items) {
                     w.collect(e, kind, None);
                 }
             }
@@ -364,7 +364,7 @@ impl<'v> Writer<'v> {
             return;
         };
         self.elements.insert(id, El { kind, parent, json: e });
-        for r in e.get("relationships").map(Value::items).unwrap_or_default() {
+        for r in e.get("relationships").map_or_default(Value::items) {
             match (num(r.get("id")), num(r.get("sourceId")), num(r.get("destinationId"))) {
                 (Some(rid), Some(src), Some(dst)) => {
                     self.relationships.insert(rid, (src, dst, r));
@@ -384,7 +384,7 @@ impl<'v> Writer<'v> {
             _ => &[],
         };
         for (key, k) in children {
-            for c in e.get(key).map(Value::items).unwrap_or_default() {
+            for c in e.get(key).map_or_default(Value::items) {
                 self.collect(c, *k, Some(id));
             }
         }
@@ -548,7 +548,7 @@ impl<'v> Writer<'v> {
         let mut names: Vec<String> = Vec::new();
         for el in self.elements.values() {
             if s(el.json.get("environment")) == env {
-                for g in el.json.get("deploymentGroups").map(Value::items).unwrap_or_default() {
+                for g in el.json.get("deploymentGroups").map_or_default(Value::items) {
                     if let Some(g) = g.as_str().filter(|g| !names.iter().any(|n| n == g)) {
                         names.push(g.to_owned());
                     }
@@ -661,12 +661,11 @@ impl<'v> Writer<'v> {
             Kind::InfrastructureNode => format!("{key} = infrastructureNode {name} {description} {technology} {tags}"),
             Kind::SoftwareSystemInstance | Kind::ContainerInstance => {
                 let of_key = if el.kind == Kind::ContainerInstance { "containerId" } else { "softwareSystemId" };
-                let of = num(json.get(of_key)).map(|o| self.key(o)).unwrap_or_default();
+                let of = num(json.get(of_key)).map_or_default(|o| self.key(o));
                 let env = s(json.get("environment")).to_owned();
                 let groups: Vec<String> = json
                     .get("deploymentGroups")
-                    .map(Value::items)
-                    .unwrap_or_default()
+                    .map_or_default(Value::items)
                     .iter()
                     .filter_map(|g| self.groups.get(&(env.clone(), s(Some(g)).to_owned())).cloned())
                     .collect();
@@ -704,7 +703,7 @@ impl<'v> Writer<'v> {
     /// The `perspectives { "name" "description" ["value"] }` block of an
     /// element or relationship, empty when it has none.
     fn perspectives(json: &Value) -> Vec<String> {
-        let list = json.get("perspectives").map(Value::items).unwrap_or_default();
+        let list = json.get("perspectives").map_or_default(Value::items);
         if list.is_empty() {
             return Vec::new();
         }
@@ -786,8 +785,7 @@ impl<'v> Writer<'v> {
             self.styles(config.get("styles"));
             let themes: Vec<String> = config
                 .get("themes")
-                .map(Value::items)
-                .unwrap_or_default()
+                .map_or_default(Value::items)
                 .iter()
                 .filter_map(Value::as_str)
                 .filter(|t| t.starts_with("https://"))
@@ -851,7 +849,7 @@ impl<'v> Writer<'v> {
             }
             "filteredViews" => {
                 let mode = if s(v.get("mode")).eq_ignore_ascii_case("include") { "include" } else { "exclude" };
-                let tags: Vec<&str> = v.get("tags").map(Value::items).unwrap_or_default().iter().filter_map(Value::as_str).collect();
+                let tags: Vec<&str> = v.get("tags").map_or_default(Value::items).iter().filter_map(Value::as_str).collect();
                 let _ = writeln!(
                     self.out,
                     "        filtered {} {mode} {} {key} {description}",
@@ -866,14 +864,13 @@ impl<'v> Writer<'v> {
         let _ = writeln!(self.out, "        {head} {{");
         let mut body = Vec::new();
         if kind == "dynamicViews" {
-            for r in v.get("relationships").map(Value::items).unwrap_or_default() {
+            for r in v.get("relationships").map_or_default(Value::items) {
                 body.push(self.step(r));
             }
         } else {
             let includes: Vec<String> = v
                 .get("elements")
-                .map(Value::items)
-                .unwrap_or_default()
+                .map_or_default(Value::items)
                 .iter()
                 .filter_map(|e| num(e.get("id")))
                 .filter(|id| {
@@ -910,7 +907,7 @@ impl<'v> Writer<'v> {
         if default.is_some_and(|d| Some(d) == v.get("key").and_then(Value::as_str)) {
             body.push("default".to_owned());
         }
-        for e in v.get("elements").map(Value::items).unwrap_or_default() {
+        for e in v.get("elements").map_or_default(Value::items) {
             body.extend(self.layout(e));
         }
         body.extend(self.vias(v, kind == "dynamicViews"));
@@ -960,7 +957,7 @@ impl<'v> Writer<'v> {
     fn vias(&self, view: &Value, dynamic: bool) -> Vec<String> {
         let mut out = Vec::new();
         let mut named: BTreeSet<String> = BTreeSet::new();
-        for r in view.get("relationships").map(Value::items).unwrap_or_default() {
+        for r in view.get("relationships").map_or_default(Value::items) {
             let Some(&(src, dst, _)) = num(r.get("id")).and_then(|id| self.relationships.get(&id)) else {
                 continue;
             };
@@ -1031,7 +1028,7 @@ impl<'v> Writer<'v> {
         let Some(styles) = styles else { return };
         let mut by_scheme: BTreeMap<&str, String> = BTreeMap::new();
         for (list, keyword) in [("elements", "element"), ("relationships", "relationship")] {
-            for style in styles.get(list).map(Value::items).unwrap_or_default() {
+            for style in styles.get(list).map_or_default(Value::items) {
                 let scheme = s(style.get("colorScheme"));
                 let block = by_scheme.entry(match scheme {
                     "Light" => "light",

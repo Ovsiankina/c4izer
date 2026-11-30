@@ -424,7 +424,7 @@ mod tests {
     fn cli_1_coverage_lines_unindented() {
         let mut out = Vec::new();
         coverage(&mut out, &[]).unwrap();
-        assert!(out.is_empty());
+        assert_eq!(out, [] as [u8; 0]);
 
         let all = build(HIDDEN);
         assert_eq!(all.coverage.len(), 2, "{:?}", all.coverage);

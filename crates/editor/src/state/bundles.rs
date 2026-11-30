@@ -41,7 +41,7 @@ impl State {
 
     /// The bundles of the shown build, each its members.
     fn bundles(&self) -> Vec<Vec<EdgeId>> {
-        self.shown.as_ref().map(|(_, b)| b.plan.bundles.clone()).unwrap_or_default()
+        self.shown.as_ref().map_or_default(|(_, b)| b.plan.bundles.clone())
     }
 
     /// The members of the bus `edge` belongs to, when it is bundled.

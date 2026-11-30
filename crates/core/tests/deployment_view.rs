@@ -331,7 +331,7 @@ fn p3_104_instances_numbered_per_element_per_environment() {
     // Structurizr does (corpus big-bank-plc.dsl: `containerInstance
     // database "Failover"`).
     let m = parse(&inst("x = containerInstance a \"nogroup\""));
-    assert!(m.element(id(&m, "x")).deployment_groups.is_empty());
+    assert_eq!(m.element(id(&m, "x")).deployment_groups, [] as [std::string::String; 0]);
     assert!(m.notices.iter().any(|n| n.subject.contains("nogroup")), "{:?}", m.notices);
 }
 
@@ -531,7 +531,7 @@ fn p3_2_deployment_view_is_drawn() {
     assert!(ViewKind::Deployment.drawable());
     let m = parse(FIXTURE);
     let all = pipeline::build_all(&m, &AtomicBool::new(false)).expect("build");
-    assert!(all.unsupported.is_empty());
+    assert_eq!(all.unsupported, [] as [c4rizer_core::pipeline::UnsupportedView; 0]);
     let keys: Vec<&str> = all.views.iter().map(|v| v.plan.key.as_str()).collect();
     assert_eq!(keys, ["live", "staging", "live-apps"]);
     let b = build(&m, "live");

@@ -987,7 +987,7 @@ mod tests {
         let b = run(&mut lines);
         assert_eq!(b.len(), 2);
         assert!(b.iter().all(|x| !x.drawn), "{b:?}");
-        assert!(lines[0].runs.is_empty());
+        assert_eq!(lines[0].runs, [] as [std::vec::Vec<crate::geom::Point>; 0]);
         // Parallel ones merge into one gap.
         let mut lines = [
             hand_line(0, &[(0, 0), (400, 0)]),
@@ -1011,7 +1011,7 @@ mod tests {
         let mut lines = [hand_line(0, &[(0, 0), (100, 0), (100, 200)]), hand_line(1, &[(95, -100), (95, 100)])];
         let b = run(&mut lines);
         assert!(!b[0].drawn);
-        assert!(lines[0].runs.is_empty());
+        assert_eq!(lines[0].runs, [] as [std::vec::Vec<crate::geom::Point>; 0]);
         // A third line ending 3px beside a bar: moved 1px off it.
         let mut lines = [
             hand_line(0, &[(0, 0), (400, 0)]),

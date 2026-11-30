@@ -251,7 +251,7 @@ fn p2_141_included_file_change_reloads() {
     assert_eq!(shell.name_of("customer"), "Shopper");
     // The root file is untouched by any of it.
     assert_eq!(std::fs::read_to_string(&root).unwrap(), ROOT);
-    assert!(shell.writes.is_empty());
+    assert_eq!(shell.writes, [] as [std::path::PathBuf; 0]);
 }
 
 /// The app's own write to an included file does not reload (EDIT-22,

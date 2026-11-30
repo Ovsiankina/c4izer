@@ -376,7 +376,7 @@ fn p2_711_plus_minus_zoom_at_canvas_centre() {
         sh.key(Key::Minus, NONE);
     }
     assert!(close(sh.s.camera.zoom, crate::camera::MIN_ZOOM));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// A line under the pointer takes Up, Down, `r` and `j`: they change
@@ -561,7 +561,7 @@ fn p2_705_fit_width_height_content() {
         sh.key(key, NONE);
         assert_eq!(Some(sh.s.camera), crate::camera::fit(sh.scene().bounds, CANVAS, how));
     }
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// `c` ("zoom to fit content") is EDIT-30's Fit view.
@@ -603,7 +603,7 @@ fn p2_706_fullscreen_command_toggles_and_keeps_view() {
     assert_eq!(sh.fullscreen, [true, false]);
     assert!(!sh.s.aids.fullscreen);
     assert_eq!((sh.s.view.clone(), sh.s.camera, sh.selection()), (view, camera, selection));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 // ------------------------------------------------------------ task 03
@@ -640,7 +640,7 @@ fn p2_713_previous_next_follow_view_list() {
     assert_eq!(sh.s.view, Some(declared("context")), "stops at the start");
     sh.cmd(Command::NextView);
     assert_eq!(sh.s.view, Some(declared("estate")));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// `b` opens the view shown before the current one in this session,
@@ -891,7 +891,7 @@ fn p2_701_canvas_size_steps_and_auto() {
         step: CanvasStep::Decrease,
         keep_positions: true,
     });
-    assert!(small.writes.is_empty());
+    assert_eq!(small.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// Decrease and Increase move every box by one shared grid offset that
@@ -1060,7 +1060,7 @@ fn p2_703_magnet_brings_boxes_inside_canvas() {
 fn p2_703_magnet_all_inside_writes_nothing() {
     let mut sh = Shell::with(&SHOP.replacen("            at bank 1000 700\n", "            at bank 1000 700\n            paperSize A3_Landscape\n", 1));
     sh.cmd(Command::BringOntoCanvas);
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
     let mut auto = Shell::with(SHOP);
     auto.cmd(Command::BringOntoCanvas);
     assert!(auto.writes.is_empty(), "auto: the scene bounds hold every box");
@@ -1135,7 +1135,7 @@ fn p2_719_no_url_sets_notice() {
     let mut sh = Shell::with(SHOP);
     let at = sh.screen("clerk");
     sh.double_click_at(at, ALT);
-    assert!(sh.urls.is_empty());
+    assert_eq!(sh.urls, [] as [std::string::String; 0]);
     let notice = sh.s.status().notice.expect("a notice");
     assert!(notice.contains("Clerk") && notice.contains("URL"), "{notice}");
     let at = sh.screen("bank");
@@ -1182,7 +1182,7 @@ fn p2_721_d_hides_descriptions_keeps_geometry() {
     assert_eq!(sh.scene(), &scene, "geometry unchanged");
     sh.key(Key::D, NONE);
     assert!(texts(&sh).iter().any(|t| t.contains("Buys things.")));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// A line label with every line hidden by `d` and `m` paints no
@@ -1237,7 +1237,7 @@ fn p2_722_m_hides_metadata_keeps_geometry() {
     assert!(texts(&sh).iter().any(|t| t.contains("Visits")), "the label's description stays");
     assert!(texts(&sh).iter().any(|t| t == "Customer"));
     assert_eq!(sh.scene(), &scene);
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 // ------------------------------------------------------------ task 09
@@ -1261,7 +1261,7 @@ fn p2_723_tooltip_toggle_shows_details_on_hover() {
     let empty = ScreenPoint { x: 1.0, y: 1.0 };
     sh.hover(empty);
     assert!(sh.s.draw_list().tooltip.is_none());
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// `structurizr.tooltips` on the view, else on the view set, sets the
@@ -1351,8 +1351,8 @@ fn p2_725_tag_filter_marks_untagged_items() {
     assert!(faded.contains(&box_of(&sh, clerk)));
     assert!(faded.iter().any(|k| matches!(k, ItemKey::Line(_))));
     sh.cmd(Command::TagFilter(Vec::new()));
-    assert!(sh.s.draw_list().faded.is_empty());
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.s.draw_list().faded, [] as [c4rizer_core::scene::ItemKey; 0]);
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// `p` lists the perspectives of the open view's items; choosing one
@@ -1372,7 +1372,7 @@ fn p2_726_perspective_list_and_marks() {
     let customer = sh.model().find_written("customer").expect("customer");
     assert!(!faded.contains(&ItemKey::Box(sh.scene().boxes_of(customer)[0])));
     sh.cmd(Command::Perspective(None));
-    assert!(sh.s.draw_list().faded.is_empty());
+    assert_eq!(sh.s.draw_list().faded, [] as [c4rizer_core::scene::ItemKey; 0]);
 }
 
 // ------------------------------------------------------------ task 11
@@ -1389,7 +1389,7 @@ fn p2_727_n_toggles_view_list_panel() {
     sh.key(Key::N, NONE);
     assert!(sh.s.aids.view_list);
     assert_eq!((sh.s.view.clone(), sh.s.camera), (view, camera));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// `i` toggles the drawn key.
@@ -1406,7 +1406,7 @@ fn p2_728_i_shows_key() {
     assert!(!has_key(&sh));
     sh.key(Key::I, NONE);
     assert!(has_key(&sh));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// `l` (no selection of two or more) opens the navigator: views above,
@@ -1442,16 +1442,16 @@ fn p2_729_levels_follow_c4() {
     let mut sh = Shell::with(SHOP);
     sh.show("context");
     assert_eq!(nav_keys(&sh, NavLevel::Above), ["estate"]);
-    assert!(nav_keys(&sh, NavLevel::NextTo).is_empty());
+    assert_eq!(nav_keys(&sh, NavLevel::NextTo), [] as [std::string::String; 0]);
     assert_eq!(nav_keys(&sh, NavLevel::Below), ["containers"]);
     sh.show("estate");
-    assert!(nav_keys(&sh, NavLevel::Above).is_empty());
+    assert_eq!(nav_keys(&sh, NavLevel::Above), [] as [std::string::String; 0]);
     assert_eq!(nav_keys(&sh, NavLevel::Below), ["context"], "the landscape is above the context view");
 
     let mut ex = Shell::with(include_str!("../../../tests/data/example.dsl"));
     ex.show("C1");
-    assert!(nav_keys(&ex, NavLevel::Above).is_empty());
-    assert!(nav_keys(&ex, NavLevel::NextTo).is_empty());
+    assert_eq!(nav_keys(&ex, NavLevel::Above), [] as [std::string::String; 0]);
+    assert_eq!(nav_keys(&ex, NavLevel::NextTo), [] as [std::string::String; 0]);
     assert_eq!(nav_keys(&ex, NavLevel::Below), ["C2"], "C2 sits below C1");
     ex.show("C2");
     assert_eq!(nav_keys(&ex, NavLevel::Above), ["C1"]);
@@ -1459,7 +1459,7 @@ fn p2_729_levels_follow_c4() {
     ex.show("C3-serving");
     assert_eq!(nav_keys(&ex, NavLevel::Above), ["C1", "C2"]);
     assert_eq!(nav_keys(&ex, NavLevel::NextTo), ["C3-startup"]);
-    assert!(nav_keys(&ex, NavLevel::Below).is_empty());
+    assert_eq!(nav_keys(&ex, NavLevel::Below), [] as [std::string::String; 0]);
 }
 
 /// Fix round (P2-729, B editor-breadth 7 "searchable"): the navigator's
@@ -1479,11 +1479,11 @@ fn p2_729_search_filters_all_groups() {
     sh.event(Event::Text("web".to_owned()));
     assert_eq!(keys(&sh), ["web-component"]);
     sh.event(Event::Text("nothing like it".to_owned()));
-    assert!(keys(&sh).is_empty());
+    assert_eq!(keys(&sh), [] as [std::string::String; 0]);
     sh.key(Key::Escape, NONE);
     sh.key(Key::L, NONE);
     assert_eq!(keys(&sh).len(), 3, "a new navigator starts unfiltered");
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// Owner must-have (EDIT-15 as amended): a single click on an enterable
@@ -1517,7 +1517,7 @@ fn edit_15_context_menu_enters_one_level() {
     let entries = ex.menu();
     ex.cmd(Command::ContextAction(entries[0].action.clone()));
     assert_eq!(ex.s.view, Some(declared("C3-serving")), "the first declared component view");
-    assert!(ex.writes.is_empty());
+    assert_eq!(ex.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
 /// A double click no longer enters a level: on an enterable box it
@@ -1796,7 +1796,7 @@ fn p2_730_viewing_aids_never_write() {
         sh.key(k, NONE);
         sh.key(Key::Escape, NONE);
     }
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
     assert!(!sh.s.history.can_undo());
     assert_eq!(sh.text(), SHOP);
 }
@@ -1937,7 +1937,7 @@ fn p2_665_svg_text_choice_writes_nothing() {
         format: ExportFormat::SvgOutlined,
     });
     sh.cmd(Command::ExportView(ExportFormat::SvgEmbedded));
-    assert!(sh.writes.is_empty());
+    assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
     assert_eq!(sh.text(), SHOP);
 }
 

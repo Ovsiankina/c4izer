@@ -1480,8 +1480,7 @@ impl Lint<'_> {
         let spans: Vec<Span> = self
             .model
             .view(&self.scene.key)
-            .map(|v| v.bundles.iter().map(|b| b.span).collect())
-            .unwrap_or_default();
+            .map_or_default(|v| v.bundles.iter().map(|b| b.span).collect());
         for (i, b) in self.scene.bundles.clone().iter().enumerate() {
             let lines: Vec<&SceneLine> = b.members.iter().filter_map(|e| self.scene.lines.iter().find(|l| l.edge == *e)).collect();
             let names = lines.iter().map(|l| self.ends(l)).collect::<Vec<_>>().join(", ");
@@ -2001,15 +2000,15 @@ mod tests {
 
         let l8 = of_rule(&report, Rule::NoTitle);
         assert_eq!(l8.len(), 1);
-        assert!(l8[0].items.is_empty());
-        assert!(l8[0].subjects.is_empty());
+        assert_eq!(l8[0].items, [] as [crate::scene::ItemKey; 0]);
+        assert_eq!(l8[0].subjects, [] as [crate::scene::ModelId; 0]);
         assert_eq!(l8[0].spans, vec![model.view("c2").expect("view").span]);
         assert_eq!(l8[0].message, "view has no title");
 
         // A view not written in the file has no spans for view rules.
         scene.key = "default-view".to_owned();
         let report = lint(&model, &scene);
-        assert!(of_rule(&report, Rule::NoTitle)[0].spans.is_empty());
+        assert_eq!(of_rule(&report, Rule::NoTitle)[0].spans, [] as [crate::text::Span; 0]);
         assert_eq!(report.view, "default-view");
     }
 
@@ -2094,14 +2093,14 @@ mod tests {
                 r#""Web app" -> "Database": segment ({far30}, 0)-({far60}, 10) is not at 0/45/90 degrees"#
             )
         );
-        assert!(of_rule(&report, Rule::ThroughBox).is_empty());
+        assert_eq!(of_rule(&report, Rule::ThroughBox), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
     fn core_16_segment_through_box_l3() {
         let model = model_of(SHOP);
         let mut scene = scene_of(&model, "c2");
-        assert!(of_rule(&lint(&model, &scene), Rule::ThroughBox).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::ThroughBox), [] as [&crate::lint::Finding; 0]);
         let bank = the_box(&model, &scene, "bank").clone();
         let i = line_index(&model, &scene, "operator", "web");
         let c = bank.rect.centre();
@@ -2137,14 +2136,14 @@ mod tests {
         assert_eq!(scene.boxes.len(), 5);
         // One row, five columns: 1 + 5 = boxes + 1, no warning.
         set_centres(&mut scene, &[(0, 0), (300, 0), (600, 0), (900, 0), (1200, 0)]);
-        assert!(of_rule(&lint(&model, &scene), Rule::Alignment).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::Alignment), [] as [&crate::lint::Finding; 0]);
         // Two rows, five columns: 7 > 6.
         set_centres(&mut scene, &[(0, 0), (300, 300), (600, 0), (900, 0), (1200, 0)]);
         let report = lint(&model, &scene);
         let l7 = of_rule(&report, Rule::Alignment);
         assert_eq!(l7.len(), 1);
         assert_eq!(l7[0].severity(), Severity::Warning);
-        assert!(l7[0].items.is_empty());
+        assert_eq!(l7[0].items, [] as [crate::scene::ItemKey; 0]);
         assert_eq!(
             l7[0].message,
             "boxes share few rows/columns: snap centres onto a common grid"
@@ -2154,14 +2153,14 @@ mod tests {
         let mut scene = scene_of(&model, "c1");
         assert_eq!(scene.boxes.len(), 3);
         set_centres(&mut scene, &[(0, 0), (300, 300), (600, 600)]);
-        assert!(of_rule(&lint(&model, &scene), Rule::Alignment).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::Alignment), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
     fn core_16_missing_title_l8() {
         let model = model_of(SHOP);
         let mut scene = scene_of(&model, "c2");
-        assert!(of_rule(&lint(&model, &scene), Rule::NoTitle).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::NoTitle), [] as [&crate::lint::Finding; 0]);
         scene.title = None;
         let report = lint(&model, &scene);
         assert_eq!(of_rule(&report, Rule::NoTitle).len(), 1);
@@ -2206,8 +2205,8 @@ mod tests {
         // Whatever label placed, start from every label clear.
         scene.labels.iter_mut().for_each(|l| l.fit = Fit::Clear);
         let report = lint(&model, &scene);
-        assert!(of_rule(&report, Rule::LabelOverLine).is_empty());
-        assert!(of_rule(&report, Rule::LabelNoRoom).is_empty());
+        assert_eq!(of_rule(&report, Rule::LabelOverLine), [] as [&crate::lint::Finding; 0]);
+        assert_eq!(of_rule(&report, Rule::LabelNoRoom), [] as [&crate::lint::Finding; 0]);
         let other: EdgeId = the_line(&model, &scene, "web", "db").edge;
         let r_op = rel(&model, "operator", "web");
         let r_bank = rel(&model, "web", "bank");
@@ -2250,7 +2249,7 @@ mod tests {
     fn core_30_text_does_not_fit_l25() {
         let model = model_of(SHOP);
         let mut scene = scene_of(&model, "c2");
-        assert!(of_rule(&lint(&model, &scene), Rule::TextFit).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::TextFit), [] as [&crate::lint::Finding; 0]);
         let web = box_index(&model, &scene, "web");
         if let Some(d) = scene.boxes[web].description.as_mut() {
             d.fits = false;
@@ -2275,7 +2274,7 @@ mod tests {
     fn core_16_box_intrudes_boundary_l26() {
         let model = model_of(SHOP);
         let mut scene = scene_of(&model, "c2");
-        assert!(of_rule(&lint(&model, &scene), Rule::BoundaryIntrusion).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::BoundaryIntrusion), [] as [&crate::lint::Finding; 0]);
         let boundary = scene.boundaries[0].rect;
         let bank = box_index(&model, &scene, "bank");
         let b = &mut scene.boxes[bank];
@@ -2311,7 +2310,7 @@ mod tests {
             hw,
             hh,
         );
-        assert!(of_rule(&lint(&model, &scene), Rule::BoundaryIntrusion).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::BoundaryIntrusion), [] as [&crate::lint::Finding; 0]);
     }
 
     /// P2-130, B dsl-breadth 14e: two boundaries that do not nest and
@@ -2339,7 +2338,7 @@ mod tests {
 "#,
         );
         let mut scene = scene_of(&model, "c2");
-        assert!(of_rule(&lint(&model, &scene), Rule::BoundaryIntrusion).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::BoundaryIntrusion), [] as [&crate::lint::Finding; 0]);
         let g = scene
             .boundaries
             .iter()
@@ -2410,7 +2409,7 @@ mod tests {
         let model = model_of(SHOP);
         let mut scene = scene_of(&model, "c2");
         assert_eq!(scene.crossings, 0);
-        assert!(of_rule(&lint(&model, &scene), Rule::Crossings).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::Crossings), [] as [&crate::lint::Finding; 0]);
         scene.crossings = 1;
         let report = lint(&model, &scene);
         let l4 = of_rule(&report, Rule::Crossings);
@@ -2425,7 +2424,7 @@ mod tests {
         );
         assert!(l4[0].hint.is_some());
         scene.options.max_crossings = 1;
-        assert!(of_rule(&lint(&model, &scene), Rule::Crossings).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::Crossings), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
@@ -2483,7 +2482,7 @@ mod tests {
         );
         // Not written in the file: no `at` lines, no L5.
         scene.key = "default-view".to_owned();
-        assert!(of_rule(&lint(&model, &scene), Rule::OffGrid).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::OffGrid), [] as [&crate::lint::Finding; 0]);
 
         // L6 on the box rects.
         let model = model_of(SHOP);
@@ -2512,7 +2511,7 @@ mod tests {
         );
         centres[1] = (w + 60, 0);
         set_centres(&mut scene, &centres);
-        assert!(of_rule(&lint(&model, &scene), Rule::TooClose).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::TooClose), [] as [&crate::lint::Finding; 0]);
         // Vertically too.
         centres[1] = (0, scene.boxes[0].rect.height() / 2 + scene.boxes[1].rect.height() / 2 + 59);
         set_centres(&mut scene, &centres);
@@ -2533,8 +2532,8 @@ mod tests {
             l15[0].message,
             r#"C1 shows a protocol/technology on a line: set "technology off""#
         );
-        assert!(of_rule(&report, Rule::C1BoxKind).is_empty());
-        assert!(of_rule(&report, Rule::C1TooManyBoxes).is_empty());
+        assert_eq!(of_rule(&report, Rule::C1BoxKind), [] as [&crate::lint::Finding; 0]);
+        assert_eq!(of_rule(&report, Rule::C1TooManyBoxes), [] as [&crate::lint::Finding; 0]);
 
         let l18 = of_rule(&report, Rule::C1Protocol);
         let messages: Vec<&str> = l18.iter().map(|f| f.message.as_str()).collect();
@@ -2556,7 +2555,7 @@ mod tests {
 
         // `technology off` hides them: no L15.
         scene.options.technology = false;
-        assert!(of_rule(&lint(&model, &scene), Rule::C1Technology).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::C1Technology), [] as [&crate::lint::Finding; 0]);
 
         // A container on a C1 view.
         let bank = box_index(&model, &scene, "bank");
@@ -2586,7 +2585,7 @@ mod tests {
         let model = model_of(&partners(7));
         let scene = scene_of(&model, "c1");
         assert_eq!(scene.boxes.len(), 8);
-        assert!(of_rule(&lint(&model, &scene), Rule::C1TooManyBoxes).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::C1TooManyBoxes), [] as [&crate::lint::Finding; 0]);
         let model = model_of(&partners(8));
         let scene = scene_of(&model, "c1");
         let report = lint(&model, &scene);
@@ -2600,8 +2599,8 @@ mod tests {
         // Only C1 runs the C1 rules.
         let model = model_of(SHOP);
         let report = lint(&model, &scene_of(&model, "c2"));
-        assert!(of_rule(&report, Rule::C1Technology).is_empty());
-        assert!(of_rule(&report, Rule::C1BoxKind).is_empty());
+        assert_eq!(of_rule(&report, Rule::C1Technology), [] as [&crate::lint::Finding; 0]);
+        assert_eq!(of_rule(&report, Rule::C1BoxKind), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
@@ -2640,7 +2639,7 @@ mod tests {
             .replace("Calls the REST API of", "Restores carts in");
         let model = model_of(&src);
         let scene = scene_of(&model, "c1");
-        assert!(of_rule(&lint(&model, &scene), Rule::C1Protocol).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::C1Protocol), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
@@ -2649,7 +2648,7 @@ mod tests {
         let model = model_of(LINKS);
         let mut scene = scene_of(&model, "c2");
         let report = lint(&model, &scene);
-        assert!(of_rule(&report, Rule::C2Component).is_empty());
+        assert_eq!(of_rule(&report, Rule::C2Component), [] as [&crate::lint::Finding; 0]);
         // Container to container with no technology warns; a person's
         // link and a link with a technology do not.
         let l20 = of_rule(&report, Rule::C2NoTechnology);
@@ -2685,7 +2684,7 @@ mod tests {
         // L21.
         let model = model_of(COMPONENTS);
         let mut scene = scene_of(&model, "c3");
-        assert!(of_rule(&lint(&model, &scene), Rule::C3NoScopeComponent).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::C3NoScopeComponent), [] as [&crate::lint::Finding; 0]);
         // The same boxes on a view of another container.
         let store = el(&model, "store");
         let ViewScope::Element(mut scope) = scene.scope.clone() else {
@@ -2710,7 +2709,7 @@ mod tests {
         assert_eq!(of_rule(&lint(&model, &scene), Rule::C3NoScopeComponent).len(), 1);
         // Only C3 runs it.
         scene.kind = ViewKind::Container;
-        assert!(of_rule(&lint(&model, &scene), Rule::C3NoScopeComponent).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::C3NoScopeComponent), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
@@ -2767,7 +2766,7 @@ mod tests {
         let model = model_of(EXAMPLE);
         let scene = scene_of(&model, "C3-serving");
         assert!(scene.lines.iter().any(|l| l.joins.is_some()));
-        assert!(of_rule(&lint(&model, &scene), Rule::NoLabel).is_empty());
+        assert_eq!(of_rule(&lint(&model, &scene), Rule::NoLabel), [] as [&crate::lint::Finding; 0]);
     }
 
     #[test]
@@ -2835,7 +2834,7 @@ mod tests {
         // Everything drawn somewhere: nothing to report.
         let f = drawing(&front, &[&[browse], &[fill], &[write]]);
         let s = drawing(&store, &[&[write], &[report]]);
-        assert!(coverage(&model, &[&f, &s]).is_empty());
+        assert_eq!(coverage(&model, &[&f, &s]), [] as [crate::lint::Finding; 0]);
 
         // The example: the two C3 views together show every component
         // relationship.
@@ -2916,7 +2915,7 @@ mod tests {
         // A lifted (merged) line covers every relationship it stands for.
         let f = drawing(&front, &[&[fill, browse], &[write]]);
         let s = drawing(&store, &[&[write], &[report]]);
-        assert!(coverage(&model, &[&f, &s]).is_empty());
+        assert_eq!(coverage(&model, &[&f, &s]), [] as [crate::lint::Finding; 0]);
 
         // The api container has no component view: handler -> bank is
         // never checked, even with nothing drawn.
@@ -2938,8 +2937,8 @@ mod tests {
             vec![r#"Cart -> Orders is in the model but on no component view of "Front""#]
         );
         let f = drawing(&front, &[&[browse], &[fill], &[write]]);
-        assert!(coverage(&model, &[&f]).is_empty());
-        assert!(coverage(&model, &[]).is_empty());
+        assert_eq!(coverage(&model, &[&f]), [] as [crate::lint::Finding; 0]);
+        assert_eq!(coverage(&model, &[]), [] as [crate::lint::Finding; 0]);
     }
 
     #[test]

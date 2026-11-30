@@ -337,13 +337,13 @@ fn p5_506_guides_clear_on_release_and_cancel() {
     for ids in [Ids::Flat, Ids::Hierarchical] {
         let mut sh = Shell::open(&field(ids), "g");
         let at = sh.drag("Beta", 0, -400, NONE);
-        assert!(!sh.guides().is_empty());
+        assert_ne!(sh.guides(), [] as [crate::state::guides::Guide; 0]);
         sh.release(at);
-        assert!(sh.guides().is_empty());
+        assert_eq!(sh.guides(), [] as [crate::state::guides::Guide; 0]);
         sh.drag("Beta", 400, 0, NONE);
         assert!(!sh.guides().is_empty(), "b lines up with c's x lines");
         sh.event(Event::Command(Command::ShowView(ViewRef::Declared("ctx".to_owned()))));
-        assert!(sh.guides().is_empty());
+        assert_eq!(sh.guides(), [] as [crate::state::guides::Guide; 0]);
     }
 }
 

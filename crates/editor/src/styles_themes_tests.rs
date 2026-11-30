@@ -472,7 +472,7 @@ fn p2_418_canvas_written_thickness_2_matches_svg() {
                 _ => None,
             })
             .collect();
-        assert!(!widths.is_empty());
+        assert_ne!(widths, [] as [f32; 0]);
         for w in widths {
             assert!((w - want).abs() < 1e-4, "thick {thick}: {w}");
         }

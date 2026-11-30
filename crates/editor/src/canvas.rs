@@ -907,7 +907,7 @@ const RESPONSE_TAG: &str = "Relationship/Response";
 // matter, only that the width did not come from the default.
 pub(crate) fn thickness_written(model: &Model, scene: &Scene) -> Vec<EdgeId> {
     let spec = (scene.kind == ViewKind::Dynamic).then(|| model.view(&scene.key)).flatten();
-    let drawn = spec.map(ViewSpec::drawn_steps).unwrap_or_default();
+    let drawn = spec.map_or_default(ViewSpec::drawn_steps);
     scene
         .lines
         .iter()
@@ -1999,7 +1999,7 @@ mod tests {
             kind: MarkKind::Selected,
         });
         l.rubber_band = Some((ScreenPoint::default(), ScreenPoint { x: 5.0, y: 5.0 }));
-        assert!(paint_items(&l).is_empty());
+        assert_eq!(paint_items(&l), [] as [crate::canvas::PaintItem; 0]);
     }
 
     /// EDIT-18: while resizing, the outline is painted as
@@ -2388,7 +2388,7 @@ mod tests {
             other => panic!("not a polygon: {other:?}"),
         }
         l.scene = None;
-        assert!(super::page(&l, None).is_empty());
+        assert_eq!(super::page(&l, None), [] as [crate::canvas::Primitive; 0]);
     }
 
     /// WCAG relative luminance of an sRGB colour.

@@ -700,35 +700,35 @@ mod tests {
         let n = empty.iter().filter(|l| l.contains("model.empty")).count();
         assert_eq!(n, 1, "{empty:?}");
         assert!(empty.contains(&"error model.empty -".to_owned()), "{empty:?}");
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.empty").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.empty"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_616_person_description() {
         let src = ws(&format!("{SHOP_MODEL}    clerk = person \"Clerk\"\n    clerk -> pages \"Uses\" \"HTTPS\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.person.description"), ["clerk"]);
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.person.description").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.person.description"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_617_softwaresystem_description() {
         let src = ws(&format!("{SHOP_MODEL}    bank = softwareSystem \"Bank\"\n    cart -> bank \"Charges\" \"HTTPS\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.softwaresystem.description"), ["bank"]);
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.softwaresystem.description").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.softwaresystem.description"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_618_container_description() {
         let src = ws(&SHOP_MODEL.replace("\"Web\" \"Serves pages.\" \"Rust\"", "\"Web\" \"\" \"Rust\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.container.description"), ["web"]);
-        assert!(subjects(&src, "model.container.technology").is_empty());
+        assert_eq!(subjects(&src, "model.container.technology"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_619_container_technology() {
         let src = ws(&SHOP_MODEL.replace("\"Web\" \"Serves pages.\" \"Rust\"", "\"Web\" \"Serves pages.\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.container.technology"), ["web"]);
-        assert!(subjects(&src, "model.container.description").is_empty());
+        assert_eq!(subjects(&src, "model.container.description"), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -736,14 +736,14 @@ mod tests {
         let src = ws(&SHOP_MODEL.replace("\"Cart\" \"Holds the cart.\" \"Rust\"", "\"Cart\" \"  \" \"Rust\""), SHOP_VIEWS);
         // Blank counts as missing, as Structurizr's `isNullOrEmpty` trims.
         assert_eq!(subjects(&src, "model.component.description"), ["cart"]);
-        assert!(subjects(&src, "model.component.technology").is_empty());
+        assert_eq!(subjects(&src, "model.component.technology"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_621_component_technology() {
         let src = ws(&SHOP_MODEL.replace("\"Cart\" \"Holds the cart.\" \"Rust\"", "\"Cart\" \"Holds the cart.\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.component.technology"), ["cart"]);
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.component.technology").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.component.technology"), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -781,7 +781,7 @@ mod tests {
         let views = "    systemContext shop \"ctx\" {\n      include *\n    }\n    component web \"comp\" {\n      include pages cart\n    }\n";
         let src = ws(SHOP_MODEL, views);
         assert_eq!(subjects(&src, "model.element.noview"), ["web"]);
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.element.noview").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "model.element.noview"), [] as [std::string::String; 0]);
         // A landscape's `include *` shows every person and system.
         let landscape = ws(
             SHOP_MODEL,
@@ -805,14 +805,14 @@ mod tests {
     fn p2_624_relationship_description() {
         let src = ws(&SHOP_MODEL.replace("pages -> cart \"Fills\" \"Calls\"", "pages -> cart \"\" \"Calls\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.relationship.description"), ["pages -> cart"]);
-        assert!(subjects(&src, "model.relationship.technology").is_empty());
+        assert_eq!(subjects(&src, "model.relationship.technology"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_625_relationship_technology() {
         let src = ws(&SHOP_MODEL.replace("pages -> cart \"Fills\" \"Calls\"", "pages -> cart \"Fills\""), SHOP_VIEWS);
         assert_eq!(subjects(&src, "model.relationship.technology"), ["pages -> cart"]);
-        assert!(subjects(&src, "model.relationship.description").is_empty());
+        assert_eq!(subjects(&src, "model.relationship.description"), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -821,7 +821,7 @@ mod tests {
         assert_eq!(subjects(&src, "views.empty"), ["-"]);
         let empty_block = ws(SHOP_MODEL, "");
         assert_eq!(subjects(&empty_block, "views.empty"), ["-"]);
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "views.empty").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "views.empty"), [] as [std::string::String; 0]);
     }
 
     #[test]
@@ -829,27 +829,27 @@ mod tests {
         let views = format!("{SHOP_VIEWS}    container shop \"none\" {{\n      include web\n      exclude web\n    }}\n");
         let src = ws(SHOP_MODEL, &views);
         assert_eq!(subjects(&src, "views.view.empty"), ["view none"]);
-        assert!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "views.view.empty").is_empty());
+        assert_eq!(subjects(&ws(SHOP_MODEL, SHOP_VIEWS), "views.view.empty"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_628_softwaresystem_documentation() {
         let without = ws(&SHOP_MODEL.replace("      !docs docs\n", ""), SHOP_VIEWS);
         assert_eq!(subjects(&without, "model.softwaresystem.documentation"), ["shop"]);
-        assert!(subjects(&without, "model.softwaresystem.decisions").is_empty());
+        assert_eq!(subjects(&without, "model.softwaresystem.decisions"), [] as [std::string::String; 0]);
         // A system with no containers needs none.
         let bare = ws(
             "    shop = softwareSystem \"Shop\" \"Sells goods.\"",
             "    systemContext shop \"ctx\" {\n      include *\n    }\n",
         );
-        assert!(subjects(&bare, "model.softwaresystem.documentation").is_empty());
+        assert_eq!(subjects(&bare, "model.softwaresystem.documentation"), [] as [std::string::String; 0]);
     }
 
     #[test]
     fn p2_629_softwaresystem_decisions() {
         let without = ws(&SHOP_MODEL.replace("      !adrs adrs\n", ""), SHOP_VIEWS);
         assert_eq!(subjects(&without, "model.softwaresystem.decisions"), ["shop"]);
-        assert!(subjects(&without, "model.softwaresystem.documentation").is_empty());
+        assert_eq!(subjects(&without, "model.softwaresystem.documentation"), [] as [std::string::String; 0]);
     }
 
     #[test]

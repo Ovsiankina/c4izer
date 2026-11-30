@@ -147,7 +147,7 @@ impl State {
                 .chain(model.element_styles.iter().map(|s| s.tag.value.clone()))
                 .collect()
         };
-        let carried = self.tag_row().map(|r| r.tags).unwrap_or_default();
+        let carried = self.tag_row().map_or_default(|r| r.tags);
         all.retain(|t| !t.is_empty() && !carried.contains(t));
         all.sort_by_key(|t| (t.to_lowercase(), t.clone()));
         all.dedup();

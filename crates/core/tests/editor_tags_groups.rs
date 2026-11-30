@@ -131,7 +131,7 @@ fn identity(m: &Model) -> (Vec<String>, Vec<(String, String)>) {
         .relationships
         .iter()
         .map(|r| {
-            let k = |id| m.full_key(id).map(|k| k.to_string()).unwrap_or_default();
+            let k = |id| m.full_key(id).map_or_default(|k| k.to_string());
             (k(r.source.value), k(r.destination.value))
         })
         .collect();
@@ -161,7 +161,7 @@ fn p5_200_add_tag_already_carried_is_a_no_op() {
     for (target, tag) in [(el("web"), "Front"), (el("web"), "Element"), (el("web"), "Container"), (rel("user", "web"), "Relationship")] {
         let done = apply(SHOP, &[add(target, tag)]);
         assert_eq!(done.text, SHOP);
-        assert!(done.inverse.is_empty());
+        assert_eq!(done.inverse, [] as [c4rizer_core::edit::Edit; 0]);
     }
 }
 
@@ -290,7 +290,7 @@ fn p5_100_set_group_into_existing_group_appends() {
     // Already in it: nothing written.
     let done = apply(&src, &[group(&["mail"], Some("External"))]);
     assert_eq!(done.text, src);
-    assert!(done.inverse.is_empty());
+    assert_eq!(done.inverse, [] as [c4rizer_core::edit::Edit; 0]);
 }
 
 #[test]
@@ -314,7 +314,7 @@ fn p5_102_emptied_group_is_removed() {
     // Out: the group goes.
     let text = round_trip(&src, &[group(&["user"], None)]);
     assert!(text.contains("    model {\n        user = person \"User\"\n        admin"), "{text}");
-    assert!(parse(&text).model.groups.is_empty());
+    assert_eq!(parse(&text).model.groups, [] as [c4rizer_core::model::Group; 0]);
     // Moved to another group: the old one goes.
     let text = round_trip(&src, &[group(&["user", "admin"], Some("Staff"))]);
     assert!(!text.contains("\"People\""), "{text}");

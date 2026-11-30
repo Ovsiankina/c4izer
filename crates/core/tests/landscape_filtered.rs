@@ -318,8 +318,8 @@ fn p2_8_landscape_draws_people_and_systems() {
     assert_eq!(b.plan.kind, ViewKind::SystemLandscape);
     assert_eq!(boxes(&m, &b), ["operator", "auditor", "mail", "ledger", "shop", "lonely"]);
     // No scope boundary, no name tag.
-    assert!(b.plan.boundaries.is_empty());
-    assert!(b.scene.boundaries.is_empty());
+    assert_eq!(b.plan.boundaries, [] as [c4rizer_core::view::Boundary; 0]);
+    assert_eq!(b.scene.boundaries, [] as [c4rizer_core::scene::SceneBoundary; 0]);
     // Nested relationships lifted (CORE-5): web, api and auth lift to shop.
     assert_eq!(
         lines(&m, &b),
@@ -333,7 +333,7 @@ fn p2_8_landscape_draws_people_and_systems() {
     assert_eq!(b.plan.title.as_deref(), Some("The estate"));
     assert_eq!(b.plan.subtitle.as_deref(), Some("All of it"));
     assert!(b.scene.title.is_some() && b.scene.subtitle.is_some());
-    assert!(!b.scene.legend.entries.is_empty());
+    assert_ne!(b.scene.legend.entries, [] as [c4rizer_core::scene::LegendEntry; 0]);
     // Every line routed.
     assert!(b.scene.lines.iter().all(|l| l.routed));
     let svg = export::svg(&b.scene);
@@ -607,7 +607,7 @@ fn p2_308_filtered_any_listed_tag() {
     assert_eq!(keys("exc"), ["auditor", "ledger", "lonely"]);
     // Implicit tags count.
     assert_eq!(keys("people"), ["operator", "auditor"]);
-    assert!(keys("nothing").is_empty());
+    assert_eq!(keys("nothing"), [] as [std::string::String; 0]);
     let b = build(&m, "nothing");
     assert!(b.plan.boxes.is_empty() && b.plan.edges.is_empty());
 }
@@ -637,7 +637,7 @@ fn p2_309_filtered_line_needs_both_boxes_and_tag() {
     assert_eq!(lines(&m, &u), ["auditor->ledger"]);
     // Both boxes needed.
     let p = build(&m, "people");
-    assert!(p.plan.edges.is_empty());
+    assert_eq!(p.plan.edges, [] as [c4rizer_core::view::PlanEdge; 0]);
 }
 
 /// A lifted line merging several relationships.
@@ -664,7 +664,7 @@ fn p2_310_filtered_lifted_line_remerged_from_survivors() {
     // A survivor that is not the base winner becomes the winner.
     let m2 = parse(&filtered_ws("        filtered \"estate\" include \"Element,Untagged\" \"second\""));
     let s = build(&m2, "second");
-    assert!(s.plan.edges.is_empty());
+    assert_eq!(s.plan.edges, [] as [c4rizer_core::view::PlanEdge; 0]);
     let src = filtered_ws("        filtered \"estate\" exclude \"Tag 2\" \"second\"").replace("\"Notifies through\" \"SMTP\"", "\"Notifies through\" \"SMTP\" \"Late\"");
     let m3 = parse(&src.replace("exclude \"Tag 2\" \"second\"", "include \"Element,Late\" \"second\""));
     let s = build(&m3, "second");
@@ -764,7 +764,7 @@ fn p2_19_custom_and_image_views_draw() {
     assert_eq!(b.plan.kind, ViewKind::Custom);
     assert_eq!(boxes(&m, &b), ["board", "pin", "lonely"]);
     assert_eq!(lines(&m, &b), ["board->pin"]);
-    assert!(b.scene.boundaries.is_empty());
+    assert_eq!(b.scene.boundaries, [] as [c4rizer_core::scene::SceneBoundary; 0]);
     let svg = export::svg(&b.scene);
     assert!(svg.contains(">Board<") && svg.contains("[Whiteboard]"));
     // An image view with a local SVG shows it.
@@ -896,7 +896,7 @@ fn p2_320_image_view_local_file_in_scene() {
     assert_eq!(b.plan.title.as_deref(), Some("Picture"));
     assert!(b.scene.title.is_some());
     // An empty key.
-    assert!(b.scene.legend.entries.is_empty());
+    assert_eq!(b.scene.legend.entries, [] as [c4rizer_core::scene::LegendEntry; 0]);
     let s = build(m, "svg");
     let image = s.scene.image.as_ref().expect("picture");
     assert_eq!((image.rect.width(), image.rect.height()), (120, 80));
@@ -1183,7 +1183,7 @@ fn p2_326_element_type_expression() {
     assert_eq!(inc("containers"), ["web", "db"]);
     assert_eq!(inc("components"), ["api", "auth"]);
     // A deployment type matches nothing in phase 2.
-    assert!(inc("nodes").is_empty());
+    assert_eq!(inc("nodes"), [] as [std::string::String; 0]);
     let custom = m.select_elements(&model::Expression::ElementType {
         kind: Some(model::ElementKind::Custom),
         name: "Custom".into(),
@@ -1447,7 +1447,7 @@ fn fixture() -> model::Parsed {
 fn p2_8_fixture_renders_every_view() {
     let parsed = fixture();
     let all = pipeline::build_all(&parsed.model, &AtomicBool::new(false)).expect("built");
-    assert!(all.unsupported.is_empty());
+    assert_eq!(all.unsupported, [] as [c4rizer_core::pipeline::UnsupportedView; 0]);
     let keys: Vec<&str> = all.views.iter().map(|v| v.scene.key.as_str()).collect();
     assert_eq!(
         keys,

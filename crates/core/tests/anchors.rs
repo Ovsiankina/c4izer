@@ -149,7 +149,7 @@ fn p4_200_anchor_line_parsed() {
     let of = |order: &str| plan.edges.iter().find(|e| e.order.as_deref() == Some(order)).expect("edge").source_anchor;
     assert_eq!(of("3"), Some(a("left", None)));
     assert_eq!(of("2"), None);
-    assert!(ignored(&m).is_empty());
+    assert_eq!(ignored(&m), [] as [std::string::String; 0]);
 }
 
 #[test]

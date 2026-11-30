@@ -426,7 +426,7 @@ fn release_row(name: &str, (med, max, st, b): &(Duration, Duration, Stats, ViewB
         ms(st.score),
         ms(st.max_search),
         ms(st.max_gap),
-        st.gap_from.zip(st.gap_to).map(|(a, b)| format!("{}..{}", a.line(), b.line())).unwrap_or_default(),
+        st.gap_from.zip(st.gap_to).map_or_default(|(a, b)| format!("{}..{}", a.line(), b.line())),
         b.routes.crossings
     );
 }

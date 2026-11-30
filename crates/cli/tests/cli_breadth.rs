@@ -165,7 +165,7 @@ fn assert_usage_error(output: &Output, want_code: i32, what: &str) {
 fn p2_645_version_prints_package_version() {
     let out = run(&["version"]);
     assert_eq!(code(&out), 0, "{}", stderr(&out));
-    assert!(stderr(&out).is_empty());
+    assert_eq!(stderr(&out), "");
     let want = format!("c4rizer {}\n", env!("CARGO_PKG_VERSION"));
     assert_eq!(stdout(&out), want);
 }
@@ -181,7 +181,7 @@ fn p2_646_version_extra_argument_is_usage_error() {
 fn p2_647_help_prints_usage_to_stdout_exit_0() {
     let out = run(&["help"]);
     assert_eq!(code(&out), 0, "{}", stderr(&out));
-    assert!(stderr(&out).is_empty());
+    assert_eq!(stderr(&out), "");
     let text = stdout(&out);
     assert!(text.starts_with("usage: c4rizer render"), "{text}");
     // The same text a usage error prints after its first line.
@@ -385,7 +385,7 @@ fn p2_606_validate_parse_error_exit_2_with_position() {
     let file = dir.file("broken.dsl", BROKEN);
     let out = run(&["validate", "-workspace", file.as_str()]);
     assert_eq!(code(&out), 2);
-    assert!(stdout(&out).is_empty());
+    assert_eq!(stdout(&out), "");
     let err = stderr(&out);
     assert!(err.starts_with(&format!("c4rizer: {file}:2:3: ")), "{err}");
     assert!(err.contains(" — "), "{err}");
@@ -479,7 +479,7 @@ fn p2_610_list_parse_error_exit_2() {
     let file = dir.file("broken.dsl", BROKEN);
     let out = run(&["list", "-workspace", file.as_str()]);
     assert_eq!(code(&out), 2);
-    assert!(stdout(&out).is_empty());
+    assert_eq!(stdout(&out), "");
     assert!(stderr(&out).starts_with(&format!("c4rizer: {file}:2:3: ")), "{}", stderr(&out));
     let missing = dir.path().join("absent.dsl");
     let out = run(&["list", "-workspace", missing.to_str().unwrap()]);
@@ -564,7 +564,7 @@ fn p2_614_inspect_parse_error_exit_255() {
     let out = run(&["inspect", "-workspace", file.as_str()]);
     // B cli-breadth 5: every inspect error exits 255.
     assert_eq!(code(&out), 255);
-    assert!(stdout(&out).is_empty());
+    assert_eq!(stdout(&out), "");
     assert!(stderr(&out).starts_with(&format!("c4rizer: {file}:2:3: ")), "{}", stderr(&out));
     let missing = dir.path().join("absent.dsl");
     let out = run(&["inspect", "-workspace", missing.to_str().unwrap()]);
@@ -667,7 +667,7 @@ fn p2_643_inspector_refused_exit_2() {
     for flag in ["-inspector", "-i", "--inspector"] {
         let out = run(&["inspect", "-workspace", EXAMPLE_WS, flag, "com.example.Checks"]);
         assert_eq!(code(&out), 2, "{flag}");
-        assert!(stdout(&out).is_empty());
+        assert_eq!(stdout(&out), "");
         let err = stderr(&out);
         assert_eq!(err.lines().count(), 1, "one line, no usage: {err}");
         assert!(err.contains("com.example.Checks") && err.contains("JVM"), "{err}");

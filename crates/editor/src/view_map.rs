@@ -528,7 +528,7 @@ impl ViewMapPanel {
         let rows = map.nodes.iter().map(|n| n.row).max().unwrap_or(0) + 1;
         // Each row's level tag: the tag of its first node.
         let row_tag: Vec<String> = (0..rows)
-            .map(|r| map.nodes.iter().find(|n| n.row == r).map(|n| n.tag.clone()).unwrap_or_default())
+            .map(|r| map.nodes.iter().find(|n| n.row == r).map_or_default(|n| n.tag.clone()))
             .collect();
         // A node's second line (`MapNode::lines`), unless its row's gutter
         // already says it.
@@ -783,5 +783,5 @@ fn fit_text(text: &str, room: f32, width: impl Fn(&str) -> f32) -> String {
         .rev()
         .map(|n| chars[..n].iter().collect::<String>() + "…")
         .find(|t| width(t) <= room)
-        .unwrap_or_else(|| chars.first().map(|c| format!("{c}…")).unwrap_or_default())
+        .unwrap_or_else(|| chars.first().map_or_default(|c| format!("{c}…")))
 }

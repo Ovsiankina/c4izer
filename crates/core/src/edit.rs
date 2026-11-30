@@ -1740,8 +1740,7 @@ fn bare_key(model: &model::Model, id: ElementId) -> String {
         .element(id)
         .key
         .as_ref()
-        .map(|k| k.value.clone())
-        .unwrap_or_default()
+        .map_or_default(|k| k.value.clone())
 }
 
 fn gone(target: &str) -> EditErrorKind {
@@ -4461,7 +4460,7 @@ workspace {
         ] {
             let applied = ok(&source, &[]);
             assert_eq!(applied.text, source);
-            assert!(applied.inverse.is_empty());
+            assert_eq!(applied.inverse, [] as [crate::edit::Edit; 0]);
         }
     }
 
@@ -5214,7 +5213,7 @@ workspace {
             }],
         );
         assert_eq!(again.text, applied.text);
-        assert!(again.inverse.is_empty());
+        assert_eq!(again.inverse, [] as [crate::edit::Edit; 0]);
         // A view of another kind holds that key: refused.
         let clash = source.replace(
             "    views {\n",
@@ -5523,7 +5522,7 @@ workspace {
         // No per-box tag: nothing to do.
         let none = ok(&source, &[Edit::ResetStyle { element: ElementKey::from_written("db") }]);
         assert_eq!(none.text, source);
-        assert!(none.inverse.is_empty());
+        assert_eq!(none.inverse, [] as [crate::edit::Edit; 0]);
         // A block holding a comment keeps it; the properties and the tag go.
         let commented = boxed.text.replace(
             "element \"sys.api\" {\n",

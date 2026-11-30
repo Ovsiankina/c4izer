@@ -3444,7 +3444,7 @@ mod tests {
 "#;
         let (plan, routes, labels) = staged(src, "one");
         let scene = build(&plan, &routes, &labels);
-        assert!(scene.lines.is_empty());
+        assert_eq!(scene.lines, [] as [crate::scene::SceneLine; 0]);
         assert!(scene.title.is_some());
         assert_eq!(scene.legend.entries.len(), 1);
         assert_eq!(scene.legend.entries[0].names, vec!["Software System"]);
@@ -3483,7 +3483,7 @@ mod tests {
         let (plan, routes, labels) = staged(&src, "bare");
         assert_eq!(plan.boxes.len(), 2);
         let scene = build(&plan, &routes, &labels);
-        assert!(scene.boundaries.is_empty());
+        assert_eq!(scene.boundaries, [] as [crate::scene::SceneBoundary; 0]);
         assert_eq!(scene.model_id(ItemKey::Boundary(0)), None);
     }
 
@@ -3639,7 +3639,7 @@ mod tests {
             .replace("background #999999", "");
         let (plan, routes, labels) = staged(&src, "c2");
         let scene = build(&plan, &routes, &labels);
-        assert!(!scene.lines.is_empty());
+        assert_ne!(scene.lines, [] as [crate::scene::SceneLine; 0]);
         let page = scene.background;
         for line in &scene.lines {
             assert!(
@@ -3697,7 +3697,7 @@ mod tests {
         assert!(!plan.options.technology);
         let scene = build(&plan, &routes, &labels);
         assert!(!scene.options.technology);
-        assert!(!scene.labels.is_empty());
+        assert_ne!(scene.labels, [] as [crate::scene::SceneLabel; 0]);
         for label in &scene.labels {
             for line in &label.text.lines {
                 assert!(!line.contains('['), "technology in label: {line}");
@@ -3943,7 +3943,7 @@ mod tests {
         for (src, key) in [(SHOP, "c2"), (SHOP, "c1"), (LIFTED, "c2")] {
             let (plan, routes, labels) = staged(src, key);
             let scene = build(&plan, &routes, &labels);
-            assert!(!scene.labels.is_empty());
+            assert_ne!(scene.labels, [] as [crate::scene::SceneLabel; 0]);
             let chrome: Vec<Rect> = [scene.title.as_ref(), scene.subtitle.as_ref()]
                 .into_iter()
                 .flatten()
@@ -4191,7 +4191,7 @@ mod tests {
                 Some(ModelId::Relationship(winner))
             );
         }
-        assert!(!scene.labels.is_empty());
+        assert_ne!(scene.labels, [] as [crate::scene::SceneLabel; 0]);
         for l in &scene.labels {
             let winner = plan.edges[l.edge.0 as usize].winner();
             assert_eq!(
@@ -4231,8 +4231,8 @@ mod tests {
         let BoundaryOf::Element(shop) = scene.boundaries[0].of else {
             unreachable!("phase-1 scope boundary")
         };
-        assert!(scene.boxes_of(shop).is_empty());
-        assert!(scene.boxes_of(ElementId(999)).is_empty());
+        assert_eq!(scene.boxes_of(shop), [] as [crate::view::BoxId; 0]);
+        assert_eq!(scene.boxes_of(ElementId(999)), [] as [crate::view::BoxId; 0]);
     }
 
     #[test]
@@ -4248,7 +4248,7 @@ mod tests {
             .expect("merged line");
         assert_eq!(scene.lines_of(merged.relationships[0]), vec![merged.edge]);
         assert_eq!(scene.lines_of(merged.relationships[1]), vec![merged.edge]);
-        assert!(scene.lines_of(RelationshipId(999)).is_empty());
+        assert_eq!(scene.lines_of(RelationshipId(999)), [] as [crate::view::EdgeId; 0]);
         for l in &scene.lines {
             assert_eq!(scene.lines_of(l.relationship), vec![l.edge]);
         }

@@ -165,7 +165,7 @@ impl Shell {
     }
 
     pub(crate) fn view(&self) -> String {
-        self.s.view.as_ref().map(ViewRef::key).unwrap_or_default()
+        self.s.view.as_ref().map_or_default(ViewRef::key)
     }
 
     fn show(&mut self, key: &str) {

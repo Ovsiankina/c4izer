@@ -1069,7 +1069,7 @@ mod tests {
         let BuildError::UnknownView(u) = &err else {
             panic!("expected UnknownView, got {err:?}");
         };
-        assert!(u.valid.is_empty());
+        assert_eq!(u.valid, [] as [std::string::String; 0]);
         assert_eq!(u.to_string(), r#"no view "c1" — the file has no views"#);
         assert_eq!(err.to_string(), u.to_string());
     }
@@ -1077,8 +1077,8 @@ mod tests {
     #[test]
     fn build_all_without_views_is_empty() {
         let all = build_all(&model(NO_VIEWS), &go()).expect("never stopped");
-        assert!(all.views.is_empty());
-        assert!(all.coverage.is_empty());
+        assert_eq!(all.views, [] as [crate::pipeline::ViewBuild; 0]);
+        assert_eq!(all.coverage, [] as [crate::lint::Finding; 0]);
         assert!(!all.has_errors());
         assert_eq!(all.view("c1"), None);
     }
@@ -1120,7 +1120,7 @@ mod tests {
     #[test]
     fn cli_2_has_errors_on_view_error_without_coverage() {
         let all = build_all(&model(MISSING_TECH), &go()).expect("never stopped");
-        assert!(all.coverage.is_empty());
+        assert_eq!(all.coverage, [] as [crate::lint::Finding; 0]);
         assert!(all.views[0].report.has_errors());
         assert!(
             all.views[0]

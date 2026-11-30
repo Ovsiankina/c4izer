@@ -9130,7 +9130,7 @@ mod tests {
 
         assert_eq!(m.children(system.id), [app.id]);
         assert_eq!(m.children(app.id), [api.id]);
-        assert!(m.children(user.id).is_empty());
+        assert_eq!(m.children(user.id), [] as [crate::model::ElementId; 0]);
         assert_eq!(m.find_written("system.app"), Some(app.id));
         assert_eq!(m.find_written("system.app.api"), Some(api.id));
         assert_eq!(m.find_written("app.system"), None);
@@ -9409,7 +9409,7 @@ mod tests {
             [RelationshipId(0), RelationshipId(2)]
         );
         assert_eq!(m.find_relationship(b, a), [RelationshipId(1)]);
-        assert!(m.find_relationship(a, a).is_empty());
+        assert_eq!(m.find_relationship(a, a), [] as [crate::model::RelationshipId; 0]);
     }
 
     /// `model_body` and `views_body` inside one workspace.
@@ -9593,7 +9593,7 @@ mod tests {
         }"#,
         );
         let parsed = parse(&src).expect("parses");
-        assert!(parsed.model.element_styles.is_empty());
+        assert_eq!(parsed.model.element_styles, [] as [crate::model::ElementStyle; 0]);
         let style = &parsed.model.relationship_styles[0];
         assert_eq!(style.routing.unwrap().value, Routing::Orthogonal);
         assert_eq!(style.thickness.unwrap().value, 4);

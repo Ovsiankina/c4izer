@@ -110,8 +110,7 @@ impl State {
         self.shown
             .as_ref()
             .and_then(|(_, b)| b.plan.edges.get(edge.0 as usize))
-            .map(|e| e.vertices.clone())
-            .unwrap_or_default()
+            .map_or_default(|e| e.vertices.clone())
     }
 
     /// The handle under `at`: the selected line and the vertex index.

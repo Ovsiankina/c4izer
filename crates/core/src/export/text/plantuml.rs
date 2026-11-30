@@ -350,8 +350,7 @@ fn bracketed(ws: &Workspace<'_>, e: ElementId) -> String {
 /// An `<img:...>` for an `http(s)` icon (module comment).
 fn img(icon: Option<&str>) -> String {
     icon.filter(|i| i.starts_with("http"))
-        .map(|i| format!("\\n\\n<img:{i}{{scale=0.5}}>"))
-        .unwrap_or_default()
+        .map_or_default(|i| format!("\\n\\n<img:{i}{{scale=0.5}}>"))
 }
 
 /// `StructurizrPlantUMLExporter`.
@@ -389,7 +388,7 @@ impl Diagram for Structurizr<'_> {
         if !desc.is_empty() && style.description {
             let _ = write!(label, "\\n\\n{desc}");
         }
-        let link = url(ws, e).map(|u| format!(" [[{u}]]")).unwrap_or_default();
+        let link = url(ws, e).map_or_default(|u| format!(" [[{u}]]"));
         w.line(&format!(
             "{} \"{label}\" <<{}>> as {}{link}",
             shape_keyword(shape),
@@ -411,7 +410,7 @@ impl Diagram for Structurizr<'_> {
             (None, Some(s)) => s.color.map(|c| c.to_string()),
             _ => None,
         };
-        let icon = icon.map(|i| format!("\\n\\n<img:{i}{{scale=0.5}}>")).unwrap_or_default();
+        let icon = icon.map_or_default(|i| format!("\\n\\n<img:{i}{{scale=0.5}}>"));
         w.line(&format!(
             "rectangle \"{}{icon}\" <<Group-{}>> as group{} {{",
             group_name(ws, group),
@@ -450,7 +449,7 @@ impl Diagram for Structurizr<'_> {
         if instances != "1" {
             let _ = write!(name, " (x{instances})");
         }
-        let link = url(ws, e).map(|u| format!(" [[{u}]]")).unwrap_or_default();
+        let link = url(ws, e).map_or_default(|u| format!(" [[{u}]]"));
         w.line(&format!(
             "rectangle \"{name}\\n<size:{}>{}</size>{}\" <<{}>> as {}{link} {{",
             small(s.font_size),

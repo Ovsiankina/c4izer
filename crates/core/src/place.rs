@@ -374,7 +374,7 @@ fn layered(plan: &ViewPlan, stop: &AtomicBool) -> Result<Vec<Point>, route::Stop
             best = Some((score, centres));
         }
     }
-    Ok(best.map(|(_, c)| c).unwrap_or_default())
+    Ok(best.map_or_default(|(_, c)| c))
 }
 
 /// A candidate's `routed_score` and centres.
@@ -2470,7 +2470,7 @@ mod tests {
         let m = model(repo_file!("tests/data/example.dsl"));
         for v in &m.views {
             let p = plan(&m, v);
-            assert!(p.unplaced().is_empty());
+            assert_eq!(p.unplaced(), [] as [crate::view::BoxId; 0]);
             let want: Vec<Point> = p.boxes.iter().map(|b| b.centre.expect("at")).collect();
             assert_eq!(place(&p, &Keep::default()), want);
         }
@@ -2492,7 +2492,7 @@ mod tests {
             "        systemContext s0 \"L\" {\n            include s0 s1 s2 s3 s4 s5\n        }",
         ));
         let p = plan_of(&m, "L");
-        assert!(p.edges.is_empty());
+        assert_eq!(p.edges, [] as [crate::view::PlanEdge; 0]);
         let c = place(&p, &Keep::default());
         let rows: std::collections::BTreeSet<i32> = c.iter().map(|q| q.y).collect();
         let cols: std::collections::BTreeSet<i32> = c.iter().map(|q| q.x).collect();

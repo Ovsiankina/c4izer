@@ -130,7 +130,7 @@ fn title_of(path: &Path, text: &str, format: Format) -> String {
             (rest.len() < l.len() && rest.starts_with(' ')).then(|| rest.trim().to_owned())
         })
         .filter(|t| !t.is_empty())
-        .unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
+        .unwrap_or_else(|| path.file_name().map_or_default(|n| n.to_string_lossy().into_owned()))
 }
 
 /// Every documentation section of `parsed`: the workspace's first, then

@@ -1334,8 +1334,7 @@ pub(crate) fn run(
                 Some(name) => COMMAND_LINES
                     .iter()
                     .find(|(n, _)| n == name)
-                    .map(|(_, line)| format!("usage: {line}"))
-                    .unwrap_or_default(),
+                    .map_or_default(|(_, line)| format!("usage: {line}")),
             };
             writeln!(stdout, "{text}").map_err(CliError::Report)?;
             stdout.flush().map_err(CliError::Report)?;
@@ -2369,7 +2368,7 @@ mod tests {
         let error = result.unwrap_err();
         assert!(matches!(error, CliError::PngUnavailable), "{error:?}");
         assert!(error.to_string().contains("--features png"), "{error}");
-        assert!(report.is_empty());
+        assert_eq!(report, "");
         assert!(!out.exists());
     }
 

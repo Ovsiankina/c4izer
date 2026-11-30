@@ -79,7 +79,7 @@ fn shop_fixture_parses_and_builds() {
     let stop = AtomicBool::new(false);
     for key in ["context", "containers"] {
         let build = c4rizer_core::pipeline::build_view(&parsed.model, key, &c4rizer_core::place::Keep::default(), &stop).expect("builds");
-        assert!(!build.scene.boxes.is_empty());
+        assert_ne!(build.scene.boxes, [] as [c4rizer_core::scene::SceneBox; 0]);
     }
 }
 

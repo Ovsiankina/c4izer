@@ -160,8 +160,8 @@ fn p2_505_custom_view_matched() {
 fn p2_505_json_view_without_dsl_view_skipped() {
     let json = ws(MODEL, &format!("{}, {STYLES}", view("systemContextViews", "Elsewhere", &[("1", 0, 0)])));
     let import = run(DSL, &json);
-    assert!(import.edits.is_empty());
-    assert!(import.views.is_empty());
+    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(import.views, [] as [c4rizer_core::import::ImportedView; 0]);
     assert_eq!(
         notices(&import),
         vec![(NoticeKind::ViewNotInFile, "Elsewhere".to_owned(), Some("Elsewhere".to_owned()))]
@@ -441,7 +441,7 @@ fn p2_509_include_writes_root_file() {
 fn p2_509_no_match_no_edit() {
     let json = ws(MODEL, &format!("{}, {STYLES}", view("componentViews", "Components", &[("1", 0, 0)])));
     let import = run(DSL, &json);
-    assert!(import.edits.is_empty());
+    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
     assert_eq!(applied(DSL, &import), DSL, "nothing to write");
 }
 
@@ -468,7 +468,7 @@ fn p2_510_vertices_routing_paper_size_themes_named() {
 fn p2_510_undrawable_view_skipped() {
     let views = format!("{}, {}", view("deploymentViews", "Live", &[]), view("imageViews", "Picture", &[]));
     let import = run(DSL, &ws(MODEL, &views));
-    assert!(import.edits.is_empty());
+    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
     let skipped: Vec<(NoticeKind, String)> = import.notices.iter().map(|n| (n.kind, n.subject.clone())).collect();
     assert_eq!(
         skipped,
@@ -500,7 +500,7 @@ fn p2_510_dynamic_view_positions_imported() {
     let after = parse(&applied(&dsl, &import));
     assert_eq!(after.model.view("Flow").expect("view").positions.len(), 3);
     let import = run(DSL, &ws(MODEL, &format!("{}, {STYLES}", view("dynamicViews", "Flow", &[("1", 0, 0)]))));
-    assert!(import.edits.is_empty());
+    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
     assert!(has_notice(&import, NoticeKind::ViewNotInFile, "Flow"));
 }
 
@@ -515,6 +515,6 @@ fn p2_510_filtered_views_ignored() {
     // it takes its base view's `at` lines (P2-9).
     let json = ws(MODEL, &format!("{}, {STYLES}", view("systemContextViews", "Filtered", &[("1", 0, 0)])));
     let import = run(DSL, &json);
-    assert!(import.edits.is_empty());
+    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
     assert!(has_notice(&import, NoticeKind::ViewNotDrawable, "Filtered"));
 }

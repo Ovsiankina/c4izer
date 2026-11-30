@@ -1195,7 +1195,7 @@ mod tests {
         assert_eq!(&src[app.span.range()], "app = container \"A\"");
         assert!(sys.span.range().contains(&(app.span.start as usize)));
         let views = &block.statements[1];
-        assert!(views.block.as_ref().unwrap().statements.is_empty());
+        assert_eq!(views.block.as_ref().unwrap().statements, [] as [crate::text::Statement; 0]);
         // `{` is excluded from the head; trailing trivia too.
         let last_head = tree.tokens()[ws.head.end - 1];
         assert_eq!(last_head.kind, TokenKind::String);
@@ -1328,18 +1328,18 @@ mod tests {
     #[test]
     fn empty_file_parses_to_empty_tree() {
         let tree = parse(FileId::ROOT, "").unwrap();
-        assert!(tree.statements().is_empty());
-        assert!(tree.tokens().is_empty());
+        assert_eq!(tree.statements(), []);
+        assert_eq!(tree.tokens(), []);
         assert_eq!(tree.print(), "");
         let tree = parse(FileId::ROOT, "\n  \r\n\t").unwrap();
-        assert!(tree.statements().is_empty());
+        assert_eq!(tree.statements(), []);
     }
 
     #[test]
     fn comments_only_file_parses_to_empty_tree() {
         let src = "// a\n# b\n/* c\n { */\n";
         let tree = parse(FileId::ROOT, src).unwrap();
-        assert!(tree.statements().is_empty());
+        assert_eq!(tree.statements(), []);
         assert_eq!(tree.print(), src);
     }
 
@@ -1534,7 +1534,7 @@ mod tests {
         assert_eq!(ws.statements.len(), 2);
         let script = &ws.statements[0];
         assert_eq!(head_words(&tree, script), ["!script", "groovy"]);
-        assert!(script.block.as_ref().unwrap().statements.is_empty());
+        assert_eq!(script.block.as_ref().unwrap().statements, [] as [crate::text::Statement; 0]);
         assert_eq!(tree.token_text(ws.statements[1].head.start), "model");
         // An unclosed script reports its `{`.
         let err = parse_err("!script groovy {\n  x\n");

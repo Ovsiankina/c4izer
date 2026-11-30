@@ -301,7 +301,7 @@ fn p4_301_line_mode_is_byte_identical() {
         let want = std::fs::read_to_string(format!("{GOLDEN}/{key}.svg")).expect("golden");
         assert!(export::svg(&b.scene) == want, "{key} differs from its golden with `labels line`");
         assert!(b.labels.labels.iter().flatten().all(|l| l.callout.is_none()));
-        assert!(b.labels.fallbacks.is_empty());
+        assert_eq!(b.labels.fallbacks, [] as [c4rizer_core::view::EdgeId; 0]);
     }
 }
 
@@ -439,7 +439,7 @@ fn p4_311_least_cost_on_a_free_page() {
     let line = &b.scene.lines[0];
     let middle = i32::midpoint(line.points[0].x, line.points[line.points.len() - 1].x);
     assert!((a.x - middle).abs() <= 10, "attach {a:?} near the middle x {middle}");
-    assert!(c.crossings.is_empty());
+    assert_eq!(c.crossings, [] as [c4rizer_core::view::EdgeId; 0]);
     // Deterministic.
     assert_eq!(pair("labels callout").scene, b.scene);
 }

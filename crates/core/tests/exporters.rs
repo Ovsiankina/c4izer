@@ -201,12 +201,12 @@ fn json_model(
         els: &mut std::collections::BTreeMap<String, (String, String, String)>,
         rels: &mut std::collections::BTreeMap<String, (String, String, String)>,
     ) {
-        let id = e.get("id").map(J::str).unwrap_or_default().to_owned();
-        let name = e.get("name").map(J::str).unwrap_or_default().to_owned();
-        let tags = e.get("tags").map(J::str).unwrap_or_default().to_owned();
+        let id = e.get("id").map_or_default(J::str).to_owned();
+        let name = e.get("name").map_or_default(J::str).to_owned();
+        let tags = e.get("tags").map_or_default(J::str).to_owned();
         els.insert(id.clone(), (name, parent.to_owned(), tags));
-        for r in e.get("relationships").map(J::items).unwrap_or_default() {
-            let f = |k: &str| r.get(k).map(J::str).unwrap_or_default().to_owned();
+        for r in e.get("relationships").map_or_default(J::items) {
+            let f = |k: &str| r.get(k).map_or_default(J::str).to_owned();
             rels.insert(f("id"), (f("sourceId"), f("destinationId"), f("linkedRelationshipId")));
         }
         for key in [
@@ -217,7 +217,7 @@ fn json_model(
             "containerInstances",
             "softwareSystemInstances",
         ] {
-            for c in e.get(key).map(J::items).unwrap_or_default() {
+            for c in e.get(key).map_or_default(J::items) {
                 walk(c, &id, els, rels);
             }
         }
@@ -226,7 +226,7 @@ fn json_model(
     let mut rels = std::collections::BTreeMap::new();
     let m = root.get("model").unwrap();
     for key in ["people", "softwareSystems", "deploymentNodes", "customElements"] {
-        for e in m.get(key).map(J::items).unwrap_or_default() {
+        for e in m.get(key).map_or_default(J::items) {
             walk(e, "", &mut els, &mut rels);
         }
     }
@@ -246,15 +246,14 @@ fn json_views(root: &J) -> std::collections::BTreeMap<String, (Vec<String>, Vec<
                 let ids = |key: &str| {
                     let mut l: Vec<String> = v
                         .get(key)
-                        .map(J::items)
-                        .unwrap_or_default()
+                        .map_or_default(J::items)
                         .iter()
-                        .map(|x| x.get("id").map(J::str).unwrap_or_default().to_owned())
+                        .map(|x| x.get("id").map_or_default(J::str).to_owned())
                         .collect();
                     l.sort();
                     l
                 };
-                out.insert(v.get("key").map(J::str).unwrap_or_default().to_owned(), (ids("elements"), ids("relationships")));
+                out.insert(v.get("key").map_or_default(J::str).to_owned(), (ids("elements"), ids("relationships")));
             }
         }
     }
@@ -285,11 +284,11 @@ fn summary(m: &Model) -> Vec<String> {
     let mut out = Vec::new();
     let mut styles = Vec::new();
     for e in &m.elements {
-        let parent = e.parent.map(|p| m.element(p).name.value.clone()).unwrap_or_default();
+        let parent = e.parent.map_or_default(|p| m.element(p).name.value.clone());
         out.push(format!("element {} {:?} in {parent:?} {:?}", e.name.value, e.kind, e.tags));
     }
     for r in &m.relationships {
-        let text = |l: &Option<model::Literal>| l.as_ref().map(|l| l.value.clone()).unwrap_or_default();
+        let text = |l: &Option<model::Literal>| l.as_ref().map_or_default(|l| l.value.clone());
         out.push(format!(
             "relationship {} -> {} {:?} {:?} {:?} copied {}",
             m.element(r.source.value).name.value,
@@ -301,7 +300,7 @@ fn summary(m: &Model) -> Vec<String> {
         ));
     }
     for v in &m.views {
-        let scope = v.scope.element().map(|e| m.element(e).name.value.clone()).unwrap_or_default();
+        let scope = v.scope.element().map_or_default(|e| m.element(e).name.value.clone());
         out.push(format!("view {} {:?} {scope}", v.key, v.kind));
         for s in &v.steps {
             out.push(format!(
@@ -442,7 +441,7 @@ fn p3_409_websequencediagrams_equals_reference() {
     }
     // Static and deployment views give no file (P3-405).
     let (m, all) = load("example.dsl");
-    assert!(export::text::websequencediagrams(&m, &all).is_empty());
+    assert_eq!(export::text::websequencediagrams(&m, &all), [] as [(std::string::String, std::string::String); 0]);
 }
 
 #[test]
@@ -521,8 +520,7 @@ fn p3_414_json_holds_model_views_and_layout() {
             for b in &build.scene.boxes {
                 let id = v
                     .get("elements")
-                    .map(J::items)
-                    .unwrap_or_default()
+                    .map_or_default(J::items)
                     .iter()
                     .find(|e| {
                         e.get("x").map(J::num) == Some(f64::from(b.rect.min.x))
@@ -1039,7 +1037,7 @@ fn p3_418_hostile_json_never_injects() {
     // A scope outside the three values is left out.
     let m = read(&format!(r#"{{"configuration": {{"scope": "landscape{inject}"}}, "model": {{}}}}"#));
     assert!(m.configuration_scope.is_none());
-    assert!(m.elements.is_empty());
+    assert_eq!(m.elements, [] as [c4rizer_core::model::Element; 0]);
     // An order outside its grammar is left out: the step takes the next
     // number.
     let m = read(&wrap(
@@ -1127,7 +1125,7 @@ fn p3_416_json_keeps_perspectives_paper_size_and_default_view() {
     };
     assert_eq!(persp(&back.elements[0].perspectives), persp(&m.elements[0].perspectives));
     assert_eq!(persp(&back.relationships[0].perspectives), persp(&m.relationships[0].perspectives));
-    assert!(!m.relationships[0].perspectives.is_empty());
+    assert_ne!(m.relationships[0].perspectives, [] as [c4rizer_core::model::Perspective; 0]);
     assert_eq!(back.view("ctx").unwrap().paper_size.map(|p| p.value), m.view("ctx").unwrap().paper_size.map(|p| p.value));
     assert!(back.view("ctx").unwrap().paper_size.is_some());
     assert!(back.view("all").unwrap().default.is_some());
