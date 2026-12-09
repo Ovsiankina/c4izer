@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::{Model, ViewKind};
-use c4rizer_core::scene::Scene;
+use c4izer_core::model::{Model, ViewKind};
+use c4izer_core::scene::Scene;
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};
@@ -184,7 +184,7 @@ fn declared(key: &str) -> ViewRef {
 
 /// The `at` line of `element` in view `view` of `text`, as written.
 fn at_line(text: &str, view: &str, element: &str) -> Option<(i32, i32)> {
-    let parsed = c4rizer_core::model::parse(text).expect("parses");
+    let parsed = c4izer_core::model::parse(text).expect("parses");
     let m = &parsed.model;
     let v = m.view(view)?;
     let id = m.find_written(element)?;
@@ -293,6 +293,23 @@ fn p2_314_base_view_listed_like_any_view() {
     assert!(listed.contains(&"containers".to_owned()), "base containers listed: {listed:?}");
 }
 
+/// P2-314, PO ruling 2026-12-09: whichever view is current, the filtered
+/// view and its base among them, the side bar lists every declared view.
+#[test]
+fn p2_314_every_declared_view_listed_from_every_view() {
+    let mut sh = Shell::with(ESTATE);
+    let mut every: Vec<String> = LISTED.map(str::to_owned).to_vec();
+    every.sort_unstable();
+    for current in LISTED {
+        sh.show(current);
+        assert_eq!(keys(&sh.s.views()), LISTED, "{current} current");
+        // The side bar draws the folders (P5-600), not `views` itself.
+        let mut drawn: Vec<String> = sh.s.view_folders().iter().flat_map(|f| keys(&f.views)).collect();
+        drawn.sort_unstable();
+        assert_eq!(drawn, every, "{current} current: side bar folders");
+    }
+}
+
 /// P2-314 with P2-713 and P5-605: Previous/Next view walk the base view
 /// like any other, in its folder before its filtered view.
 #[test]
@@ -389,7 +406,7 @@ fn p2_338_editor_opens_default_view() {
     );
     let sh = Shell::with(&one);
     assert_eq!(sh.s.view, Some(declared("estate")));
-    let m = c4rizer_core::model::parse(&one).expect("parses").model;
+    let m = c4izer_core::model::parse(&one).expect("parses").model;
     assert_eq!(m.default_view_key(), Some("estate"));
     assert_eq!(initial_view(&m, None), Some(declared("estate")));
     // A remembered view still wins (EDIT-13).
@@ -399,11 +416,11 @@ fn p2_338_editor_opens_default_view() {
         "systemLandscape \"estate2\" \"The estate again\" {\n            include *\n",
         "systemLandscape \"estate2\" \"The estate again\" {\n            include *\n            default\n",
     );
-    let m = c4rizer_core::model::parse(&two).expect("parses").model;
+    let m = c4izer_core::model::parse(&two).expect("parses").model;
     assert_eq!(m.default_view_key(), Some("estate2"));
     assert_eq!(initial_view(&m, None), Some(declared("estate2")));
     // None written: the first declared view, as before.
-    let m = c4rizer_core::model::parse(ESTATE).expect("parses").model;
+    let m = c4izer_core::model::parse(ESTATE).expect("parses").model;
     assert_eq!(m.default_view_key(), None);
     assert_eq!(initial_view(&m, None), Some(declared("context")));
 }
