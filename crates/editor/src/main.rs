@@ -1,7 +1,7 @@
-//! c4rizer editor: native desktop window showing the diagram file live,
+//! c4izer editor: native desktop window showing the diagram file live,
 //! with drill-down, drag, in-place text and style editing.
 //!
-//! Depends on: `app`, `c4rizer-core`.
+//! Depends on: `app`, `c4izer-core`.
 
 // Items are `pub` inside private modules so they are visible across the
 // crate and nothing outside it.
@@ -77,7 +77,7 @@ use std::time::Instant;
 
 use eframe::egui;
 
-/// Command-line arguments: `c4rizer-editor [FILE] [--startup-report]`
+/// Command-line arguments: `c4izer [FILE] [--startup-report]`
 /// (EDIT-13, EDIT-14).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Args {
@@ -94,7 +94,7 @@ pub struct Args {
 ///
 /// A usage sentence (SRS 5.1) for an unknown flag or a second file.
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Args, String> {
-    const USAGE: &str = "usage: c4rizer-editor [FILE] [--startup-report]";
+    const USAGE: &str = "usage: c4izer [FILE] [--startup-report]";
     let mut out = Args::default();
     let mut only_files = false;
     for arg in args {
@@ -121,7 +121,7 @@ fn main() -> ExitCode {
     let args = match parse_args(std::env::args().skip(1)) {
         Ok(args) => args,
         Err(usage) => {
-            eprintln!("c4rizer-editor: {usage}");
+            eprintln!("c4izer: {usage}");
             return ExitCode::from(2);
         }
     };
@@ -131,20 +131,20 @@ fn main() -> ExitCode {
     };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("c4rizer editor")
+            .with_title("c4izer editor")
             .with_inner_size([1280.0, 800.0]),
         ..Default::default()
     };
     let file = args.file;
     let result = eframe::run_native(
-        "c4rizer-editor",
+        "c4izer",
         options,
         Box::new(move |cc| Ok(Box::new(app::App::new(cc, file, startup)))),
     );
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("c4rizer-editor: cannot open the window: {e}");
+            eprintln!("c4izer: cannot open the window: {e}");
             ExitCode::from(2)
         }
     }
@@ -156,7 +156,7 @@ mod tests {
 
     use super::{Args, parse_args};
 
-    /// EDIT-13 (plan editor-01): `c4rizer-editor FILE` gives `file:
+    /// EDIT-13 (plan editor-01): `c4izer FILE` gives `file:
     /// Some(FILE)`; no argument gives none (the start screen with Open
     /// and recent files).
     #[test]

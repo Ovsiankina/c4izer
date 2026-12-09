@@ -1,5 +1,5 @@
 //! End-to-end tests of the vertices row (SRS 4.7: P3-4, P3-316, P3-317)
-//! through the `c4rizer` binary. Data uses roles (SRS 5.4).
+//! through the `c4izer-cli` binary. Data uses roles (SRS 5.4).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ impl Scratch {
     fn new(name: &str) -> Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c4rizer-vertices-{}-{n}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("c4izer-vertices-{}-{n}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         Scratch(dir)
@@ -32,8 +32,8 @@ impl Drop for Scratch {
     }
 }
 
-fn c4rizer(args: &[&Path]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer")).args(args).output().expect("runs")
+fn c4izer(args: &[&Path]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli")).args(args).output().expect("runs")
 }
 
 fn text(bytes: &[u8]) -> String {
@@ -74,12 +74,12 @@ fn p3_317_cli_import_layout_writes_via_lines() {
     let dir = Scratch::new("import");
     let dsl = dir.file("w.dsl", DSL);
     let json = dir.file("w.json", JSON);
-    let out = c4rizer(&[Path::new("import-layout"), &json, &dsl]);
+    let out = c4izer(&[Path::new("import-layout"), &json, &dsl]);
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let written = fs::read_to_string(&dsl).expect("read back");
     assert!(written.contains("            at shop 200 700\n            via operator -> shop 600 300 600 510\n"), "{written}");
     // The file still builds, the line through its vertices.
-    let check = c4rizer(&[Path::new("validate"), &dsl]);
+    let check = c4izer(&[Path::new("validate"), &dsl]);
     assert!(check.status.success(), "{}{}", text(&check.stdout), text(&check.stderr));
 }
 
@@ -91,10 +91,10 @@ fn p3_4_fixtures_build_without_errors() {
     for fixture in [data.join("vertices.dsl"), data.join("phase3/vertices.dsl")] {
         let src = fs::read_to_string(&fixture).expect("fixture");
         assert!(src.contains("\n            via "), "{} has via lines", fixture.display());
-        let lint = c4rizer(&[Path::new("lint"), &fixture]);
+        let lint = c4izer(&[Path::new("lint"), &fixture]);
         assert_eq!(lint.status.code(), Some(0), "{}: {}{}", fixture.display(), text(&lint.stdout), text(&lint.stderr));
         let dir = Scratch::new("render");
-        let out = c4rizer(&[Path::new("render"), &fixture, Path::new("-o"), &dir.0]);
+        let out = c4izer(&[Path::new("render"), &fixture, Path::new("-o"), &dir.0]);
         assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
         assert!(fs::read_dir(&dir.0).expect("rendered").count() > 0);
     }
@@ -108,7 +108,7 @@ fn p3_425_merge_writes_via_lines() {
     let dsl = dir.file("w.dsl", DSL);
     let json = dir.file("w.json", JSON);
     let out = dir.0.join("out.dsl");
-    let run = c4rizer(&[Path::new("merge"), Path::new("-w"), &dsl, Path::new("-l"), &json, Path::new("-o"), &out]);
+    let run = c4izer(&[Path::new("merge"), Path::new("-w"), &dsl, Path::new("-l"), &json, Path::new("-o"), &out]);
     assert_eq!(run.status.code(), Some(0), "{}", text(&run.stderr));
     let merged = fs::read_to_string(&out).expect("OUT written");
     assert!(merged.contains("            at shop 200 700\n            via operator -> shop 600 300 600 510\n"), "{merged}");
@@ -120,7 +120,7 @@ fn p3_425_merge_writes_via_lines() {
     let two = DSL.replace("        systemContext shop", "        systemContext shop \"other\" {\n            include *\n        }\n        systemContext shop");
     let dsl2 = dir.file("w2.dsl", &two);
     let out2 = dir.0.join("out2.dsl");
-    let run = c4rizer(&[Path::new("merge"), Path::new("-w"), &dsl2, Path::new("-l"), &json, Path::new("-v"), Path::new("other"), Path::new("-o"), &out2]);
+    let run = c4izer(&[Path::new("merge"), Path::new("-w"), &dsl2, Path::new("-l"), &json, Path::new("-v"), Path::new("other"), Path::new("-o"), &out2]);
     assert_eq!(run.status.code(), Some(0), "{}", text(&run.stderr));
     assert!(!fs::read_to_string(&out2).expect("OUT").contains("via "), "only view `other` may change");
 }
@@ -149,12 +149,12 @@ fn p3_317_cli_bad_layout_vertex_drops_only_its_line() {
         let file = dir.file("w.dsl", &dsl);
         let layout = dir.file("w.json", &json(bad));
         let out = dir.0.join("out.dsl");
-        let run = c4rizer(&[Path::new("merge"), Path::new("-w"), &file, Path::new("-l"), &layout, Path::new("-o"), &out]);
+        let run = c4izer(&[Path::new("merge"), Path::new("-w"), &file, Path::new("-l"), &layout, Path::new("-o"), &out]);
         assert_eq!(run.status.code(), Some(0), "{bad}: {}", text(&run.stderr));
         let merged = fs::read_to_string(&out).expect("OUT written");
         assert!(merged.contains("via operator -> shop 600 300\n"), "{bad}: {merged}");
         assert!(!merged.contains("via shop -> bank"), "{bad}: {merged}");
-        let run = c4rizer(&[Path::new("import-layout"), &layout, &file]);
+        let run = c4izer(&[Path::new("import-layout"), &layout, &file]);
         assert_eq!(run.status.code(), Some(0), "{bad}: {}", text(&run.stderr));
         let written = fs::read_to_string(&file).expect("read back");
         assert!(written.contains("via operator -> shop 600 300\n") && !written.contains("via shop -> bank"), "{bad}: {written}");

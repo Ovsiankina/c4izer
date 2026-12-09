@@ -11,7 +11,7 @@
 // in view declaration order. The CLI writes them into the output folder
 // (P3-400) and prints its own skip lines (P3-405); views a format cannot
 // express give no file. Every text is deterministic with `\n` line
-// endings and a final newline (P3-403). No text format carries c4rizer
+// endings and a final newline (P3-403). No text format carries c4izer
 // coordinates, except `dot` with `positions` (P3-411).
 //
 // DECISION: the walk over a view (which elements are written where,

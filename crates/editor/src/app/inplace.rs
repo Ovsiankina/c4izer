@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::model::{Colour, Mode};
+use c4izer_core::geom::Point;
+use c4izer_core::model::{Colour, Mode};
 use eframe::egui::{self, Align, Align2, Color32, FontFamily, FontId, Galley, Pos2, Stroke, Vec2};
 use eframe::egui::text::{LayoutJob, TextFormat};
 
@@ -201,7 +201,7 @@ pub(super) fn fields(ui: &mut egui::Ui, origin: Pos2, camera: &Camera, edit: &Te
             ui.painter().galley(pos, faint, ink);
         }
         let mut buffer = field.buffer.clone();
-        let id = egui::Id::unique(("c4rizer-text-edit", slot.field));
+        let id = egui::Id::unique(("c4izer-text-edit", slot.field));
         let (multiline, centred) = (slot.multiline, slot.centred);
         let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, wrap_width: f32| {
             face.layout(ui, text.as_str(), multiline.then_some(wrap_width), centred && align == Align2::CENTER_TOP)
@@ -305,9 +305,9 @@ fn paint_marks(
 
 #[cfg(test)]
 mod tests {
-    use c4rizer_core::geom::{Point, Rect};
-    use c4rizer_core::model::Colour;
-    use c4rizer_core::scene::ItemKey;
+    use c4izer_core::geom::{Point, Rect};
+    use c4izer_core::model::Colour;
+    use c4izer_core::scene::ItemKey;
 
     use super::{focus_keys, keep_presses_on_fields};
     use crate::camera::{Camera, ScreenPoint};

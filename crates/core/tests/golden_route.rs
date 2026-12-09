@@ -3,10 +3,10 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::{GRID_PX, Point};
-use c4rizer_core::model::parse;
-use c4rizer_core::route::{RouteConfig, Routes, route};
-use c4rizer_core::view::{ViewPlan, plan};
+use c4izer_core::geom::{GRID_PX, Point};
+use c4izer_core::model::parse;
+use c4izer_core::route::{RouteConfig, Routes, route};
+use c4izer_core::view::{ViewPlan, plan};
 
 const EXAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -74,7 +74,7 @@ fn core_12_example_lane_length_no_worse() {
 /// lines that head the same way, share a stretch and lie 1..=3 cells
 /// apart (the unit tests' `same_way_gaps`, on the pub API).
 fn same_way_gaps(r: &Routes) -> Vec<i32> {
-    use c4rizer_core::geom::{Dir, Segment};
+    use c4izer_core::geom::{Dir, Segment};
     let runs: Vec<Vec<(Dir, Point, Point)>> = r
         .lines
         .iter()

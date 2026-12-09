@@ -125,7 +125,7 @@ pub fn import_layout(parsed: &Parsed, workspace_json: &str) -> Result<Import, Im
             };
             // DECISION: a file view that holds no `at` lines of its own (a
             // filtered view, P2-9; an image view, which has no boxes) is
-            // skipped like a JSON view c4rizer does not draw. Deployment views draw since the
+            // skipped like a JSON view c4izer does not draw. Deployment views draw since the
             // deployment-view row but stay skipped here (approver ruling):
             // `deploymentViews` is in UNDRAWN_ARRAYS, with the notice.
             if !spec.kind.drawable() || matches!(spec.kind, ViewKind::Filtered | ViewKind::Image) {
@@ -144,7 +144,7 @@ pub fn import_layout(parsed: &Parsed, workspace_json: &str) -> Result<Import, Im
 /// (approver ruling).
 const UNDRAWN_ARRAYS: [&str; 2] = ["deploymentViews", "imageViews"];
 
-/// The layout kinds of one JSON view that c4rizer cannot hold, each
+/// The layout kinds of one JSON view that c4izer cannot hold, each
 /// named once, in this order: view `paperSize` and `dimensions`, then
 /// relationship `vertices` (only when some matched no drawn line,
 /// `vertices_left`: the others become `via` lines, P3-317), `routing`
@@ -289,7 +289,7 @@ fn canonical_part(name: &str) -> String {
     name.replace(['.', '/'], "")
 }
 
-/// The merge strategy's type of a c4rizer element.
+/// The merge strategy's type of a c4izer element.
 const fn kind_name(kind: ElementKind) -> &'static str {
     match kind {
         ElementKind::Person => "Person",

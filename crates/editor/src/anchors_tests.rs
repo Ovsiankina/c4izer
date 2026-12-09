@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::scene::{Scene, SceneLine};
+use c4izer_core::geom::Point;
+use c4izer_core::scene::{Scene, SceneLine};
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};
@@ -120,7 +120,7 @@ impl Shell {
     fn line(&self, from: &str, to: &str) -> SceneLine {
         let scene = self.scene();
         let model = self.s.model().expect("parsed");
-        let name = |b: c4rizer_core::view::BoxId| model.element(scene.boxes[b.0 as usize].element).name.value.clone();
+        let name = |b: c4izer_core::view::BoxId| model.element(scene.boxes[b.0 as usize].element).name.value.clone();
         scene
             .lines
             .iter()
@@ -235,8 +235,8 @@ fn p4_214(ids: Ids) {
     sh.move_to(near);
     let marks = sh.s.snap_marks();
     let db = sh.scene().boxes.iter().find(|b| b.rect.min == Point::new(80, 730)).expect("db").rect;
-    let grid = c4rizer_core::geom::Rect::from_corners(Point::new(db.min.x / 10, db.min.y / 10), Point::new(db.max.x / 10, db.max.y / 10));
-    assert_eq!(marks.len(), c4rizer_core::anchor::snap_points(grid).len(), "every snap point of db, none of another box");
+    let grid = c4izer_core::geom::Rect::from_corners(Point::new(db.min.x / 10, db.min.y / 10), Point::new(db.max.x / 10, db.max.y / 10));
+    assert_eq!(marks.len(), c4izer_core::anchor::snap_points(grid).len(), "every snap point of db, none of another box");
     let snapped: Vec<_> = marks.iter().filter(|m| m.snapped).collect();
     assert_eq!(snapped.len(), 1);
     assert_eq!(snapped[0].at, sh.at(80, 730), "the corner");
@@ -403,9 +403,9 @@ fn p4_218(ids: Ids) {
 
 /// The workspace JSON (P3-413) the core exports for `dsl`.
 fn json_of(dsl: &str) -> String {
-    let m = c4rizer_core::model::parse(dsl).expect("parses").model;
-    let all = c4rizer_core::pipeline::build_all(&m, &AtomicBool::new(false)).expect("never stopped");
-    c4rizer_core::export::json(&m, &all, Some(dsl))
+    let m = c4izer_core::model::parse(dsl).expect("parses").model;
+    let all = c4izer_core::pipeline::build_all(&m, &AtomicBool::new(false)).expect("never stopped");
+    c4izer_core::export::json(&m, &all, Some(dsl))
 }
 
 /// P3-420: on a workspace JSON no end handle is shown and an end drag is

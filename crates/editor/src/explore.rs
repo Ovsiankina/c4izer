@@ -4,7 +4,7 @@
 //! decisions viewers. Read-only: nothing here writes the file (P3-507).
 //!
 //! Depends on: `state` (`kind_label`), `camera`, `canvas` (embedded views,
-//! images, fonts), `worker` (`ViewRef`), `c4rizer-core` (`explore`,
+//! images, fonts), `worker` (`ViewRef`), `c4izer-core` (`explore`,
 //! `view`, `pipeline`), `eframe`; children `docs` (reads `!docs`/`!adrs`
 //! files) and `markdown` (pulldown-cmark to blocks).
 
@@ -47,13 +47,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::explore::{self, Drawn, RelationshipRow, TreeNode, Usage};
-use c4rizer_core::geom::{Point, Rect};
-use c4rizer_core::model::{Asset, Colour, ElementId, ElementKey, ElementKind, Mode, Model, Parsed, ResolvedStyle};
-use c4rizer_core::pipeline::ViewBuild;
-use c4rizer_core::place::Keep;
-use c4rizer_core::text::Span;
-use c4rizer_core::view::{BoxId, ViewPlan};
+use c4izer_core::explore::{self, Drawn, RelationshipRow, TreeNode, Usage};
+use c4izer_core::geom::{Point, Rect};
+use c4izer_core::model::{Asset, Colour, ElementId, ElementKey, ElementKind, Mode, Model, Parsed, ResolvedStyle};
+use c4izer_core::pipeline::ViewBuild;
+use c4izer_core::place::Keep;
+use c4izer_core::text::Span;
+use c4izer_core::view::{BoxId, ViewPlan};
 use eframe::egui;
 
 use crate::camera::{Camera, ScenePoint, ScreenPoint};
@@ -406,7 +406,7 @@ impl DrawnStyles {
     fn build(model: &Model, mode: Mode) -> Self {
         let mut by_element = BTreeMap::new();
         for view in model.views.iter().filter(|v| v.kind.drawable()) {
-            for b in c4rizer_core::view::plan_in(model, view, mode).boxes {
+            for b in c4izer_core::view::plan_in(model, view, mode).boxes {
                 by_element.entry(b.element).or_insert(b.style);
             }
         }
@@ -737,7 +737,7 @@ impl Explore {
             self.graph = None;
             return;
         };
-        let plan = c4rizer_core::view::plan_in(model, view, self.mode);
+        let plan = c4izer_core::view::plan_in(model, view, self.mode);
         // The same view in the other mode: new colours, same nodes, so
         // the layout, the camera and the focus stay.
         if let Some(g) = self.graph.as_mut().filter(|g| g.key == key) {
@@ -920,7 +920,7 @@ impl Explore {
             // DECISION: built on the UI thread on first sight and kept
             // until the next parse; the background worker serves the
             // canvas and its cache keys views, not documents.
-            c4rizer_core::pipeline::build_view_in(model, key, &Keep::default(), mode, &AtomicBool::new(false))
+            c4izer_core::pipeline::build_view_in(model, key, &Keep::default(), mode, &AtomicBool::new(false))
                 .ok()
                 .map(Arc::new)
         });
@@ -1084,7 +1084,7 @@ impl Explore {
         // technology and properties too (P3-503).
         let edit = field.add(
             egui::TextEdit::singleline(&mut self.query)
-                .id(egui::Id::unique("c4rizer-explore-search"))
+                .id(egui::Id::unique("c4izer-explore-search"))
                 .hint_text(egui::RichText::new("Search name, id, description, tag").color(INK_3))
                 .frame(egui::Frame::NONE)
                 .margin(egui::Margin::ZERO)
@@ -1117,7 +1117,7 @@ impl Explore {
     /// usages (P3-500, P3-501, P3-504, P3-505, P3-506).
     fn model_page(&mut self, ui: &mut egui::Ui, model: &Model, out: &mut Vec<Action>) {
         let rows = self.cached_model_rows(model);
-        egui::Panel::right("c4rizer-explore-usages")
+        egui::Panel::right("c4izer-explore-usages")
             .resizable(true)
             .frame(egui::Frame::new().fill(BG_PANEL))
             .default_size(SIDE)
@@ -1207,7 +1207,7 @@ impl Explore {
         row_rule(ui, rect);
         let cy = rect.center().y;
         let chevron = egui::Rect::from_center_size(egui::pos2(x0 + 8.0, cy), egui::vec2(SIZE_ICON, SIZE_ICON));
-        let id = egui::Id::unique(("c4rizer-explore-chevron", row.element.0));
+        let id = egui::Id::unique(("c4izer-explore-chevron", row.element.0));
         let response = ui.interact(chevron.expand(4.0), id, egui::Sense::click());
         icons::paint(ui.painter(), if open { Icon::ChevronDown } else { Icon::ChevronRight }, chevron, if response.hovered() { INK } else { INK_3 });
         if response.on_hover_text("Show the relationships").clicked() {
@@ -1326,7 +1326,7 @@ impl Explore {
             if let Some(l) = lines.get(i) {
                 let r = egui::Rect::from_center_size(egui::pos2(arrow_x + 8.0, rect.center().y), egui::vec2(SIZE_ICON, SIZE_ICON));
                 icons::paint(ui.painter(), if l.outgoing { Icon::ArrowDown } else { Icon::ArrowUp }, r, INK_3);
-                let id = egui::Id::unique(("c4rizer-explore-direction", element.0, i));
+                let id = egui::Id::unique(("c4izer-explore-direction", element.0, i));
                 let _ = ui.interact(r, id, egui::Sense::hover()).on_hover_text(if l.outgoing { "Outgoing" } else { "Incoming" });
             }
         }
@@ -1351,7 +1351,7 @@ impl Explore {
         }
         let code = theme::code_font();
         let key_w = usages.iter().map(|u| text_px(ui, &u.view, &code)).fold(0.0_f32, f32::max).min(104.0);
-        egui::ScrollArea::vertical().id_salt("c4rizer-explore-usages-list").show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("c4izer-explore-usages-list").show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             egui::Frame::new().inner_margin(egui::Margin::symmetric(4, 0)).show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
@@ -1421,7 +1421,7 @@ impl Explore {
         for (column, w) in Column::ALL.into_iter().zip(widths) {
             let cell = egui::Rect::from_min_size(egui::pos2(x, rect.min.y), egui::vec2(w, SIZE_ROW));
             x += w;
-            let response = ui.interact(cell, egui::Id::unique(("c4rizer-explore-sort", column)), egui::Sense::click());
+            let response = ui.interact(cell, egui::Id::unique(("c4izer-explore-sort", column)), egui::Sense::click());
             let sorted = self.sort.0 == column;
             let ink = if sorted || response.hovered() { INK } else { INK_3 };
             let galley = egui::WidgetText::from(theme::label(column.title()).color(ink)).into_galley(
@@ -1627,7 +1627,7 @@ impl Explore {
             empty(ui, "No documentation: attach a folder with `!docs <path>` to the workspace or a software system.");
             return;
         }
-        egui::Panel::left("c4rizer-explore-sections")
+        egui::Panel::left("c4izer-explore-sections")
             .resizable(true)
             .frame(egui::Frame::new().fill(BG_PANEL).inner_margin(egui::Margin::same(8)))
             .default_size(240.0)
@@ -1675,7 +1675,7 @@ impl Explore {
             empty(ui, "No decisions: attach a folder with `!adrs <path>` to the workspace or a software system.");
             return;
         }
-        egui::Panel::left("c4rizer-explore-decisions")
+        egui::Panel::left("c4izer-explore-decisions")
             .resizable(true)
             .frame(egui::Frame::new().fill(BG_PANEL).inner_margin(egui::Margin::same(8)))
             .default_size(360.0)
@@ -1683,7 +1683,7 @@ impl Explore {
                 ui.spacing_mut().item_spacing.y = 4.0;
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     let mut owner: Option<Option<ElementId>> = None;
-                    egui::Grid::new("c4rizer-decision-list").striped(true).num_columns(4).show(ui, |ui| {
+                    egui::Grid::new("c4izer-decision-list").striped(true).num_columns(4).show(ui, |ui| {
                         for (i, d) in decisions.iter().enumerate() {
                             if owner != Some(d.owner) {
                                 ui.label(egui::RichText::new(owner_name(model, d.owner)).family(bold()));
@@ -1960,7 +1960,7 @@ pub fn reveal_text(parsed: &Parsed, span: Span) -> String {
     let at = parsed
         .trees
         .get(index)
-        .map(|t| c4rizer_core::text::position(t.source(), span.start));
+        .map(|t| c4izer_core::text::position(t.source(), span.start));
     match at {
         Some(p) => format!("{path}:{}:{}", p.line, p.column),
         None => path,
@@ -2257,7 +2257,7 @@ fn table_row(ui: &mut egui::Ui, row: &TableRow, widths: [f32; 6]) -> bool {
             let _ = put(ui, at, |ui| kit::chip(ui, "implied", ChipKind::Ok));
         }
         if shown != text {
-            let id = egui::Id::unique(("c4rizer-explore-cell", row.row.relationship.0, column));
+            let id = egui::Id::unique(("c4izer-explore-cell", row.row.relationship.0, column));
             let _ = ui.interact(cell, id, egui::Sense::hover()).on_hover_text(text);
         }
     }

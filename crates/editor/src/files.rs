@@ -31,7 +31,7 @@
 // compare-and-swap rename, and the next watcher event shows the result
 // (EDIT-24 covers the common case of an external save before the write).
 // DECISION: per-user state is one plain text file,
-// `$XDG_CONFIG_HOME/c4rizer/editor-state` (`$HOME/.config` when unset,
+// `$XDG_CONFIG_HOME/c4izer/editor-state` (`$HOME/.config` when unset,
 // HLD §2: no `directories` crate), one `key<TAB>value` line per entry;
 // an unreadable or malformed file is ignored as empty, never an error.
 // DECISION: at most `RECENT_MAX` = 10 recent files, newest first, a path
@@ -49,7 +49,7 @@ use std::sync::mpsc::{self, Sender};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use c4rizer_core::model::{ElementKey, ViewKind};
+use c4izer_core::model::{ElementKey, ViewKind};
 
 use crate::camera::{Camera, MAX_ZOOM, MIN_ZOOM, ScenePoint};
 use crate::worker::{ExportFormat, ViewRef, Wake};
@@ -269,7 +269,7 @@ impl Watcher {
         let names = [path.clone(), target.clone()];
         let read_path = path.clone();
         let thread = std::thread::Builder::new()
-            .name("c4rizer-watch".to_owned())
+            .name("c4izer-watch".to_owned())
             .spawn(move || debounce(&rx, &names, &read_path, &events, &wake))
             .map_err(notify::Error::io)?;
         Ok(Watcher {
@@ -298,23 +298,23 @@ pub(crate) struct Reads {
     pub(crate) read: Vec<(PathBuf, ContentHash)>,
 }
 
-impl c4rizer_core::model::Loader for Reads {
+impl c4izer_core::model::Loader for Reads {
     fn read(&mut self, path: &Path) -> io::Result<Vec<u8>> {
-        let bytes = c4rizer_core::model::FsLoader.read(path)?;
+        let bytes = c4izer_core::model::FsLoader.read(path)?;
         self.read.push((path.to_path_buf(), hash(&bytes)));
         Ok(bytes)
     }
 
     fn read_dir(&mut self, path: &Path) -> io::Result<Vec<PathBuf>> {
-        c4rizer_core::model::FsLoader.read_dir(path)
+        c4izer_core::model::FsLoader.read_dir(path)
     }
 
     fn canonicalize(&mut self, path: &Path) -> io::Result<PathBuf> {
-        c4rizer_core::model::FsLoader.canonicalize(path)
+        c4izer_core::model::FsLoader.canonicalize(path)
     }
 
     fn env(&self, name: &str) -> Option<String> {
-        c4rizer_core::model::FsLoader.env(name)
+        c4izer_core::model::FsLoader.env(name)
     }
 }
 
@@ -362,7 +362,7 @@ pub(crate) fn watch_files(
     }
     let names = paths.to_vec();
     let thread = std::thread::Builder::new()
-        .name("c4rizer-watch-includes".to_owned())
+        .name("c4izer-watch-includes".to_owned())
         .spawn(move || debounce_files(&rx, &names, &events, &wake))
         .map_err(notify::Error::io)?;
     Ok(FilesWatcher {
@@ -572,8 +572,8 @@ impl UiState {
     }
 }
 
-/// `$XDG_CONFIG_HOME/c4rizer/editor-state`, or
-/// `$HOME/.config/c4rizer/editor-state` when `XDG_CONFIG_HOME` is unset
+/// `$XDG_CONFIG_HOME/c4izer/editor-state`, or
+/// `$HOME/.config/c4izer/editor-state` when `XDG_CONFIG_HOME` is unset
 /// or empty; `None` when neither variable is set. Serves EDIT-13.
 #[must_use]
 pub fn state_file() -> Option<PathBuf> {
@@ -590,7 +590,7 @@ pub fn state_file() -> Option<PathBuf> {
 pub fn open_dialog(dir: Option<&Path>) -> Option<PathBuf> {
     let mut dialog = rfd::FileDialog::new()
         .set_title("Open diagram file")
-        .add_filter("c4rizer diagram", &["dsl"])
+        .add_filter("c4izer diagram", &["dsl"])
         .add_filter("All files", &["*"]);
     if let Some(dir) = dir {
         dialog = dialog.set_directory(dir);
@@ -644,7 +644,7 @@ pub(crate) fn save_as_dialog(dir: &Path, name: &str) -> Option<PathBuf> {
         .set_title("Save diagram file as")
         .set_directory(dir)
         .set_file_name(name)
-        .add_filter("c4rizer diagram", &["dsl"])
+        .add_filter("c4izer diagram", &["dsl"])
         .add_filter("All files", &["*"])
         .save_file()
 }
@@ -662,7 +662,7 @@ pub fn folder_dialog(dir: &Path) -> Option<PathBuf> {
 }
 
 /// `<view key>.svg` or `<view key>.png` (EDIT-7); a Structurizr text
-/// format's `structurizr-<view key>.<ext>`, as `c4rizer export` names it
+/// format's `structurizr-<view key>.<ext>`, as `c4izer export` names it
 /// (P3-404, P3-431).
 #[must_use]
 pub fn export_name(view_key: &str, format: ExportFormat) -> String {
@@ -686,10 +686,10 @@ pub fn export_dir(diagram: &Path) -> PathBuf {
 /// The state file path from the two variables `state_file` reads.
 fn state_file_from(xdg: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
     if let Some(xdg) = xdg.filter(|v| !v.is_empty()) {
-        return Some(PathBuf::from(xdg).join("c4rizer").join("editor-state"));
+        return Some(PathBuf::from(xdg).join("c4izer").join("editor-state"));
     }
     let home = home.filter(|v| !v.is_empty())?;
-    Some(PathBuf::from(home).join(".config").join("c4rizer").join("editor-state"))
+    Some(PathBuf::from(home).join(".config").join("c4izer").join("editor-state"))
 }
 
 /// One status-bar sentence for an I/O error on `path` (SRS 5.1).
@@ -698,14 +698,14 @@ fn io_sentence(what: &str, path: &Path, e: &io::Error) -> String {
 }
 
 /// A temporary file name next to the target, unique per process and call.
-// DECISION: `.<name>.c4rizer-<pid>-<n>.tmp`: hidden, so file managers and
+// DECISION: `.<name>.c4izer-<pid>-<n>.tmp`: hidden, so file managers and
 // the watcher's name match ignore it, and unique without a random source.
 fn temp_name(name: &std::ffi::OsStr) -> OsString {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let mut out = OsString::from(".");
     out.push(name);
-    out.push(format!(".c4rizer-{}-{n}.tmp", std::process::id()));
+    out.push(format!(".c4izer-{}-{n}.tmp", std::process::id()));
     out
 }
 
@@ -850,13 +850,13 @@ fn view_from_text(s: &str) -> Option<ViewRef> {
 
 #[cfg(test)]
 mod tests {
-    use c4rizer_core::model::ElementKey;
+    use c4izer_core::model::ElementKey;
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
     use std::sync::mpsc::{self, Receiver};
     use std::time::Duration;
 
-    use c4rizer_core::model::ViewKind;
+    use c4izer_core::model::ViewKind;
 
     use super::{
         ContentHash, FileEvent, FileMemory, QUIET, RECENT_MAX, UiState, Watcher, WriteRequest,
@@ -938,7 +938,7 @@ mod tests {
                 camera: Camera::default(),
             },
         );
-        let file = dir.join("config").join("c4rizer").join("editor-state");
+        let file = dir.join("config").join("c4izer").join("editor-state");
         state.save(&file).expect("save");
         let loaded = UiState::load(&file);
         assert_eq!(loaded, state);
@@ -997,15 +997,15 @@ mod tests {
     fn edit_13_state_file_under_xdg_config_home() {
         assert_eq!(
             state_file_from(Some("/x".into()), Some("/h".into())),
-            Some(PathBuf::from("/x/c4rizer/editor-state"))
+            Some(PathBuf::from("/x/c4izer/editor-state"))
         );
         assert_eq!(
             state_file_from(Some("".into()), Some("/h".into())),
-            Some(PathBuf::from("/h/.config/c4rizer/editor-state"))
+            Some(PathBuf::from("/h/.config/c4izer/editor-state"))
         );
         assert_eq!(
             state_file_from(None, Some("/h".into())),
-            Some(PathBuf::from("/h/.config/c4rizer/editor-state"))
+            Some(PathBuf::from("/h/.config/c4izer/editor-state"))
         );
         assert_eq!(state_file_from(None, None), None);
         assert_eq!(

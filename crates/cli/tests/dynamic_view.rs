@@ -1,5 +1,5 @@
 //! Tests of the dynamic-view row, CLI part (SRS 4.7 P3-3): end-to-end on
-//! `env!("CARGO_BIN_EXE_c4rizer")`.
+//! `env!("CARGO_BIN_EXE_c4izer-cli")`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -36,7 +36,7 @@ impl Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "c4rizer-cli-dynamic-view-{}-{n}-{name}",
+            "c4izer-cli-dynamic-view-{}-{n}-{name}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -56,8 +56,8 @@ impl Drop for Scratch {
 }
 
 /// Runs the binary in `cwd` with `args`.
-fn c4rizer(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+fn c4izer(cwd: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .current_dir(cwd)
         .args(args)
         .output()
@@ -68,12 +68,12 @@ fn stdout(out: &Output) -> String {
     String::from_utf8(out.stdout.clone()).expect("UTF-8 stdout")
 }
 
-/// `c4rizer render` writes an SVG for a dynamic view and lists it as drawn, not unsupported.
+/// `c4izer-cli render` writes an SVG for a dynamic view and lists it as drawn, not unsupported.
 #[test]
 fn p3_3_cli_renders_dynamic_view() {
     let dir = Scratch::new("p3-3");
     fs::write(dir.path().join("flow.dsl"), FLOW).expect("fixture written");
-    let out = c4rizer(dir.path(), &["render", "flow.dsl", "-o", "out"]);
+    let out = c4izer(dir.path(), &["render", "flow.dsl", "-o", "out"]);
     let text = stdout(&out);
     assert!(text.contains("== flow: Checkout flow"), "{text}");
     assert!(!text.contains("not yet supported"), "{text}");
@@ -94,7 +94,7 @@ fn dynamic_view_fixture_builds_clean() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/data/dynamic_view.dsl");
     let dir = Scratch::new("fixture");
     let path = fixture.canonicalize().expect("fixture exists");
-    let out = c4rizer(dir.path(), &["lint", path.to_str().expect("UTF-8 path")]);
+    let out = c4izer(dir.path(), &["lint", path.to_str().expect("UTF-8 path")]);
     let text = stdout(&out);
     assert_eq!(out.status.code(), Some(0), "{text}\n{}", String::from_utf8_lossy(&out.stderr));
     assert!(!text.contains("not yet supported"), "{text}");

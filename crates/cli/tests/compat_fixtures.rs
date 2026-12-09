@@ -1,6 +1,6 @@
-//! End-to-end tests of `c4rizer import-layout JSON FILE` (SRS 4.6:
+//! End-to-end tests of `c4izer-cli import-layout JSON FILE` (SRS 4.6:
 //! P2-15, P2-504), run through `std::process::Command` on
-//! `env!("CARGO_BIN_EXE_c4rizer")`. Hand-made data uses roles (SRS 5.4);
+//! `env!("CARGO_BIN_EXE_c4izer-cli")`. Hand-made data uses roles (SRS 5.4);
 //! `p2_15_big_bank_import` copies the pinned Structurizr corpus files.
 
 use std::fs;
@@ -42,7 +42,7 @@ impl Scratch {
     fn new(name: &str) -> Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c4rizer-import-{}-{n}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("c4izer-import-{}-{n}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         Scratch(dir)
@@ -61,8 +61,8 @@ impl Drop for Scratch {
     }
 }
 
-fn c4rizer(args: &[&Path]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer")).arg("import-layout").args(args).output().expect("runs")
+fn c4izer(args: &[&Path]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli")).arg("import-layout").args(args).output().expect("runs")
 }
 
 fn text(bytes: &[u8]) -> String {
@@ -98,15 +98,15 @@ fn p2_504_import_layout_exit_codes() {
     let dir = Scratch::new("exit");
     let dsl = dir.file("w.dsl", DSL);
     let json = dir.file("w.json", JSON);
-    let ok = c4rizer(&[&json, &dsl]);
+    let ok = c4izer(&[&json, &dsl]);
     assert_eq!(ok.status.code(), Some(0), "{}", text(&ok.stderr));
     // Usage: no file, one file, three files, a flag.
     for args in [vec![], vec![json.as_path()], vec![json.as_path(), dsl.as_path(), dsl.as_path()]] {
-        let out = c4rizer(&args);
+        let out = c4izer(&args);
         assert_eq!(out.status.code(), Some(2), "{args:?}");
         assert!(text(&out.stderr).contains("import-layout JSON FILE"), "usage on stderr: {}", text(&out.stderr));
     }
-    let out = c4rizer(&[Path::new("--merge"), &json, &dsl]);
+    let out = c4izer(&[Path::new("--merge"), &json, &dsl]);
     assert_eq!(out.status.code(), Some(2));
     // Missing file, DSL parse error, bad JSON, JSON that is not a workspace.
     let missing = dir.0.join("missing.json");
@@ -114,9 +114,9 @@ fn p2_504_import_layout_exit_codes() {
     let bad_json = dir.file("bad.json", "{\"views\": {");
     let not_ws = dir.file("notws.json", "{\"model\": {}}");
     for (j, d) in [(&missing, &dsl), (&json, &broken_dsl), (&bad_json, &dsl), (&not_ws, &dsl)] {
-        let out = c4rizer(&[j, d]);
+        let out = c4izer(&[j, d]);
         assert_eq!(out.status.code(), Some(2), "{} {}: {}", j.display(), d.display(), text(&out.stderr));
-        assert!(text(&out.stderr).starts_with("c4rizer: "), "{}", text(&out.stderr));
+        assert!(text(&out.stderr).starts_with("c4izer: "), "{}", text(&out.stderr));
     }
 }
 
@@ -125,14 +125,14 @@ fn p2_504_json_error_names_path_line_column() {
     let dir = Scratch::new("jsonerr");
     let dsl = dir.file("w.dsl", DSL);
     let json = dir.file("w.json", "{\n  \"views\": tru\n}\n");
-    let out = c4rizer(&[&json, &dsl]);
+    let out = c4izer(&[&json, &dsl]);
     assert_eq!(out.status.code(), Some(2));
     let err = text(&out.stderr);
-    assert!(err.starts_with(&format!("c4rizer: {}:2:12: ", json.display())), "{err}");
+    assert!(err.starts_with(&format!("c4izer: {}:2:12: ", json.display())), "{err}");
     assert!(err.contains('—'), "says what to change: {err}");
     let not_ws = dir.file("n.json", "[]");
-    let err = text(&c4rizer(&[&not_ws, &dsl]).stderr);
-    assert!(err.starts_with(&format!("c4rizer: {}: ", not_ws.display())) && err.contains("views"), "{err}");
+    let err = text(&c4izer(&[&not_ws, &dsl]).stderr);
+    assert!(err.starts_with(&format!("c4izer: {}: ", not_ws.display())) && err.contains("views"), "{err}");
 }
 
 #[test]
@@ -142,14 +142,14 @@ fn p2_504_file_untouched_on_error() {
     for bad in ["{\"views\": {", "{\"model\": {}}", "not json"] {
         let json = dir.file("bad.json", bad);
         let before = fs::read(&dsl).expect("read");
-        assert_eq!(c4rizer(&[&json, &dsl]).status.code(), Some(2));
+        assert_eq!(c4izer(&[&json, &dsl]).status.code(), Some(2));
         assert_eq!(fs::read(&dsl).expect("read"), before, "{bad}");
     }
     let leftovers: Vec<_> = fs::read_dir(&dir.0).expect("dir").map(|e| e.expect("entry").file_name()).collect();
     assert_eq!(leftovers.len(), 2, "no temporary file left behind: {leftovers:?}");
     // A clean run writes the `at` lines and reports.
     let json = dir.file("w.json", JSON);
-    let out = c4rizer(&[&json, &dsl]);
+    let out = c4izer(&[&json, &dsl]);
     let stdout = text(&out.stdout);
     assert!(stdout.contains("== ctx\n   wrote 2 positions\n"), "{stdout}");
     assert!(stdout.contains("skipped flow: "), "{stdout}");
@@ -158,7 +158,7 @@ fn p2_504_file_untouched_on_error() {
     let dsl = dir.file("one.dsl", DSL);
     let one = JSON.replace(r#", {"id": "2", "x": 0, "y": 600}"#, "");
     let json = dir.file("one.json", &one);
-    let stdout = text(&c4rizer(&[&json, &dsl]).stdout);
+    let stdout = text(&c4izer(&[&json, &dsl]).stdout);
     assert!(stdout.contains("== ctx\n   wrote 1 position\n"), "{stdout}");
 }
 
@@ -168,10 +168,10 @@ fn p2_15_big_bank_import() {
     let original = fs::read_to_string(Path::new(CORPUS).join("big-bank-plc.dsl")).expect("corpus");
     let dsl = dir.file("big-bank-plc.dsl", &original);
     let json = dir.file("big-bank-plc.json", &fs::read_to_string(Path::new(CORPUS).join("big-bank-plc.json")).expect("corpus"));
-    let out = c4rizer(&[&json, &dsl]);
+    let out = c4izer(&[&json, &dsl]);
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let after = fs::read_to_string(&dsl).expect("read");
-    let parsed = c4rizer_core::model::parse(&after).unwrap_or_else(|e| panic!("the result parses: {e}"));
+    let parsed = c4izer_core::model::parse(&after).unwrap_or_else(|e| panic!("the result parses: {e}"));
     assert_eq!(non_at_words(&after), non_at_words(&original), "only `at` lines (and DSL-9 splits) differ");
     let ats = at_values(&after);
     assert_ne!(ats, [] as [(i32, i32); 0]);

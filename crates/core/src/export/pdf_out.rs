@@ -66,7 +66,7 @@ pub(super) fn pdf(scenes: &[&Scene]) -> Result<Vec<u8>, PdfError> {
     let _ = write!(doc.text, "<< /Type /Pages /Kids [{}] /Count {} >>", refs.join(" "), kids.len());
     doc.end();
     doc.begin(INFO);
-    doc.text.push_str("<< /Producer (c4rizer) >>");
+    doc.text.push_str("<< /Producer (c4izer) >>");
     doc.end();
     Ok(doc.finish())
 }

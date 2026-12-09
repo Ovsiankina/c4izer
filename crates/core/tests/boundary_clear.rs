@@ -3,10 +3,10 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::{Point, Rect};
-use c4rizer_core::model::{self, Model};
-use c4rizer_core::pipeline::build_all;
-use c4rizer_core::scene::Scene;
+use c4izer_core::geom::{Point, Rect};
+use c4izer_core::model::{self, Model};
+use c4izer_core::pipeline::build_all;
+use c4izer_core::scene::Scene;
 
 /// One lane pitch (CORE-12) in px: the clearance of P4-600 and P4-601.
 const CLEAR_PX: i32 = 20;
@@ -103,7 +103,7 @@ fn p4_600_reported_view_runs_clear_of_the_stroke() {
     let m = parse(WORKSPACE);
     let views = build_all(&m, &AtomicBool::new(false)).expect("never stopped");
     let startup = views.views.iter().find(|v| v.plan.key == "C3-startup").expect("C3-startup");
-    assert_ne!(startup.scene.boundaries, [] as [c4rizer_core::scene::SceneBoundary; 0]);
+    assert_ne!(startup.scene.boundaries, [] as [c4izer_core::scene::SceneBoundary; 0]);
     for v in &views.views {
         assert!(v.routes.unroutable().is_empty(), "{}: unroutable", v.plan.key);
         let hits: Vec<_> = band_hits(&v.scene).into_iter().filter(|h| h.1 != "page edge").collect();

@@ -156,7 +156,7 @@ impl Shell {
     fn select_line(&mut self, from: &str, to: &str) {
         let model = self.s.model().expect("parsed");
         let (f, t) = (model.find_written(&self.refs(from)).expect("from"), model.find_written(&self.refs(to)).expect("to"));
-        let r = c4rizer_core::edit::RelationshipRef::of(model, model.find_relationship(f, t)[0]);
+        let r = c4izer_core::edit::RelationshipRef::of(model, model.find_relationship(f, t)[0]);
         self.s.selection = [Selected::Relationship(r)].into_iter().collect();
     }
 
@@ -314,7 +314,7 @@ fn body_p5_206_several_boxes_one_step_and_mixed_selection(ids: Ids) {
     // Boxes and lines together: no Tags row.
     let model = sh.s.model().expect("parsed");
     let (a, b) = (model.find_written(&sh.refs("a")).expect("a"), model.find_written(&sh.refs("b")).expect("b"));
-    let r = c4rizer_core::edit::RelationshipRef::of(model, model.find_relationship(a, b)[0]);
+    let r = c4izer_core::edit::RelationshipRef::of(model, model.find_relationship(a, b)[0]);
     sh.s.selection.insert(Selected::Relationship(r));
     assert!(sh.s.tag_row().is_none());
 }

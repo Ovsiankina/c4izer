@@ -5,11 +5,11 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::{GRID_PX, Point};
-use c4rizer_core::model::{Model, parse};
-use c4rizer_core::pipeline::{ViewBuild, build_spec};
-use c4rizer_core::place::Keep;
-use c4rizer_core::view::EdgeId;
+use c4izer_core::geom::{GRID_PX, Point};
+use c4izer_core::model::{Model, parse};
+use c4izer_core::pipeline::{ViewBuild, build_spec};
+use c4izer_core::place::Keep;
+use c4izer_core::view::EdgeId;
 
 fn build(model_body: &str, view: &str) -> (Model, ViewBuild) {
     let src = format!(

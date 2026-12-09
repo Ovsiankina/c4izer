@@ -35,7 +35,7 @@
 // sans-serif and the golden SVGs (CLI-5) carry no font bytes. An option
 // to embed the font or outline the text is phase 2 (P2-25).
 //
-// The editor depends on `c4rizer-core` with feature `png` (EDIT-7), so
+// The editor depends on `c4izer-core` with feature `png` (EDIT-7), so
 // the workspace oracle (`cargo test --workspace`, `cargo clippy
 // --workspace`) compiles, lints and tests the `png` code through it.
 //
@@ -112,7 +112,7 @@ pub fn theme(model: &crate::model::Model) -> String {
     theme_out::write(model)
 }
 
-/// c4rizer's own script-free static site (P3-423, ruling E4): `index.html`
+/// c4izer's own script-free static site (P3-423, ruling E4): `index.html`
 /// listing every view in view-list order with title and key (P3-424),
 /// one `<key>.svg` per drawable view (P2-659 `name` mode) and one HTML
 /// page per view linking its enterable boxes and back to the index.
@@ -1484,7 +1484,7 @@ impl std::fmt::Display for PngError {
         match self {
             Self::ZeroWidth => f.write_str("PNG width is 0 px; ask for a width of at least 1 px."),
             Self::NoFont => f.write_str(
-                "The bundled Inter font could not be loaded, so no PNG was drawn; reinstall or rebuild c4rizer.",
+                "The bundled Inter font could not be loaded, so no PNG was drawn; reinstall or rebuild c4izer.",
             ),
             Self::TooLarge {
                 width_px,

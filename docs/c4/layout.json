@@ -3,8 +3,8 @@
     "c1": {
       "kind": "context",
       "scope": "system",
-      "title": "System Context diagram for c4rizer",
-      "subtitle": "Who uses c4rizer and what writes its diagram file.",
+      "title": "System Context diagram for c4izer",
+      "subtitle": "Who uses c4izer and what writes its diagram file.",
       "technology": false,
       "max_crossings": 0,
       "nodes": {
@@ -35,8 +35,8 @@
     "c2": {
       "kind": "container",
       "scope": "system",
-      "title": "Container diagram for c4rizer",
-      "subtitle": "The crates of c4rizer and the files they read and write.",
+      "title": "Container diagram for c4izer",
+      "subtitle": "The crates of c4izer and the files they read and write.",
       "max_crossings": 0,
       "nodes": {
         "architect": [
@@ -77,7 +77,7 @@
     "c3-stages": {
       "kind": "component",
       "scope": "core",
-      "title": "Component diagram for c4rizer core: pipeline stages",
+      "title": "Component diagram for c4izer core: pipeline stages",
       "subtitle": "How the stages depend on each other. Entry points and geometry are on the other two C3 views.",
       "label_width": 18,
       "max_crossings": 0,
@@ -127,7 +127,7 @@
     "c3-entry": {
       "kind": "component",
       "scope": "core",
-      "title": "Component diagram for c4rizer core: entry points",
+      "title": "Component diagram for c4izer core: entry points",
       "subtitle": "What the CLI and the editor call. Stage-to-stage lines are on the stages view.",
       "label_width": 16,
       "max_crossings": 0,
@@ -190,7 +190,7 @@
     "c3-geom": {
       "kind": "component",
       "scope": "core",
-      "title": "Component diagram for c4rizer core: geometry",
+      "title": "Component diagram for c4izer core: geometry",
       "subtitle": "The shared grid geometry and the stages that use it.",
       "label_width": 16,
       "max_crossings": 0,

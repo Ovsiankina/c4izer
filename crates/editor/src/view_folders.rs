@@ -4,7 +4,7 @@
 //! recap card's texts.
 //!
 //! Depends on: `state` (`State`, `ViewEntry`, `Effect`), `view_map`
-//! (`level_of`), `worker` (`ViewRef`), `c4rizer-core` (`model`).
+//! (`level_of`), `worker` (`ViewRef`), `c4izer-core` (`model`).
 
 // Shape: `folder_of` (its body `folder_by`) is the one place that
 // decides a view's folder (design section 7): the list, the walk and the
@@ -18,7 +18,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use c4rizer_core::model::{ElementKind, Model, Parsed, ViewKind, ViewSpec};
+use c4izer_core::model::{ElementKind, Model, Parsed, ViewKind, ViewSpec};
 
 use crate::state::{Effect, State, ViewEntry};
 use crate::view_map::level_of;

@@ -1,6 +1,6 @@
 //! Undo and redo over the edits the app wrote (EDIT-19).
 //!
-//! Depends on: `c4rizer-core` (edit).
+//! Depends on: `c4izer-core` (edit).
 
 // Shape: two stacks of `Step`s. A step is the batch of semantic edits
 // that performs it (`edit::Edit`, keyed by element/view keys, never byte
@@ -20,7 +20,7 @@
 // oldest step is dropped beyond it. Steps are a few edits each, so the
 // memory is negligible next to one scene.
 
-use c4rizer_core::edit::Edit;
+use c4izer_core::edit::Edit;
 
 /// One undo or redo step: the edits that perform it, one `edit::apply`
 /// batch, so a multi-box operation is one step (EDIT-17, EDIT-19,
@@ -114,9 +114,9 @@ impl History {
 
 #[cfg(test)]
 mod tests {
-    use c4rizer_core::model::ElementKey;
+    use c4izer_core::model::ElementKey;
     use super::{History, MAX_STEPS, Step};
-    use c4rizer_core::edit::Edit;
+    use c4izer_core::edit::Edit;
 
     fn step(i: usize) -> Step {
         Step {

@@ -13,7 +13,7 @@
 // destination) pair other than the relationship's own, skipping an
 // element and itself or its own ancestor, a pair any model relationship
 // already joins (in that direction, whatever its declaration order), and
-// a pair an earlier relationship already implied. c4rizer keeps implied
+// a pair an earlier relationship already implied. c4izer keeps implied
 // relationships out of the model (CORE-5 lifts at view time), so an
 // implied row carries the id of the relationship it is implied by.
 // DECISION: the id search and the tables show is the element's

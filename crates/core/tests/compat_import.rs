@@ -7,9 +7,9 @@
 //! .containers[].components[]`, `views.<kind>Views[].elements[]` with
 //! `id`, `x`, `y`, and `views.configuration.styles.elements[]`.
 
-use c4rizer_core::edit::{self, Edit};
-use c4rizer_core::import::{self, Import};
-use c4rizer_core::model::{self, FsLoader, NoticeKind, Parsed};
+use c4izer_core::edit::{self, Edit};
+use c4izer_core::import::{self, Import};
+use c4izer_core::model::{self, FsLoader, NoticeKind, Parsed};
 
 /// The file under test: a bank, its containers, an external mail
 /// system, and views of each drawable kind.
@@ -160,8 +160,8 @@ fn p2_505_custom_view_matched() {
 fn p2_505_json_view_without_dsl_view_skipped() {
     let json = ws(MODEL, &format!("{}, {STYLES}", view("systemContextViews", "Elsewhere", &[("1", 0, 0)])));
     let import = run(DSL, &json);
-    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
-    assert_eq!(import.views, [] as [c4rizer_core::import::ImportedView; 0]);
+    assert_eq!(import.edits, [] as [c4izer_core::edit::Edit; 0]);
+    assert_eq!(import.views, [] as [c4izer_core::import::ImportedView; 0]);
     assert_eq!(
         notices(&import),
         vec![(NoticeKind::ViewNotInFile, "Elsewhere".to_owned(), Some("Elsewhere".to_owned()))]
@@ -422,7 +422,7 @@ fn p2_509_existing_at_overwritten() {
 
 #[test]
 fn p2_509_include_writes_root_file() {
-    let dir = std::env::temp_dir().join(format!("c4rizer-p2-509-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("c4izer-p2-509-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let model_start = DSL.find("    model {").expect("model");
     let views_start = DSL.find("    views {").expect("views");
@@ -441,7 +441,7 @@ fn p2_509_include_writes_root_file() {
 fn p2_509_no_match_no_edit() {
     let json = ws(MODEL, &format!("{}, {STYLES}", view("componentViews", "Components", &[("1", 0, 0)])));
     let import = run(DSL, &json);
-    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(import.edits, [] as [c4izer_core::edit::Edit; 0]);
     assert_eq!(applied(DSL, &import), DSL, "nothing to write");
 }
 
@@ -468,7 +468,7 @@ fn p2_510_vertices_routing_paper_size_themes_named() {
 fn p2_510_undrawable_view_skipped() {
     let views = format!("{}, {}", view("deploymentViews", "Live", &[]), view("imageViews", "Picture", &[]));
     let import = run(DSL, &ws(MODEL, &views));
-    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(import.edits, [] as [c4izer_core::edit::Edit; 0]);
     let skipped: Vec<(NoticeKind, String)> = import.notices.iter().map(|n| (n.kind, n.subject.clone())).collect();
     assert_eq!(
         skipped,
@@ -500,7 +500,7 @@ fn p2_510_dynamic_view_positions_imported() {
     let after = parse(&applied(&dsl, &import));
     assert_eq!(after.model.view("Flow").expect("view").positions.len(), 3);
     let import = run(DSL, &ws(MODEL, &format!("{}, {STYLES}", view("dynamicViews", "Flow", &[("1", 0, 0)]))));
-    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(import.edits, [] as [c4izer_core::edit::Edit; 0]);
     assert!(has_notice(&import, NoticeKind::ViewNotInFile, "Flow"));
 }
 
@@ -515,6 +515,6 @@ fn p2_510_filtered_views_ignored() {
     // it takes its base view's `at` lines (P2-9).
     let json = ws(MODEL, &format!("{}, {STYLES}", view("systemContextViews", "Filtered", &[("1", 0, 0)])));
     let import = run(DSL, &json);
-    assert_eq!(import.edits, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(import.edits, [] as [c4izer_core::edit::Edit; 0]);
     assert!(has_notice(&import, NoticeKind::ViewNotDrawable, "Filtered"));
 }

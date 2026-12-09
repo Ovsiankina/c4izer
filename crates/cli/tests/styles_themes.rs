@@ -1,5 +1,5 @@
 //! Step-4 contract tests of the styles-themes row, CLI part (P2-432):
-//! end-to-end on `env!("CARGO_BIN_EXE_c4rizer")` like `cli.rs`.
+//! end-to-end on `env!("CARGO_BIN_EXE_c4izer-cli")` like `cli.rs`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -35,7 +35,7 @@ impl Scratch {
     fn new(name: &str) -> Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c4rizer-cli-st-{}-{n}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("c4izer-cli-st-{}-{n}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         let scratch = Scratch(dir);
@@ -54,8 +54,8 @@ impl Drop for Scratch {
     }
 }
 
-fn c4rizer(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+fn c4izer(cwd: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .current_dir(cwd)
         .args(args)
         .output()
@@ -67,20 +67,20 @@ fn svg(dir: &Scratch, out: &str) -> String {
     fs::read_to_string(dir.path().join(out).join("ctx.svg")).expect("ctx.svg")
 }
 
-/// `c4rizer render FILE -o DIR --mode dark` writes the SVGs (and the PNGs
+/// `c4izer-cli render FILE -o DIR --mode dark` writes the SVGs (and the PNGs
 /// with `--png`) built with `pipeline::build_all_in(.., Mode::Dark, ..)`.
 #[test]
 fn p2_432_render_mode_dark() {
     let dir = Scratch::new("dark");
-    let out = c4rizer(dir.path(), &["render", "ws.dsl", "-o", "dark", "--mode", "dark"]);
+    let out = c4izer(dir.path(), &["render", "ws.dsl", "-o", "dark", "--mode", "dark"]);
     assert!(out.status.code().is_some_and(|c| c < 2), "{}", String::from_utf8_lossy(&out.stderr));
     let dark = svg(&dir, "dark");
     assert!(dark.contains("#222222"), "{dark}");
-    let out = c4rizer(dir.path(), &["render", "ws.dsl", "-o", "light", "--mode", "light"]);
+    let out = c4izer(dir.path(), &["render", "ws.dsl", "-o", "light", "--mode", "light"]);
     assert!(out.status.code().is_some_and(|c| c < 2));
     assert!(!svg(&dir, "light").contains("#222222"));
     // `--mode` may come anywhere after the subcommand.
-    let out = c4rizer(dir.path(), &["render", "--mode", "dark", "ws.dsl", "-o", "again"]);
+    let out = c4izer(dir.path(), &["render", "--mode", "dark", "ws.dsl", "-o", "again"]);
     assert!(out.status.code().is_some_and(|c| c < 2));
     assert_eq!(svg(&dir, "again"), dark);
 }
@@ -90,9 +90,9 @@ fn p2_432_render_mode_dark() {
 #[test]
 fn p2_432_mode_defaults_light() {
     let dir = Scratch::new("default");
-    let a = c4rizer(dir.path(), &["render", "ws.dsl", "-o", "out"]);
+    let a = c4izer(dir.path(), &["render", "ws.dsl", "-o", "out"]);
     let plain = svg(&dir, "out");
-    let b = c4rizer(dir.path(), &["render", "ws.dsl", "-o", "out", "--mode", "light"]);
+    let b = c4izer(dir.path(), &["render", "ws.dsl", "-o", "out", "--mode", "light"]);
     assert_eq!(a.status.code(), b.status.code());
     assert_eq!(a.stdout, b.stdout);
     assert_eq!(plain, svg(&dir, "out"));
@@ -109,18 +109,18 @@ fn p2_432_bad_mode_usage_error() {
         &["render", "ws.dsl", "-o", "out", "--mode", "dark", "--mode", "dark"][..],
         &["render", "ws.dsl", "-o", "out", "--mode", "Dark"][..],
     ] {
-        let out = c4rizer(dir.path(), args);
+        let out = c4izer(dir.path(), args);
         assert_eq!(out.status.code(), Some(2), "{args:?}");
         let err = String::from_utf8_lossy(&out.stderr);
         assert!(err.contains("--mode") && err.contains("usage:"), "{err}");
         assert!(!dir.path().join("out").exists(), "{args:?} wrote files");
     }
     // `lint` takes no `--mode`.
-    let out = c4rizer(dir.path(), &["lint", "ws.dsl", "--mode", "dark"]);
+    let out = c4izer(dir.path(), &["lint", "ws.dsl", "--mode", "dark"]);
     assert_eq!(out.status.code(), Some(2));
 }
 
-/// `c4rizer render tests/data/styles/all_styles.dsl -o DIR` parses
+/// `c4izer-cli render tests/data/styles/all_styles.dsl -o DIR` parses
 /// through `parse_with` with `FsLoader`: the local theme file draws
 /// (P2-13, P2-427), its icon is read relative to the theme (P2-428) and
 /// the style's local icon file is drawn (P2-409), in SVG and PNG.
@@ -134,7 +134,7 @@ fn p2_13_render_draws_local_theme_and_icons() {
     if png {
         args.push("--png");
     }
-    let out = c4rizer(dir.path(), &args);
+    let out = c4izer(dir.path(), &args);
     assert!(
         out.status.code().is_some_and(|c| c < 2),
         "{}",

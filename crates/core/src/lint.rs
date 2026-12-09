@@ -1794,7 +1794,7 @@ mod tests {
         )
     }
 
-    /// The prototype example converted to c4rizer (tests/data).
+    /// The prototype example converted to c4izer (tests/data).
     const EXAMPLE: &str = include_str!("../../../tests/data/example.dsl");
 
     fn model_of(src: &str) -> Model {

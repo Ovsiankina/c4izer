@@ -4,7 +4,7 @@
 //! each view one of its boxes enters. A click opens the view.
 //!
 //! Depends on: `state` (`listed_views`, `views_entered`), `worker`
-//! (`ViewRef`), `c4rizer-core` (`model`, `view::plan`), `eframe`.
+//! (`ViewRef`), `c4izer-core` (`model`, `view::plan`), `eframe`.
 
 // Shape: `ViewMap::build` is pure (model in, nodes, links and slot
 // positions out) and runs once per parse; `ViewMapPanel` keeps the built
@@ -25,7 +25,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use c4rizer_core::model::{ElementKind, Model, Parsed, ViewKind, ViewSpec};
+use c4izer_core::model::{ElementKind, Model, Parsed, ViewKind, ViewSpec};
 use eframe::egui;
 
 use crate::icons::{self, Icon};
@@ -213,7 +213,7 @@ impl ViewMap {
             }
             // P4-105: the context menu's rule, per element drawn in the
             // view (`views_entered`), so the map never disagrees with it.
-            let plan = c4rizer_core::view::plan(model, spec);
+            let plan = c4izer_core::view::plan(model, spec);
             let mut seen = BTreeSet::new();
             for b in plan.boxes.iter().filter(|b| seen.insert(b.element)) {
                 for target in views_entered(model, Some(spec.kind), b.element) {
@@ -474,14 +474,14 @@ impl ViewMapPanel {
         // view list above always keeps at least a quarter.
         let header_h = theme::SIZE_ROW;
         if self.open {
-            egui::Panel::bottom("c4rizer-view-map")
+            egui::Panel::bottom("c4izer-view-map")
                 .frame(egui::Frame::new().fill(theme::BG_PANEL))
                 .resizable(true)
                 .default_size((full * 0.4).max(header_h * 3.0))
                 .size_range((full * 0.25).max(header_h * 2.0)..=(full * 0.75).max(header_h * 2.0))
                 .show(ui, |ui| picked = self.show(ui, parsed, current));
         } else {
-            egui::Panel::bottom("c4rizer-view-map-folded")
+            egui::Panel::bottom("c4izer-view-map-folded")
                 .frame(egui::Frame::new().fill(theme::BG_PANEL))
                 .resizable(false)
                 .exact_size(header_h)
@@ -578,7 +578,7 @@ impl ViewMapPanel {
         let mut picked = None;
         let mut drawn = Vec::new();
         egui::ScrollArea::both()
-            .id_salt("c4rizer-view-map-scroll")
+            .id_salt("c4izer-view-map-scroll")
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 let size = egui::vec2(content.x.max(ui.available_width()), content.y);
@@ -616,7 +616,7 @@ impl ViewMapPanel {
                     let r = place(n);
                     let is_current = current == Some(&n.view);
                     let response = ui
-                        .interact(r, ui.scope_id().with(("c4rizer-view-map-node", i)), egui::Sense::click())
+                        .interact(r, ui.scope_id().with(("c4izer-view-map-node", i)), egui::Sense::click())
                         .on_hover_text(hover_text(n))
                         .on_hover_cursor(egui::CursorIcon::PointingHand);
                     paint_node(ui, r, (&n.key, inner_tag(n).as_deref()), &font, (is_current, response.hovered()));
@@ -648,7 +648,7 @@ impl ViewMapPanel {
         self.sizes = (egui::vec2(area.x - ui.spacing().scroll.allocated_width(), height), area);
         ui.spacing_mut().item_spacing.y = 0.0;
         let mut scroll = egui::ScrollArea::vertical()
-            .id_salt("c4rizer-view-map-tree")
+            .id_salt("c4izer-view-map-tree")
             .auto_shrink([false, false]);
         if moved && let Some(at) = map.tree.iter().position(|r| current == Some(&map.nodes[r.node].view)) {
             #[expect(clippy::cast_precision_loss, reason = "a few hundred views")]

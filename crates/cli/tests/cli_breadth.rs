@@ -1,4 +1,4 @@
-//! End-to-end tests of the cli-breadth commands on the `c4rizer` binary:
+//! End-to-end tests of the cli-breadth commands on the `c4izer-cli` binary:
 //! `validate`, `inspect`, `list`, `version`, `help` (P2-600..P2-650) and
 //! `render --svg-text` (P2-651..P2-662).
 
@@ -71,7 +71,7 @@ impl Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "c4rizer-cli-breadth-{}-{n}-{name}",
+            "c4izer-cli-breadth-{}-{n}-{name}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -108,7 +108,7 @@ impl Drop for Scratch {
 
 /// Runs the binary in `cwd` with `args` and `stdin` piped in.
 fn run_in(cwd: &Path, args: &[&str], stdin: &str) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .current_dir(cwd)
         .args(args)
         .stdin(Stdio::piped())
@@ -149,16 +149,16 @@ fn spotless() -> String {
 }
 
 /// P2-649: a usage error exits 2 (255 for `inspect`) and prints
-/// `c4rizer: <error>` and then the usage text on stderr, nothing on
+/// `c4izer: <error>` and then the usage text on stderr, nothing on
 /// stdout.
 fn assert_usage_error(output: &Output, want_code: i32, what: &str) {
     let err = stderr(output);
     assert_eq!(code(output), want_code, "{what}: {err}");
     assert!(stdout(output).is_empty(), "{what}: {}", stdout(output));
-    assert!(err.starts_with("c4rizer: "), "{what}: {err}");
+    assert!(err.starts_with("c4izer: "), "{what}: {err}");
     let (first, rest) = err.split_once('\n').expect("two parts");
     assert!(!first.contains("usage:"), "{what}: {err}");
-    assert!(rest.starts_with("usage: c4rizer render"), "{what}: {err}");
+    assert!(rest.starts_with("usage: c4izer-cli render"), "{what}: {err}");
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn p2_645_version_prints_package_version() {
     let out = run(&["version"]);
     assert_eq!(code(&out), 0, "{}", stderr(&out));
     assert_eq!(stderr(&out), "");
-    let want = format!("c4rizer {}\n", env!("CARGO_PKG_VERSION"));
+    let want = format!("c4izer {}\n", env!("CARGO_PKG_VERSION"));
     assert_eq!(stdout(&out), want);
 }
 
@@ -183,7 +183,7 @@ fn p2_647_help_prints_usage_to_stdout_exit_0() {
     assert_eq!(code(&out), 0, "{}", stderr(&out));
     assert_eq!(stderr(&out), "");
     let text = stdout(&out);
-    assert!(text.starts_with("usage: c4rizer render"), "{text}");
+    assert!(text.starts_with("usage: c4izer-cli render"), "{text}");
     // The same text a usage error prints after its first line.
     let usage = stderr(&run(&["bogus"]));
     assert_eq!(usage.split_once('\n').unwrap().1, text);
@@ -201,11 +201,11 @@ fn p2_647_help_command_and_dash_h() {
         let out = run(&["help", command]);
         assert_eq!(code(&out), 0, "{command}: {}", stderr(&out));
         let text = stdout(&out);
-        assert!(text.starts_with("usage: c4rizer "), "{text}");
-        assert!(text.contains(&format!("c4rizer {command}")), "{text}");
+        assert!(text.starts_with("usage: c4izer-cli "), "{text}");
+        assert!(text.contains(&format!("c4izer-cli {command}")), "{text}");
         for other in SEVEN.iter().filter(|c| **c != command) {
-            assert!(!text.contains(&format!("c4rizer {other} ")), "{command}: {text}");
-            assert!(!text.contains(&format!("c4rizer {other}\n")), "{command}: {text}");
+            assert!(!text.contains(&format!("c4izer-cli {other} ")), "{command}: {text}");
+            assert!(!text.contains(&format!("c4izer-cli {other}\n")), "{command}: {text}");
         }
     }
     assert_usage_error(&run(&["help", "draw"]), 2, "help draw");
@@ -216,7 +216,7 @@ fn p2_647_help_command_and_dash_h() {
 fn p2_648_usage_names_every_subcommand_and_flag() {
     let text = stdout(&run(&["help"]));
     for command in SEVEN {
-        assert!(text.contains(&format!("c4rizer {command}")), "{command}: {text}");
+        assert!(text.contains(&format!("c4izer-cli {command}")), "{command}: {text}");
     }
     for flag in [
         "-o DIR",
@@ -295,7 +295,7 @@ fn p2_601_workspace_dash_reads_stdin() {
     assert!(stdout(&out).contains("operator"), "{}", stdout(&out));
     let out = run_in(cwd.path(), &["validate", "-workspace", "-"], BROKEN);
     assert_eq!(code(&out), 2);
-    assert!(stderr(&out).starts_with("c4rizer: <stdin>:2:3: "), "{}", stderr(&out));
+    assert!(stderr(&out).starts_with("c4izer: <stdin>:2:3: "), "{}", stderr(&out));
 }
 
 #[test]
@@ -387,7 +387,7 @@ fn p2_606_validate_parse_error_exit_2_with_position() {
     assert_eq!(code(&out), 2);
     assert_eq!(stdout(&out), "");
     let err = stderr(&out);
-    assert!(err.starts_with(&format!("c4rizer: {file}:2:3: ")), "{err}");
+    assert!(err.starts_with(&format!("c4izer: {file}:2:3: ")), "{err}");
     assert!(err.contains(" — "), "{err}");
     assert_eq!(err.lines().count(), 1, "{err}");
 }
@@ -413,7 +413,7 @@ fn p2_607_validate_scope_violation_exit_2() {
     let out = run(&["validate", "-workspace", file.as_str()]);
     assert_eq!(code(&out), 2, "{}", stderr(&out));
     let err = stderr(&out);
-    assert!(err.starts_with(&format!("c4rizer: {file}:")), "{err}");
+    assert!(err.starts_with(&format!("c4izer: {file}:")), "{err}");
     assert!(err.contains("shop") || err.contains("Shop"), "names the element: {err}");
     let ok = dir.file("ok.dsl", &src.replace("scope landscape", "scope none"));
     assert_eq!(code(&run(&["validate", "-workspace", ok.as_str()])), 0);
@@ -480,7 +480,7 @@ fn p2_610_list_parse_error_exit_2() {
     let out = run(&["list", "-workspace", file.as_str()]);
     assert_eq!(code(&out), 2);
     assert_eq!(stdout(&out), "");
-    assert!(stderr(&out).starts_with(&format!("c4rizer: {file}:2:3: ")), "{}", stderr(&out));
+    assert!(stderr(&out).starts_with(&format!("c4izer: {file}:2:3: ")), "{}", stderr(&out));
     let missing = dir.path().join("absent.dsl");
     let out = run(&["list", "-workspace", missing.to_str().unwrap()]);
     assert_eq!(code(&out), 2);
@@ -565,7 +565,7 @@ fn p2_614_inspect_parse_error_exit_255() {
     // B cli-breadth 5: every inspect error exits 255.
     assert_eq!(code(&out), 255);
     assert_eq!(stdout(&out), "");
-    assert!(stderr(&out).starts_with(&format!("c4rizer: {file}:2:3: ")), "{}", stderr(&out));
+    assert!(stderr(&out).starts_with(&format!("c4izer: {file}:2:3: ")), "{}", stderr(&out));
     let missing = dir.path().join("absent.dsl");
     let out = run(&["inspect", "-workspace", missing.to_str().unwrap()]);
     assert_eq!(code(&out), 255);

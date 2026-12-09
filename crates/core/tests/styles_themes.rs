@@ -10,17 +10,17 @@
 //! pending the owner's yes).
 
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{self, Edit, StyleProperty, StyleTarget};
-use c4rizer_core::place::Keep;
-use c4rizer_core::{export, pipeline, scene, view};
-use c4rizer_core::model::{
+use c4izer_core::edit::{self, Edit, StyleProperty, StyleTarget};
+use c4izer_core::place::Keep;
+use c4izer_core::{export, pipeline, scene, view};
+use c4izer_core::model::{
     self, Border, Colour, ElementId, Model, ModelError, ModelErrorKind, RelationshipId,
     Loader, Mime, Mode, NoticeKind, ResolvedRelationshipStyle, Routing, Shape, ThemeSource,
 };
@@ -53,7 +53,7 @@ fn error(src: &str) -> ModelError {
     }
 }
 
-fn slice(src: &str, span: c4rizer_core::text::Span) -> &str {
+fn slice(src: &str, span: c4izer_core::text::Span) -> &str {
     &src[span.range()]
 }
 
@@ -585,8 +585,8 @@ fn shaped(shape: &str) -> (Model, scene::Scene) {
 }
 
 /// Every rectangle an outline is made of (circles as their squares).
-fn outline_rects(o: &scene::Outline) -> Vec<c4rizer_core::geom::Rect> {
-    use c4rizer_core::geom::Rect;
+fn outline_rects(o: &scene::Outline) -> Vec<c4izer_core::geom::Rect> {
+    use c4izer_core::geom::Rect;
     use scene::Outline as O;
     match *o {
         O::Rect { rect, .. }
@@ -609,7 +609,7 @@ fn outline_rects(o: &scene::Outline) -> Vec<c4rizer_core::geom::Rect> {
 }
 
 /// True when `p` lies in the part of `o` texts may use.
-fn in_text_part(outline: &scene::Outline, at: c4rizer_core::geom::Point) -> bool {
+fn in_text_part(outline: &scene::Outline, at: c4izer_core::geom::Point) -> bool {
     use scene::Outline as O;
     let (x, y) = (i64::from(at.x), i64::from(at.y));
     match *outline {
@@ -682,7 +682,7 @@ fn p2_413_outline_inside_rect_texts_inside_outline() {
             }
             assert!(t.fits, "{word}: {:?} does not fit", t.lines);
             let r = t.bounds;
-            for p in [r.min, r.max, c4rizer_core::geom::Point::new(r.min.x, r.max.y), c4rizer_core::geom::Point::new(r.max.x, r.min.y)] {
+            for p in [r.min, r.max, c4izer_core::geom::Point::new(r.min.x, r.max.y), c4izer_core::geom::Point::new(r.max.x, r.min.y)] {
                 assert!(in_text_part(&b.outline, p), "{word}: {:?} outside the text area", t.lines);
             }
         }
@@ -762,7 +762,7 @@ fn every_shape_ws() -> String {
 
 /// The side of `rect` that `at` lies on, away from the corners by 20px,
 /// as the outward unit step; `None` when it is on no side.
-fn port_side(rect: c4rizer_core::geom::Rect, at: c4rizer_core::geom::Point) -> Option<(i32, i32)> {
+fn port_side(rect: c4izer_core::geom::Rect, at: c4izer_core::geom::Point) -> Option<(i32, i32)> {
     let along_x = at.x >= rect.min.x + 20 && at.x <= rect.max.x - 20;
     let along_y = at.y >= rect.min.y + 20 && at.y <= rect.max.y - 20;
     if at.y == rect.min.y && along_x {
@@ -1090,7 +1090,7 @@ fn p2_421_routing_parsed() {
 #[test]
 fn p2_421_routing_changes_no_scene() {
     // TODO(srs): P2-421. Reading taken (B styles-themes 1): every value
-    // draws with c4rizer's router, no notice.
+    // draws with c4izer's router, no notice.
     let stop = AtomicBool::new(false);
     let plain = parse(&rel_ws(""));
     let base = pipeline::build_all(&plain, &stop).unwrap();
@@ -1564,7 +1564,7 @@ fn p2_429_url_or_name_theme_notice() {
     assert_eq!(notice.position.unwrap().line, 7);
     // `default` is bundled (Apache-2.0, structurizr/themes): it draws.
     let m = parse(&theme_ws("        theme default"));
-    assert_eq!(m.notices, [] as [c4rizer_core::model::Notice; 0]);
+    assert_eq!(m.notices, [] as [c4izer_core::model::Notice; 0]);
     let st = m.style_of(sys(&m));
     assert_eq!(st.background, rgb(0x11, 0x68, 0xbd));
     assert_eq!(st.color, rgb(0xff, 0xff, 0xff));
@@ -1684,7 +1684,7 @@ fn p2_430_build_view_in_dark_mode() {
     ));
     // A drag preview keeps the scene's mode.
     let moved = BTreeMap::new();
-    let again = pipeline::rebuild_after_move(&m, &dark, &moved, &c4rizer_core::route::RouteConfig::DEFAULT, &stop).unwrap();
+    let again = pipeline::rebuild_after_move(&m, &dark, &moved, &c4izer_core::route::RouteConfig::DEFAULT, &stop).unwrap();
     assert_eq!(again.scene.mode, Mode::Dark);
 }
 
@@ -1872,13 +1872,13 @@ fn jumps_for(tags: &[String]) -> String {
 }
 
 /// True when `at` lies on the polyline `points`.
-fn on_line(points: &[c4rizer_core::geom::Point], at: c4rizer_core::geom::Point) -> bool {
+fn on_line(points: &[c4izer_core::geom::Point], at: c4izer_core::geom::Point) -> bool {
     points.windows(2).any(|w| {
         let (dx, dy) = (w[1].x - w[0].x, w[1].y - w[0].y);
         let (ex, ey) = (at.x - w[0].x, at.y - w[0].y);
-        let r = c4rizer_core::geom::Rect::from_corners(
-            c4rizer_core::geom::Point::new(w[0].x.min(w[1].x), w[0].y.min(w[1].y)),
-            c4rizer_core::geom::Point::new(w[0].x.max(w[1].x), w[0].y.max(w[1].y)),
+        let r = c4izer_core::geom::Rect::from_corners(
+            c4izer_core::geom::Point::new(w[0].x.min(w[1].x), w[0].y.min(w[1].y)),
+            c4izer_core::geom::Point::new(w[0].x.max(w[1].x), w[0].y.max(w[1].y)),
         );
         r.contains(at) && i64::from(dx) * i64::from(ey) == i64::from(dy) * i64::from(ex)
     })
@@ -1924,7 +1924,7 @@ fn p2_418_tip_scaling() {
         let (_, b) = long_label(&async_rel(&format!("                thickness {thickness}")));
         let line = &b.scene.lines[0];
         let scene::Tip::Arrow([tip, back1, back2]) = line.tip else { panic!("{:?}", line.tip) };
-        let mid = c4rizer_core::geom::Point::new(i32::midpoint(back1.x, back2.x), i32::midpoint(back1.y, back2.y));
+        let mid = c4izer_core::geom::Point::new(i32::midpoint(back1.x, back2.x), i32::midpoint(back1.y, back2.y));
         ((tip.x - mid.x).abs().max((tip.y - mid.y).abs()), (back1.x - back2.x).abs().max((back1.y - back2.y).abs()), line.points.clone())
     };
     let (len1, w1, p1) = arrow_len(1);
@@ -2004,7 +2004,7 @@ fn p2_422_jumps_at_crossings() {
             assert!(s.lines.iter().any(|e| e.edge != l.edge && on_line(&e.points, *at)), "{at:?} crosses no line");
         }
         if r_tag(&m, l) != later {
-            assert_eq!(l.jumps, [] as [c4rizer_core::geom::Point; 0]);
+            assert_eq!(l.jumps, [] as [c4izer_core::geom::Point; 0]);
         }
     }
     // Only the earlier line jumps: it hops over the later one too, which
@@ -2014,7 +2014,7 @@ fn p2_422_jumps_at_crossings() {
     let early = s.lines.iter().find(|l| r_tag(&m, l) == earlier).unwrap();
     let late = s.lines.iter().find(|l| r_tag(&m, l) == later).unwrap();
     assert!(early.jumps.iter().any(|at| on_line(&late.points, *at)), "{:?}", early.jumps);
-    assert_eq!(late.jumps, [] as [c4rizer_core::geom::Point; 0]);
+    assert_eq!(late.jumps, [] as [c4izer_core::geom::Point; 0]);
     // No jump: no hops.
     let m = parse(&k33_ws(""));
     assert!(build_in(&m, "ctx", Mode::Light).scene.lines.iter().all(|l| l.jumps.is_empty()));
@@ -2079,19 +2079,19 @@ fn async_rel(lines: &str) -> String {
 }
 
 /// The one label of `long_line_ws(styles)`, and its build.
-fn long_label(styles: &str) -> (c4rizer_core::label::Label, pipeline::ViewBuild) {
+fn long_label(styles: &str) -> (c4izer_core::label::Label, pipeline::ViewBuild) {
     let m = parse(&long_line_ws(styles));
     let b = build_in(&m, "ctx", Mode::Light);
     (b.labels.labels[0].clone().expect("label"), b)
 }
 
 /// Distance along `points` (grid units) from the start to `at`, x10.
-fn along(points: &[c4rizer_core::geom::Point], at: c4rizer_core::geom::Point) -> i32 {
+fn along(points: &[c4izer_core::geom::Point], at: c4izer_core::geom::Point) -> i32 {
     let mut d = 0;
     for w in points.windows(2) {
-        let seg = c4rizer_core::geom::Rect::from_corners(
-            c4rizer_core::geom::Point::new(w[0].x.min(w[1].x), w[0].y.min(w[1].y)),
-            c4rizer_core::geom::Point::new(w[0].x.max(w[1].x), w[0].y.max(w[1].y)),
+        let seg = c4izer_core::geom::Rect::from_corners(
+            c4izer_core::geom::Point::new(w[0].x.min(w[1].x), w[0].y.min(w[1].y)),
+            c4izer_core::geom::Point::new(w[0].x.max(w[1].x), w[0].y.max(w[1].y)),
         );
         if seg.contains(at) {
             return d + (at.x - w[0].x).abs().max((at.y - w[0].y).abs());
@@ -2126,7 +2126,7 @@ fn p2_423_label_line_pitch() {
     assert_eq!(big.line_px, 22);
     assert_eq!(b.scene.labels[0].text.line_px, 22);
     let n = i32::try_from(big.lines.len()).unwrap();
-    assert_eq!(big.height_px, n * 22 + 2 * c4rizer_core::label::LABEL_PAD_Y_PX);
+    assert_eq!(big.height_px, n * 22 + 2 * c4izer_core::label::LABEL_PAD_Y_PX);
 }
 
 /// A relationship `width W` wraps the label to W px of text width (CORE-30
@@ -2136,7 +2136,7 @@ fn p2_424_label_wrapped_to_px_width() {
     let (plain, _) = long_label("");
     let (narrow, _) = long_label(&async_rel("                width 80"));
     assert!(narrow.lines.len() > plain.lines.len(), "{:?}", narrow.lines);
-    let px = |t: &str| (c4rizer_core::label::text_advance(t, c4rizer_core::label::Weight::Regular) * 11 + c4rizer_core::label::EM - 1) / c4rizer_core::label::EM;
+    let px = |t: &str| (c4izer_core::label::text_advance(t, c4izer_core::label::Weight::Regular) * 11 + c4izer_core::label::EM - 1) / c4izer_core::label::EM;
     // The technology line is not wrapped; every description line fits 80px
     // unless it is one word.
     for line in narrow.lines.iter().filter(|l| !l.starts_with('[')) {
@@ -2378,7 +2378,7 @@ fn p2_440_enterprise_boundary_no_effect() {
     assert_eq!(m.notices.len(), 1, "{:?}", m.notices);
     assert_eq!(m.notices[0].kind, NoticeKind::NoEffect);
     assert!(m.notices[0].subject.contains("Boundary:Enterprise"), "{}", m.notices[0].subject);
-    assert_eq!(plain.notices, [] as [c4rizer_core::model::Notice; 0]);
+    assert_eq!(plain.notices, [] as [c4izer_core::model::Notice; 0]);
 }
 
 // ---- Key (styles-themes-13)
@@ -3138,7 +3138,7 @@ fn p2_438_round_trip_all_styles() {
     let parsed = model::parse_with(&text, Some(Path::new(ROOT)), &mut loader).expect("parses");
     assert_eq!(parsed.trees[0].print(), text);
     for variant in [text.replace('\n', "\r\n"), text.trim_end().to_owned()] {
-        let tree = c4rizer_core::text::parse(c4rizer_core::text::FileId::ROOT, &variant).expect("parses");
+        let tree = c4izer_core::text::parse(c4izer_core::text::FileId::ROOT, &variant).expect("parses");
         assert_eq!(tree.print(), variant);
     }
 }
@@ -3247,7 +3247,7 @@ fn p2_13_edit_reparse_keeps_theme_and_icons() {
     assert!(styled.text.contains("theme themes/theme.json"));
 }
 
-/// Icons Structurizr accepts but c4rizer cannot draw (a supported `data:`
+/// Icons Structurizr accepts but c4izer cannot draw (a supported `data:`
 /// prefix with malformed base64, a GIF, BMP or other image file) are never
 /// a parse error: the file opens, the icon is not drawn, and a `NoEffect`
 /// notice names it (approver ruling 2026-11-17).

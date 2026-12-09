@@ -1,10 +1,10 @@
 // Structurizr DSL. C1 and C2 at step 1, C3 at step 3.
 // This file is the model: every element, relationship and colour lives here.
-// Until c4rizer can render itself, render it with the prototype:
+// Until c4izer can render itself, render it with the prototype:
 //     python3 ~/Projects/c4-design/scripts/c4.py docs/workspace.dsl docs/c4/layout.json -o docs/c4
 // (docs/c4/layout.json only holds box positions and view options.)
 
-workspace "c4rizer" "c4rizer exists so C4 diagrams can be written as text in one file, drawn cleanly at once, and arranged by hand without a heavy server or an auto-layout that locks editing." {
+workspace "c4izer" "c4izer exists so C4 diagrams can be written as text in one file, drawn cleanly at once, and arranged by hand without a heavy server or an auto-layout that locks editing." {
 
     model {
         // People are roles, never named individuals.
@@ -13,8 +13,8 @@ workspace "c4rizer" "c4rizer exists so C4 diagrams can be written as text in one
 
         textEditor = softwareSystem "Text editor" "Whatever editor the architect already uses for the diagram file. Half of hot reload." "External"
 
-        system = softwareSystem "c4rizer" "Turns one text file into clean C1-C3 diagrams, lints them, and lets them be arranged by hand." {
-            core = container "c4rizer core" "Parses, places, routes and lints; builds a scene per view; writes SVG, PNG, Structurizr's text formats, workspace JSON, themes and a static site. No UI, no file I/O." "Rust library" "Core" {
+        system = softwareSystem "c4izer" "Turns one text file into clean C1-C3 diagrams, lints them, and lets them be arranged by hand." {
+            core = container "c4izer core" "Parses, places, routes and lints; builds a scene per view; writes SVG, PNG, Structurizr's text formats, workspace JSON, themes and a static site. No UI, no file I/O." "Rust library" "Core" {
                 // C3: one component per module (step 3, 2026-11-15). Tags group families.
                 cGeom = component "geom" "Grid units, points, rects, octilinear segments and crossing tests." "Rust module" "Layout"
                 cText = component "text" "Lossless lexer and syntax tree; printing gives the input back." "Rust module" "Parse"
@@ -33,10 +33,10 @@ workspace "c4rizer" "c4rizer exists so C4 diagrams can be written as text in one
                 cPipeline = component "pipeline" "Entry points: one view's scene and lint report, or every view." "Rust module" "Entry"
                 cExplore = component "explore" "Model exploration without UI: relationship rows with implied ones, search, in no view, usages, graph layout and tree of a view, decision records." "Rust module" "Entry"
             }
-            cli = container "c4rizer CLI" "Renders, lints and exports views in every export format, merges layouts and generates landscapes, with an exit code, for scripts and agents." "Rust binary" "App"
-            editor = container "c4rizer editor" "Desktop canvas: reloads on save, drag boxes with live re-routing, edit text in place, export in every format; shows workspace JSON read-only; explore pages render !docs Markdown with pulldown-cmark." "Rust, egui, pulldown-cmark" "App"
+            cli = container "c4izer CLI" "Renders, lints and exports views in every export format, merges layouts and generates landscapes, with an exit code, for scripts and agents." "Rust binary" "App"
+            editor = container "c4izer editor" "Desktop canvas: reloads on save, drag boxes with live re-routing, edit text in place, export in every format; shows workspace JSON read-only; explore pages render !docs Markdown with pulldown-cmark." "Rust, egui, pulldown-cmark" "App"
 
-            model = container "Diagram file" "Single source of truth: elements, relationships, styles, views and box positions." "c4rizer DSL" "File"
+            model = container "Diagram file" "Single source of truth: elements, relationships, styles, views and box positions." "c4izer DSL" "File"
             exports = container "Diagram exports" "Rendered views, text diagrams, workspace JSON, themes and static sites for docs and reviews." "SVG, PNG, PlantUML, Mermaid, DOT, JSON, HTML" "File"
         }
 
@@ -143,27 +143,27 @@ workspace "c4rizer" "c4rizer exists so C4 diagrams can be written as text in one
 
     views {
         // C1: people and neighbouring systems only. No protocols.
-        systemContext system "C1" "System Context diagram for c4rizer" {
+        systemContext system "C1" "System Context diagram for c4izer" {
             include *
             autoLayout
         }
 
-        container system "C2" "Container diagram for c4rizer" {
+        container system "C2" "Container diagram for c4izer" {
             include *
             autoLayout
         }
 
         // C3 is split in three so that none is a tangle; together they show
         // every component and every relationship.
-        component core "C3-stages" "Component diagram for c4rizer core: pipeline stages" {
+        component core "C3-stages" "Component diagram for c4izer core: pipeline stages" {
             include cText cModel cEdit cView cPlace cRoute cLabel cScene cLint cInspect cExport
             autoLayout
         }
-        component core "C3-entry" "Component diagram for c4rizer core: entry points" {
+        component core "C3-entry" "Component diagram for c4izer core: entry points" {
             include cli editor cPipeline cImport cExplore cText cEdit cExport cModel cView cPlace cRoute cLabel cScene cLint cInspect
             autoLayout
         }
-        component core "C3-geom" "Component diagram for c4rizer core: geometry" {
+        component core "C3-geom" "Component diagram for c4izer core: geometry" {
             include cGeom cView cPlace cRoute cLabel cScene
             autoLayout
         }

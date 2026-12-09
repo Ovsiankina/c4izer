@@ -516,14 +516,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
-name = "c4rizer-cli"
+name = "c4izer-cli"
 version = "0.1.0"
 dependencies = [
- "c4rizer-core",
+ "c4izer-core",
 ]
 
 [[package]]
-name = "c4rizer-core"
+name = "c4izer-core"
 version = "0.1.0"
 dependencies = [
  "resvg",
@@ -531,10 +531,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "c4rizer-editor"
+name = "c4izer-editor"
 version = "0.1.0"
 dependencies = [
- "c4rizer-core",
+ "c4izer-core",
  "eframe",
  "notify",
  "pulldown-cmark",

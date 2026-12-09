@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use c4rizer_core::model::Mode;
+use c4izer_core::model::Mode;
 use eframe::egui::{
     self, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, FontTweak, Margin, RichText, Shadow,
     Stroke, TextStyle, Vec2,

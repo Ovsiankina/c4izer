@@ -2,7 +2,7 @@
 //! warnings and errors (CLI-1); the element list of `list` (P2-608) and
 //! the violations of `inspect` (P2-611).
 //!
-//! Depends on: `c4rizer-core` (lint, model notices, pipeline's
+//! Depends on: `c4izer-core` (lint, model notices, pipeline's
 //! unsupported views).
 
 // Shape: plain functions writing lines to any `io::Write`, in the order
@@ -44,11 +44,11 @@
 use std::io::{self, Write};
 use std::path::Path;
 
-use c4rizer_core::import::Import;
-use c4rizer_core::inspect::{Subject, Violation};
-use c4rizer_core::lint::{Finding, Report};
-use c4rizer_core::model::{Model, Notice, NoticeKind};
-use c4rizer_core::pipeline::UnsupportedView;
+use c4izer_core::import::Import;
+use c4izer_core::inspect::{Subject, Violation};
+use c4izer_core::lint::{Finding, Report};
+use c4izer_core::model::{Model, Notice, NoticeKind};
+use c4izer_core::pipeline::UnsupportedView;
 
 /// Writes one view's block (CLI-1): `== <key>: <title>` with `key` =
 /// `report.view` and `title` empty when `None`; then, indented by three
@@ -228,7 +228,7 @@ pub(crate) fn violations(out: &mut impl Write, model: &Model, shown: &[Violation
     let element = |id| {
         model
             .full_key(id)
-            .map_or_else(|| Quoted(&model.element(id).name.value).to_string(), c4rizer_core::model::ElementKey::into_string)
+            .map_or_else(|| Quoted(&model.element(id).name.value).to_string(), c4izer_core::model::ElementKey::into_string)
     };
     for v in shown {
         write!(out, "{} {}", v.severity.keyword(), v.inspection.key())?;
@@ -270,7 +270,7 @@ pub(crate) fn imported(out: &mut impl Write, import: &Import) -> io::Result<()> 
         let why = if notice.kind == NoticeKind::ViewNotInFile {
             "no view with this key in FILE"
         } else {
-            "c4rizer does not draw or position this view yet"
+            "c4izer does not draw or position this view yet"
         };
         writeln!(out, "skipped {}: {why}", notice.subject)?;
     }
@@ -292,8 +292,8 @@ mod tests {
     use std::path::Path;
     use std::sync::atomic::AtomicBool;
 
-    use c4rizer_core::model;
-    use c4rizer_core::pipeline::{self, AllViews};
+    use c4izer_core::model;
+    use c4izer_core::pipeline::{self, AllViews};
 
     use super::{coverage, no_views, view, wrote};
 

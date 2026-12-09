@@ -31,10 +31,10 @@
 // none may be added. The complete list of bytes `apply` may insert or
 // remove, which the implementation's guard is built from:
 // - `at` and `size` lines in a view;
-// - the c4rizer view extension lines `paperSize` and `line` (P2-701,
+// - the c4izer view extension lines `paperSize` and `line` (P2-701,
 //   P2-708..P2-710, P2-733);
 // - `title` and `subtitle` lines in a view;
-// - the c4rizer view option line `lineColours` (P5-308): added, its
+// - the c4izer view option line `lineColours` (P5-308): added, its
 //   value rewritten, or removed;
 // - a default view block (EDIT-15, `Edit::AddDefaultView`): a view, not
 //   an element, appended as the last view in `views`, and removed again
@@ -239,7 +239,7 @@ pub enum RelationshipField {
 pub enum ViewField {
     /// The `title` line.
     Title,
-    /// The `subtitle` line (c4rizer extension).
+    /// The `subtitle` line (c4izer extension).
     Subtitle,
 }
 

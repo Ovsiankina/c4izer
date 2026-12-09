@@ -1,5 +1,5 @@
 //! Step-4 contract tests of the dsl-breadth row, CLI part (P2-122,
-//! P2-125, P2-136): end-to-end on `env!("CARGO_BIN_EXE_c4rizer")` like
+//! P2-125, P2-136): end-to-end on `env!("CARGO_BIN_EXE_c4izer-cli")` like
 //! `cli.rs`.
 
 use std::fs;
@@ -49,7 +49,7 @@ impl Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "c4rizer-cli-dsl-breadth-{}-{n}-{name}",
+            "c4izer-cli-dsl-breadth-{}-{n}-{name}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -75,8 +75,8 @@ impl Drop for Scratch {
 }
 
 /// Runs the binary in `cwd` with `args`.
-fn c4rizer(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+fn c4izer(cwd: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .current_dir(cwd)
         .args(args)
         .output()
@@ -102,7 +102,7 @@ fn p2_122_cli_prints_not_yet_supported() {
     let dir = Scratch::new("p2-122");
     dir.file("shop.dsl", WITH_UNSUPPORTED);
     for args in [&["lint", "shop.dsl"][..], &["render", "shop.dsl", "-o", "out"][..]] {
-        let out = c4rizer(dir.path(), args);
+        let out = c4izer(dir.path(), args);
         let text = stdout(&out);
         assert_eq!(out.status.code(), Some(0), "{args:?}\n{text}\n{}", stderr(&out));
         // dynamic-view (P3-200) and deployment-view (P3-2) draw their
@@ -159,7 +159,7 @@ fn p2_125_cli_prints_notices_before_views() {
     let included = dir.path().join("plugin.dsl");
     let included = fs::canonicalize(&included).unwrap_or(included);
     for args in [&["lint", "shop.dsl"][..], &["render", "shop.dsl", "-o", "out"][..]] {
-        let out = c4rizer(dir.path(), args);
+        let out = c4izer(dir.path(), args);
         let text = stdout(&out);
         assert_eq!(out.status.code(), Some(0), "{args:?}\n{text}\n{}", stderr(&out));
         let lines: Vec<&str> = text.lines().collect();
@@ -194,21 +194,21 @@ fn p2_136_cli_error_names_included_file() {
     let bad = dir.path().join("parts/bad.dsl");
     let bad = fs::canonicalize(&bad).unwrap_or(bad);
     for args in [&["lint", "shop.dsl"][..], &["render", "shop.dsl", "-o", "out"][..]] {
-        let out = c4rizer(dir.path(), args);
+        let out = c4izer(dir.path(), args);
         assert_eq!(out.status.code(), Some(2), "{args:?}");
         let err = stderr(&out);
         assert!(
-            err.starts_with(&format!("c4rizer: {}:2:3: `bogus`", bad.display())),
+            err.starts_with(&format!("c4izer: {}:2:3: `bogus`", bad.display())),
             "{err}"
         );
     }
     // An error in the root file still names the root file as given.
     dir.file("root.dsl", "workspace {\n  model {\n    bogus\n  }\n}\n");
-    let out = c4rizer(dir.path(), &["lint", "root.dsl"]);
+    let out = c4izer(dir.path(), &["lint", "root.dsl"]);
     assert_eq!(out.status.code(), Some(2));
-    assert!(stderr(&out).starts_with("c4rizer: root.dsl:3:5: "), "{}", stderr(&out));
+    assert!(stderr(&out).starts_with("c4izer: root.dsl:3:5: "), "{}", stderr(&out));
     // From stdin an include has no folder to resolve against (NeedsFile).
-    let mut child = Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .current_dir(dir.path())
         .args(["lint", "-"])
         .stdin(std::process::Stdio::piped())
@@ -226,5 +226,5 @@ fn p2_136_cli_error_names_included_file() {
     let out = child.wait_with_output().unwrap();
     assert_eq!(out.status.code(), Some(2));
     let err = stderr(&out);
-    assert!(err.starts_with("c4rizer: <stdin>:3:") && err.contains("`!include`"), "{err}");
+    assert!(err.starts_with("c4izer: <stdin>:3:") && err.contains("`!include`"), "{err}");
 }

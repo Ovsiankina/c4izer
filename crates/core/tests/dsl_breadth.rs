@@ -11,8 +11,8 @@
 
 #![allow(clippy::todo)]
 
-use c4rizer_core::model::ElementKey;
-use c4rizer_core::model::{self, ElementKind, Model, ModelError, ModelErrorKind, Parsed};
+use c4izer_core::model::ElementKey;
+use c4izer_core::model::{self, ElementKind, Model, ModelError, ModelErrorKind, Parsed};
 
 /// `source` parsed, panicking with the error text.
 fn parsed(source: &str) -> Parsed {
@@ -260,15 +260,15 @@ fn builds(m: &Model) -> Vec<(Vec<String>, usize)> {
                 .iter()
                 .map(|&e| m.element(e).key.as_ref().unwrap().value.clone())
                 .collect();
-            (keys, c4rizer_core::view::plan(m, v).edges.len())
+            (keys, c4izer_core::view::plan(m, v).edges.len())
         })
         .collect()
 }
 
 /// The scene of view `key`, built through the pipeline.
-fn scene_of(m: &Model, key: &str) -> c4rizer_core::scene::Scene {
+fn scene_of(m: &Model, key: &str) -> c4izer_core::scene::Scene {
     let stop = std::sync::atomic::AtomicBool::new(false);
-    c4rizer_core::pipeline::build_view(m, key, &c4rizer_core::place::Keep::default(), &stop)
+    c4izer_core::pipeline::build_view(m, key, &c4izer_core::place::Keep::default(), &stop)
         .unwrap_or_else(|e| panic!("{e}"))
         .scene
 }
@@ -357,7 +357,7 @@ fn values(m: &Model) -> Vec<String> {
 /// owner sign-off pending). Serves P2-4.
 #[test]
 fn group_id_is_4_bytes() {
-    assert_eq!(std::mem::size_of::<c4rizer_core::model::GroupId>(), 4);
+    assert_eq!(std::mem::size_of::<c4izer_core::model::GroupId>(), 4);
 }
 
 // ---- Grammar and lexing (dsl-breadth-01, -02, -03, -20)
@@ -463,7 +463,7 @@ const P2_1_KEYWORDS: &[(&str, &str)] = &[
 #[test]
 fn p2_1_every_reference_keyword_parses() {
     let (path, parsed) = grammar();
-    let texts: Vec<String> = parsed.trees.iter().map(c4rizer_core::text::SyntaxTree::print).collect();
+    let texts: Vec<String> = parsed.trees.iter().map(c4izer_core::text::SyntaxTree::print).collect();
     for (block, snippet) in P2_1_KEYWORDS {
         assert!(
             texts.iter().any(|t| t.lines().any(|l| l.starts_with(snippet))),
@@ -500,9 +500,9 @@ fn p2_1_every_reference_keyword_parses() {
         assert!(kinds.contains(&kind), "{kind}: {kinds:?}");
     }
     let never = std::sync::atomic::AtomicBool::new(false);
-    let all = c4rizer_core::pipeline::build_all(m, &never).unwrap();
+    let all = c4izer_core::pipeline::build_all(m, &never).unwrap();
     assert_eq!(all.views.len() + all.unsupported.len(), m.views.len());
-    assert!(all.views.iter().all(|v| !c4rizer_core::export::svg(&v.scene).is_empty()));
+    assert!(all.views.iter().all(|v| !c4izer_core::export::svg(&v.scene).is_empty()));
 }
 
 /// DSL-11 on every file of the grammar fixture: each tree prints back byte for byte.
@@ -631,12 +631,12 @@ fn p2_149_unquoted_string_arguments() {
     assert_eq!(values(&bare), values(&quoted));
     // A DSL-10 rewrite of a bare word writes a quoted literal in its place.
     let src = in_model("        user = person User");
-    let applied = c4rizer_core::edit::apply(
+    let applied = c4izer_core::edit::apply(
         &parsed(&src),
-        &[c4rizer_core::edit::Edit::SetText {
-            target: c4rizer_core::edit::TextTarget::Element {
+        &[c4izer_core::edit::Edit::SetText {
+            target: c4izer_core::edit::TextTarget::Element {
                 element: ElementKey::from_written("user"),
-                field: c4rizer_core::edit::ElementField::Name,
+                field: c4izer_core::edit::ElementField::Name,
             },
             value: Some("Night operator".into()),
             expected: None,
@@ -717,7 +717,7 @@ fn p2_151_const_redefinition_is_error() {
 #[test]
 fn p2_151_edit_of_substituted_literal_is_refused() {
     // TODO(srs): P2-151 what a DSL-10 edit does to a `${...}` literal. Reading taken (B dsl-breadth 3): refused.
-    use c4rizer_core::edit::{self, EditErrorKind};
+    use c4izer_core::edit::{self, EditErrorKind};
     let src = in_model("        !const N \"Shop\"\n        s = softwareSystem \"${N} system\"");
     let e = edit::apply(
         &parsed(&src),
@@ -1086,7 +1086,7 @@ fn p2_3_no_effect_constructs_yield_notices() {
         assert_eq!(n.kind, model::NoticeKind::NoEffect);
         assert_eq!(n.subject, subject, "{src}");
         assert_eq!(n.position.unwrap().line, line, "{src}");
-        assert_eq!(n.span.unwrap().file, c4rizer_core::text::FileId::ROOT);
+        assert_eq!(n.span.unwrap().file, c4izer_core::text::FileId::ROOT);
         assert_eq!(n.view.as_deref(), view, "{src}");
         assert_eq!(
             n.to_string(),
@@ -1773,26 +1773,26 @@ fn p2_131_group_not_in_hierarchical_id() {
 }
 
 /// The build of view `key` of `source`, from no kept position.
-fn build(m: &Model, key: &str) -> c4rizer_core::pipeline::ViewBuild {
+fn build(m: &Model, key: &str) -> c4izer_core::pipeline::ViewBuild {
     let never = std::sync::atomic::AtomicBool::new(false);
-    c4rizer_core::pipeline::build_view(m, key, &c4rizer_core::place::Keep::default(), &never)
+    c4izer_core::pipeline::build_view(m, key, &c4izer_core::place::Keep::default(), &never)
         .unwrap_or_else(|e| panic!("{e}"))
 }
 
 /// Index of the group boundary named `name` in `scene.boundaries`.
-fn group_boundary(m: &Model, scene: &c4rizer_core::scene::Scene, name: &str) -> usize {
+fn group_boundary(m: &Model, scene: &c4izer_core::scene::Scene, name: &str) -> usize {
     scene
         .boundaries
         .iter()
         .position(|b| {
-            matches!(b.of, c4rizer_core::view::BoundaryOf::Group(g)
+            matches!(b.of, c4izer_core::view::BoundaryOf::Group(g)
                 if m.groups[g.0 as usize].name.value == name)
         })
         .unwrap_or_else(|| panic!("no boundary for group {name}"))
 }
 
 /// True when `inner` lies inside `outer` with room on every side.
-fn strictly_inside(inner: &c4rizer_core::geom::Rect, outer: &c4rizer_core::geom::Rect) -> bool {
+fn strictly_inside(inner: &c4izer_core::geom::Rect, outer: &c4izer_core::geom::Rect) -> bool {
     outer.min.x < inner.min.x
         && outer.min.y < inner.min.y
         && inner.max.x < outer.max.x
@@ -1801,10 +1801,10 @@ fn strictly_inside(inner: &c4rizer_core::geom::Rect, outer: &c4rizer_core::geom:
 
 /// The px bounds of `members` in `scene`, inflated by 40px (CORE-1).
 fn members_bounds(
-    scene: &c4rizer_core::scene::Scene,
-    members: &[c4rizer_core::view::BoxId],
-) -> c4rizer_core::geom::Rect {
-    use c4rizer_core::geom::{Point, Rect};
+    scene: &c4izer_core::scene::Scene,
+    members: &[c4izer_core::view::BoxId],
+) -> c4izer_core::geom::Rect {
+    use c4izer_core::geom::{Point, Rect};
     members
         .iter()
         .map(|id| scene.boxes[id.0 as usize].rect)
@@ -1869,7 +1869,7 @@ fn p2_130_group_boundary_around_drawn_members() {
     // `structurizr.groups false` on the view hides the group boundary (B 14d).
     let hidden = build(&m, "hidden");
     assert_eq!(hidden.scene.boundaries.len(), 1);
-    assert!(b.report.findings.iter().all(|f| f.rule != c4rizer_core::lint::Rule::BoundaryIntrusion));
+    assert!(b.report.findings.iter().all(|f| f.rule != c4izer_core::lint::Rule::BoundaryIntrusion));
 }
 
 /// A nested group's boundary sits inside its enclosing group's boundary; outer before inner in `ViewPlan::boundaries`.
@@ -1947,7 +1947,7 @@ fn p2_130_out_of_scope_group_clear_of_scope_boundary() {
     let b = build(&m, "c2");
     let scene = &b.scene;
     let scope = &scene.boundaries[0];
-    assert!(matches!(scope.of, c4rizer_core::view::BoundaryOf::Element(_)));
+    assert!(matches!(scope.of, c4izer_core::view::BoundaryOf::Element(_)));
     let customers = &scene.boundaries[group_boundary(&m, scene, "Customers")];
     let partners = &scene.boundaries[group_boundary(&m, scene, "Partners")];
     let front = &scene.boundaries[group_boundary(&m, scene, "Front")];
@@ -1955,21 +1955,21 @@ fn p2_130_out_of_scope_group_clear_of_scope_boundary() {
     assert!(!partners.rect.overlaps(&scope.rect), "{partners:?} {scope:?}");
     assert!(!customers.rect.overlaps(&partners.rect));
     assert!(strictly_inside(&front.rect, &scope.rect));
-    assert!(b.report.findings.iter().all(|f| f.rule != c4rizer_core::lint::Rule::BoundaryIntrusion), "{:?}", b.report.findings);
+    assert!(b.report.findings.iter().all(|f| f.rule != c4izer_core::lint::Rule::BoundaryIntrusion), "{:?}", b.report.findings);
     // With one box kept (the editor's case), the others auto-placed keep
     // the groups apart too.
-    let mut keep = c4rizer_core::place::Keep::default();
+    let mut keep = c4izer_core::place::Keep::default();
     let api = m.find_written("api").unwrap();
-    keep.previous.insert(api, c4rizer_core::geom::Point::new(60, 60));
+    keep.previous.insert(api, c4izer_core::geom::Point::new(60, 60));
     let never = std::sync::atomic::AtomicBool::new(false);
-    let kept = c4rizer_core::pipeline::build_view(&m, "c2", &keep, &never).unwrap();
+    let kept = c4izer_core::pipeline::build_view(&m, "c2", &keep, &never).unwrap();
     let scene = &kept.scene;
     let scope = &scene.boundaries[0];
     for name in ["Customers", "Partners"] {
         let g = &scene.boundaries[group_boundary(&m, scene, name)];
         assert!(!g.rect.overlaps(&scope.rect), "{name}: {g:?} {scope:?}");
     }
-    assert!(kept.report.findings.iter().all(|f| f.rule != c4rizer_core::lint::Rule::BoundaryIntrusion), "{:?}", kept.report.findings);
+    assert!(kept.report.findings.iter().all(|f| f.rule != c4izer_core::lint::Rule::BoundaryIntrusion), "{:?}", kept.report.findings);
 }
 
 /// A group with no drawn member emits no boundary.
@@ -2000,7 +2000,7 @@ fn p2_130_group_without_drawn_member_has_no_boundary() {
     let m = model_of(&src);
     let c2 = build(&m, "c2");
     assert_eq!(c2.plan.boundaries.len(), 1, "{:?}", c2.plan.boundaries);
-    assert!(matches!(c2.plan.boundaries[0].of, c4rizer_core::view::BoundaryOf::Element(_)));
+    assert!(matches!(c2.plan.boundaries[0].of, c4izer_core::view::BoundaryOf::Element(_)));
     let c1 = build(&m, "c1");
     assert!(c1.plan.boundaries.is_empty(), "{:?}", c1.plan.boundaries);
 }
@@ -2015,7 +2015,7 @@ fn p2_132_auto_place_keeps_non_members_out_of_groups() {
     assert!(!text.contains(" at "), "fixture has no at lines");
     let m = model_of(&text);
     let never = std::sync::atomic::AtomicBool::new(false);
-    let all = c4rizer_core::pipeline::build_all(&m, &never).unwrap();
+    let all = c4izer_core::pipeline::build_all(&m, &never).unwrap();
     assert_eq!(all.views.len(), 3);
     let groups = assert_groups_clear(&m, &all);
     // Context: Customers, Partners; containers: Customers, Partners,
@@ -2028,8 +2028,8 @@ fn p2_132_auto_place_keeps_non_members_out_of_groups() {
 /// apart, a group boundary whose members are not all children of the
 /// scope does not overlap the scope boundary, and lint raises no L26.
 /// Returns the number of group boundaries seen.
-fn assert_groups_clear(m: &Model, all: &c4rizer_core::pipeline::AllViews) -> usize {
-    use c4rizer_core::view::BoundaryOf;
+fn assert_groups_clear(m: &Model, all: &c4izer_core::pipeline::AllViews) -> usize {
+    use c4izer_core::view::BoundaryOf;
     let mut groups = 0;
     for v in &all.views {
         let scene = &v.scene;
@@ -2061,7 +2061,7 @@ fn assert_groups_clear(m: &Model, all: &c4rizer_core::pipeline::AllViews) -> usi
             }
         }
         assert!(
-            v.report.findings.iter().all(|f| f.rule != c4rizer_core::lint::Rule::BoundaryIntrusion),
+            v.report.findings.iter().all(|f| f.rule != c4izer_core::lint::Rule::BoundaryIntrusion),
             "{}: {:?}",
             scene.key,
             v.report.findings
@@ -2078,7 +2078,7 @@ fn assert_groups_clear(m: &Model, all: &c4rizer_core::pipeline::AllViews) -> usi
 fn p2_130_grammar_fixture_groups_clear_of_scope() {
     let (_, parsed) = grammar();
     let never = std::sync::atomic::AtomicBool::new(false);
-    let all = c4rizer_core::pipeline::build_all(&parsed.model, &never).unwrap();
+    let all = c4izer_core::pipeline::build_all(&parsed.model, &never).unwrap();
     let containers = all.view("containers").expect("containers view");
     assert!(
         containers.scene.boundaries.iter().any(|b| b.tag.lines.join(" ") == "Couriers"),
@@ -2545,11 +2545,11 @@ fn p2_168_relationships_directive_per_expression_form() {
 fn p2_7_implied_false_draws_no_lifted_line() {
     let m = model_of(&implied("        !impliedRelationships false\n"));
     assert_eq!(m.implied_relationships, model::ImpliedRelationships::False);
-    let all = c4rizer_core::view::plan(&m, &m.views[1]);
+    let all = c4izer_core::view::plan(&m, &m.views[1]);
     // Only `user -> shop` is drawn; `web -> smtp` would lift to shop -> mail.
     assert_eq!(all.edges.len(), 1);
     assert_eq!(all.edges[0].relationships, [model::RelationshipId(2)]);
-    let lifted = c4rizer_core::view::plan(&model_of(&implied("")), &m.views[1]);
+    let lifted = c4izer_core::view::plan(&model_of(&implied("")), &m.views[1]);
     assert_eq!(lifted.edges.len(), 2);
 }
 
@@ -2582,7 +2582,7 @@ fn p2_7_implied_strategy_applies_to_later_relationships() {
         )
     };
     let lines = |m: &Model| -> Vec<Vec<model::RelationshipId>> {
-        c4rizer_core::view::plan(m, &m.views[1])
+        c4izer_core::view::plan(m, &m.views[1])
             .edges
             .into_iter()
             .map(|e| e.relationships)
@@ -2611,7 +2611,7 @@ fn p2_153_implied_true_equals_default() {
     let m = model_of(&implied("        !impliedRelationships true\n"));
     assert_eq!(m.implied_relationships, model::ImpliedRelationships::True);
     assert_eq!(builds(&m), builds(&default));
-    assert_eq!(m.notices, [] as [c4rizer_core::model::Notice; 0]);
+    assert_eq!(m.notices, [] as [c4izer_core::model::Notice; 0]);
 }
 
 /// `!impliedRelationships <fqcn>` behaves as default and adds one notice.
@@ -2908,7 +2908,7 @@ fn p2_134_include_outside_parent_dir_is_error() {
     // The check is per including file: inside.dsl may not climb either.
     let e = model::parse_with(&root("inside.dsl"), path, &mut loader).unwrap_err();
     assert_eq!(e.kind, ModelErrorKind::PathOutsideRoot { path: "../outside.dsl".into() });
-    assert_eq!(e.span.file, c4rizer_core::text::FileId(1));
+    assert_eq!(e.span.file, c4izer_core::text::FileId(1));
     // A symlink inside the folder pointing outside it is refused.
     loader.links.insert("/w/sub/link.dsl".into(), "/w/outside.dsl".into());
     let e = model::parse_with(&root("link.dsl"), path, &mut loader).unwrap_err();
@@ -2930,7 +2930,7 @@ fn p2_135_included_files_numbered_and_round_trip() {
     assert_eq!(names, ["people.dsl", "systems/mail.dsl", "systems/shop.dsl"]);
     assert_eq!(p.trees.len(), 4);
     for (i, tree) in p.trees.iter().enumerate() {
-        assert_eq!(tree.file(), c4rizer_core::text::FileId(u32::try_from(i).unwrap()));
+        assert_eq!(tree.file(), c4izer_core::text::FileId(u32::try_from(i).unwrap()));
         let on_disk = if i == 0 {
             source.clone()
         } else {
@@ -2958,13 +2958,13 @@ fn p2_136_error_in_included_file_names_it() {
         .file("/w/bad.dsl", "b = person \"B\"\n  bogus line\n");
     let e = model::parse_with(root, path, &mut loader).unwrap_err();
     assert_eq!(e.kind, ModelErrorKind::UnknownConstruct { construct: "bogus".into() });
-    assert_eq!(e.span.file, c4rizer_core::text::FileId(2));
+    assert_eq!(e.span.file, c4izer_core::text::FileId(2));
     assert_eq!((e.position.line, e.position.column), (2, 3));
     // A syntax error too.
     let mut loader = Mem::default().file("/w/good.dsl", "a = person \"A\n").file("/w/bad.dsl", "");
     let e = model::parse_with(root, path, &mut loader).unwrap_err();
     assert!(matches!(e.kind, ModelErrorKind::Syntax(_)), "{e:?}");
-    assert_eq!(e.span.file, c4rizer_core::text::FileId(1));
+    assert_eq!(e.span.file, c4izer_core::text::FileId(1));
     assert_eq!(e.position.line, 1);
     // A missing file names the path written.
     let mut loader = Mem::default().file("/w/good.dsl", "");
@@ -2983,7 +2983,7 @@ fn p2_137_include_cycle_is_error() {
         .file("/w/b.dsl", "!include a.dsl");
     let e = model::parse_with(root, path, &mut loader).unwrap_err();
     assert_eq!(e.kind, ModelErrorKind::IncludeCycle { path: "a.dsl".into() });
-    assert_eq!(e.span.file, c4rizer_core::text::FileId(2));
+    assert_eq!(e.span.file, c4izer_core::text::FileId(2));
     // A file including itself, and the root included again.
     let mut loader = Mem::default().file("/w/a.dsl", "!include a.dsl");
     let e = model::parse_with(root, path, &mut loader).unwrap_err();
@@ -3083,7 +3083,7 @@ fn p2_165_element_directive_modifies_base() {
 #[test]
 fn p2_139_text_edit_patches_included_file() {
     // TODO(srs): P2-139 per-box tags line for an included element. Reading taken (B dsl-breadth 8): the file holding the declaration.
-    use c4rizer_core::edit::{self, Edit, ElementField, TextTarget};
+    use c4izer_core::edit::{self, Edit, ElementField, TextTarget};
     let (root, people, p) = included_pair();
     let set = |field, value: &str| Edit::SetText {
         target: TextTarget::Element {
@@ -3124,7 +3124,7 @@ fn p2_139_text_edit_patches_included_file() {
 #[test]
 fn p2_140_at_and_size_go_to_root_file() {
     // TODO(srs): P2-140 a view declared in an included file. Reading taken (B dsl-breadth 7): the file holding the view block.
-    use c4rizer_core::edit::{self, Edit};
+    use c4izer_core::edit::{self, Edit};
     let (root, _, p) = included_pair();
     let applied = edit::apply(
         &p,
@@ -3142,7 +3142,7 @@ fn p2_140_at_and_size_go_to_root_file() {
         ],
     )
     .unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(applied.files, [] as [(c4rizer_core::text::FileId, std::string::String); 0]);
+    assert_eq!(applied.files, [] as [(c4izer_core::text::FileId, std::string::String); 0]);
     assert_ne!(applied.text, root);
     assert!(applied.text.contains("at user 100 200"), "{}", applied.text);
     assert!(applied.text.contains("size user 240 160"), "{}", applied.text);
@@ -3168,7 +3168,7 @@ fn p2_140_at_and_size_go_to_root_file() {
 /// Under hierarchical ids every edit element key is `Model::full_key` and edit writes the full id.
 #[test]
 fn p2_142_edit_keys_are_full_hierarchical_ids() {
-    use c4rizer_core::edit::{self, Edit, RelationshipRef};
+    use c4izer_core::edit::{self, Edit, RelationshipRef};
     let src = in_workspace(
         "        !identifiers hierarchical\n        s1 = softwareSystem \"One\" {\n            api = container \"Api\"\n        }\n        s2 = softwareSystem \"Two\" {\n            api = container \"Api\"\n        }\n        s1.api -> s2.api \"Calls\"",
         "        container s1 \"c2\" {\n            include *\n        }",
@@ -3224,10 +3224,10 @@ fn shop_with_unsupported_views() -> String {
 /// `build_all` lists every non-drawable view in `AllViews::unsupported` (key, title, kind) and builds the rest as before; `has_errors` is unaffected.
 #[test]
 fn p2_2_build_all_lists_unsupported_views() {
-    use c4rizer_core::model::ViewKind;
+    use c4izer_core::model::ViewKind;
     let m = model_of(&shop_with_unsupported_views());
     let never = std::sync::atomic::AtomicBool::new(false);
-    let all = c4rizer_core::pipeline::build_all(&m, &never).unwrap();
+    let all = c4izer_core::pipeline::build_all(&m, &never).unwrap();
     let keys: Vec<&str> = all.views.iter().map(|v| v.plan.key.as_str()).collect();
     // dynamic-view (P3-200) and deployment-view (P3-2) draw both.
     assert_eq!(keys, ["flow", "c2", "Deployment-001"]);
@@ -3242,14 +3242,14 @@ fn p2_2_build_all_lists_unsupported_views() {
         SHOP,
         "        container shop \"c2\" {\n            include *\n            title \"Shop containers\"\n        }",
     ));
-    let alone = c4rizer_core::pipeline::build_all(&plain, &never).unwrap();
+    let alone = c4izer_core::pipeline::build_all(&plain, &never).unwrap();
     // Spans differ (the views sit elsewhere in the file), the drawing not.
     assert_eq!(
-        c4rizer_core::export::svg(&all.view("c2").expect("built").scene),
-        c4rizer_core::export::svg(&alone.views[0].scene)
+        c4izer_core::export::svg(&all.view("c2").expect("built").scene),
+        c4izer_core::export::svg(&alone.views[0].scene)
     );
     assert_eq!(all.has_errors(), alone.has_errors());
-    assert_eq!(alone.unsupported, [] as [c4rizer_core::pipeline::UnsupportedView; 0]);
+    assert_eq!(alone.unsupported, [] as [c4izer_core::pipeline::UnsupportedView; 0]);
     // Every view kind is drawable now (dynamic-view, deployment-view), so
     // no file reaches the CLI line text (P2-122) any more.
     for kind in [
@@ -3270,19 +3270,19 @@ fn p2_2_build_all_lists_unsupported_views() {
 /// `build_view` on a non-drawable key is `BuildError::Unsupported`, never a panic; nothing is planned or routed.
 #[test]
 fn p2_2_build_view_on_unsupported_key_is_error() {
-    use c4rizer_core::pipeline::BuildError;
+    use c4izer_core::pipeline::BuildError;
     let m = model_of(&shop_with_unsupported_views());
     let never = std::sync::atomic::AtomicBool::new(false);
-    let keep = c4rizer_core::place::Keep::default();
+    let keep = c4izer_core::place::Keep::default();
     // dynamic-view (P3-200) and deployment-view (P3-2) draw both, so
     // no key of this file is unsupported any more.
-    assert!(c4rizer_core::pipeline::build_view(&m, "flow", &keep, &never).is_ok());
-    assert!(c4rizer_core::pipeline::build_view(&m, "Deployment-001", &keep, &never).is_ok());
-    assert!(c4rizer_core::pipeline::build_view(&m, "c2", &keep, &never).is_ok());
+    assert!(c4izer_core::pipeline::build_view(&m, "flow", &keep, &never).is_ok());
+    assert!(c4izer_core::pipeline::build_view(&m, "Deployment-001", &keep, &never).is_ok());
+    assert!(c4izer_core::pipeline::build_view(&m, "c2", &keep, &never).is_ok());
     // A stopped request on a formerly unsupported key is `Stopped` now.
     let stopped = std::sync::atomic::AtomicBool::new(true);
     assert!(matches!(
-        c4rizer_core::pipeline::build_view(&m, "flow", &keep, &stopped),
+        c4izer_core::pipeline::build_view(&m, "flow", &keep, &stopped),
         Err(BuildError::Stopped(_))
     ));
 

@@ -2,13 +2,13 @@
 //! headlessly like `state`'s own tests: effects run synchronously with
 //! `files` and `worker::serve`.
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::Model;
-use c4rizer_core::scene::Scene;
-use c4rizer_core::view::BoundaryOf;
+use c4izer_core::model::Model;
+use c4izer_core::scene::Scene;
+use c4izer_core::view::BoundaryOf;
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};

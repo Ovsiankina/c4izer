@@ -1,4 +1,4 @@
-//! c4rizer's own static site (P3-423, P3-424, ruling E4): `index.html`,
+//! c4izer's own static site (P3-423, P3-424, ruling E4): `index.html`,
 //! one `<key>.svg` and one `view-<key>.html` per drawable view. Plain
 //! HTML and SVG: no script, no network, no vendored JS.
 

@@ -5,7 +5,7 @@
 //! the `state::Effect`s (file I/O, worker requests, dialogs).
 //!
 //! Depends on: `state`, `canvas`, `worker`, `files`, `history`,
-//! `c4rizer-core`, `eframe`.
+//! `c4izer-core`, `eframe`.
 
 // Shape: `App` owns the `State`, the worker, the watcher and the file
 // event channel. Each frame: drain worker replies and file events into
@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::Instant;
 
-use c4rizer_core::model::{Mode, ViewKind};
+use c4izer_core::model::{Mode, ViewKind};
 use eframe::egui;
 
 use crate::camera::ScreenPoint;
@@ -411,7 +411,7 @@ impl App {
             // DECISION: the tooltip takes no pointer, so the canvas
             // under it stays hovered (P2-712 clears the hover over any
             // overlay that does) and the tooltip never flickers.
-            egui::Area::new(egui::Id::unique("c4rizer-tooltip"))
+            egui::Area::new(egui::Id::unique("c4izer-tooltip"))
                 .fixed_pos(pos)
                 .order(egui::Order::Tooltip)
                 .interactable(false)
@@ -501,7 +501,7 @@ fn view_list(
     // `show_rows` lays out only the lines in sight: a 500-view list
     // costs what a screenful does (P5-606).
     egui::ScrollArea::vertical()
-        .id_salt("c4rizer-view-list")
+        .id_salt("c4izer-view-list")
         .auto_shrink([false, true])
         .show_rows(ui, theme::SIZE_ROW, total, |ui, range| {
             ui.set_min_width(ui.available_width());
@@ -557,7 +557,7 @@ fn level_title(kind: ViewKind) -> &'static str {
 /// portrait`, `Box` stays `Box`).
 // DECISION: derived from `Shape::keyword` rather than a second table, so
 // the 19 names cannot drift from what `edit` writes (P2-417).
-fn shape_name(shape: c4rizer_core::model::Shape) -> String {
+fn shape_name(shape: c4izer_core::model::Shape) -> String {
     let mut out = String::new();
     for c in shape.keyword().chars() {
         if c.is_ascii_uppercase() && !out.is_empty() {
@@ -575,8 +575,8 @@ fn shape_name(shape: c4rizer_core::model::Shape) -> String {
 /// the row's rect.
 fn shape_row(
     ui: &mut egui::Ui,
-    current: Option<c4rizer_core::model::Shape>,
-    pick: &mut dyn FnMut(c4rizer_core::model::Shape),
+    current: Option<c4izer_core::model::Shape>,
+    pick: &mut dyn FnMut(c4izer_core::model::Shape),
 ) -> egui::Rect {
     let names: Vec<String> = crate::state::PANEL_SHAPES.iter().map(|&s| shape_name(s)).collect();
     let at = current.and_then(|c| crate::state::PANEL_SHAPES.iter().position(|&s| s == c));
@@ -644,7 +644,7 @@ pub(crate) fn draw_view_list_with(ctx: &egui::Context, state: &State, width: f32
             ..Default::default()
         };
         let mut output = ctx.run_ui(input, |ui| {
-            let panel = egui::Panel::left("c4rizer-left")
+            let panel = egui::Panel::left("c4izer-left")
                 .resizable(true)
                 .default_size(width)
                 .size_range(width.min(SIDE_PANEL_MIN_PX)..=width)
@@ -686,7 +686,7 @@ pub(crate) fn view_list_frame(ctx: &egui::Context, state: &State, width: f32, ca
         ..Default::default()
     };
     let mut output = ctx.run_ui(input, |ui| {
-        egui::Panel::left("c4rizer-left")
+        egui::Panel::left("c4izer-left")
             .resizable(true)
             .default_size(width)
             .size_range(width.min(SIDE_PANEL_MIN_PX)..=width)
@@ -759,7 +759,7 @@ pub(crate) fn draw_lint_section(ctx: &egui::Context, state: &State, inputs: Vec<
             ..Default::default()
         };
         let mut output = ctx.run_ui(input, |ui| {
-            egui::Panel::right("c4rizer-right").exact_size(width).show(ui, |ui| {
+            egui::Panel::right("c4izer-right").exact_size(width).show(ui, |ui| {
                 ui.spacing_mut().item_spacing = egui::Vec2::new(4.0, 0.0);
                 let top = ui.cursor().min;
                 drawn.header = egui::Rect::from_min_size(top, egui::vec2(ui.available_width(), theme::SIZE_ROW));
@@ -811,7 +811,7 @@ pub(crate) fn draw_detail_popup(state: &State, opened: Option<frame::Anchored>, 
             ..Default::default()
         };
         let mut output = ctx.run_ui(input, |ui| {
-            egui::Panel::right("c4rizer-right").exact_size(width).show(ui, |ui| {
+            egui::Panel::right("c4izer-right").exact_size(width).show(ui, |ui| {
                 ui.add_space(above);
                 let mut out = Vec::new();
                 panels::group_and_tag_rows(ui, state, &anchors, &mut out);
@@ -839,7 +839,7 @@ pub(crate) fn draw_detail_popup(state: &State, opened: Option<frame::Anchored>, 
     drawn
 }
 
-/// The formats of the export panel, as `c4rizer export -f` names them
+/// The formats of the export panel, as `c4izer export -f` names them
 /// (P3-400, P3-431), `svg` first (the default); animation is deferred
 /// (P3-432). PDF is not one of them: it is in File > Export only.
 pub(crate) fn export_choices() -> [(&'static str, ExportFormat); 11] {
@@ -928,7 +928,7 @@ pub(crate) fn shape_choice_is_dropdown() -> bool {
     };
     let mut output = ctx.run_ui(input, |ui| {
         ui.set_max_width(SIDE_PANEL_MIN_PX);
-        let row = shape_row(ui, Some(c4rizer_core::model::Shape::Box), &mut |_| {});
+        let row = shape_row(ui, Some(c4izer_core::model::Shape::Box), &mut |_| {});
         rows = (row.height(), ui.spacing().interact_size.y);
     });
     output.textures_delta.clear();
@@ -1098,7 +1098,7 @@ impl eframe::App for App {
             explore: self.explore.open,
             forward: false,
         };
-        let bar = egui::Panel::top("c4rizer-topbar")
+        let bar = egui::Panel::top("c4izer-topbar")
             .exact_size(frame::BAR_H)
             .frame(egui::Frame::new().fill(theme::BG_PANEL))
             .show(ui, |ui| self.top_bar(ui, narrow, bar, &mut events))
@@ -1122,7 +1122,7 @@ impl eframe::App for App {
         if bar.forward {
             self.go_forward(&ctx);
         }
-        egui::Panel::bottom("c4rizer-status")
+        egui::Panel::bottom("c4izer-status")
             .exact_size(theme::SIZE_ROW)
             .frame(egui::Frame::new().fill(theme::BG_PANEL))
             .show(ui, |ui| self.status_bar(ui, narrow, self.explore.open, &mut events, &mut fit, &mut dark));
@@ -1134,7 +1134,7 @@ impl eframe::App for App {
         let (min, max) = side_panel_range(width);
         let panel_frame = egui::Frame::new().fill(theme::BG_PANEL);
         if left {
-            egui::Panel::left("c4rizer-left")
+            egui::Panel::left("c4izer-left")
                 .resizable(true)
                 .frame(panel_frame)
                 .default_size(220.0_f32.clamp(min, max))
@@ -1145,7 +1145,7 @@ impl eframe::App for App {
         // toggle disabled (design pack `screen-Start`): it has nothing to
         // show; the toggle's state is kept for when a file opens.
         if right && !self.explore.open && self.state.doc.is_some() {
-            egui::Panel::right("c4rizer-right")
+            egui::Panel::right("c4izer-right")
                 .resizable(true)
                 .frame(panel_frame)
                 .default_size(240.0_f32.clamp(min, max))
@@ -1256,7 +1256,7 @@ impl App {
         &mut self,
         ui: &mut egui::Ui,
         ctx: &egui::Context,
-        parsed: &Arc<c4rizer_core::model::Parsed>,
+        parsed: &Arc<c4izer_core::model::Parsed>,
         mut events: Vec<Event>,
     ) {
         let actions = egui::CentralPanel::default()
@@ -1293,13 +1293,13 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use c4rizer_core::model::ElementKey;
+    use c4izer_core::model::ElementKey;
     use std::time::{Duration, Instant};
 
     use std::sync::Arc;
     use std::sync::atomic::AtomicBool;
 
-    use c4rizer_core::model::ViewKind;
+    use c4izer_core::model::ViewKind;
 
     use super::{Report, export_all_targets, report_line, report_step};
     use crate::files::{self, FileEvent, UiState};
@@ -1373,15 +1373,15 @@ mod tests {
         }));
         run(&mut state, effects);
 
-        let parsed = Arc::new(c4rizer_core::model::parse(SHOP).expect("fixture parses"));
+        let parsed = Arc::new(c4izer_core::model::parse(SHOP).expect("fixture parses"));
         for (view, out) in &expected {
             let written = std::fs::read_to_string(out).expect("svg written");
             let job = worker::Job::Build {
                 parsed: Arc::clone(&parsed),
                 view: view.clone(),
-                keep: c4rizer_core::place::Keep::default(),
+                keep: c4izer_core::place::Keep::default(),
                 shown: true,
-                mode: c4rizer_core::model::Mode::Light,
+                mode: c4izer_core::model::Mode::Light,
             };
             let request = worker::Request {
                 generation: worker::Generation(1),
@@ -1390,7 +1390,7 @@ mod tests {
             let Some(worker::Reply::Built { build, .. }) = worker::serve(request, &AtomicBool::new(false)) else {
                 panic!("{view:?} builds");
             };
-            assert_eq!(written, c4rizer_core::export::svg(&build.scene), "{}", out.display());
+            assert_eq!(written, c4izer_core::export::svg(&build.scene), "{}", out.display());
         }
         let mut names: Vec<_> = std::fs::read_dir(&folder)
             .expect("out folder")
@@ -1498,7 +1498,7 @@ mod tests {
     /// distinct name per panel shape.
     #[test]
     fn shape_names_read_as_words() {
-        use c4rizer_core::model::Shape;
+        use c4izer_core::model::Shape;
         assert_eq!(super::shape_name(Shape::Box), "Box");
         assert_eq!(super::shape_name(Shape::RoundedBox), "Rounded box");
         assert_eq!(super::shape_name(Shape::MobileDevicePortrait), "Mobile device portrait");

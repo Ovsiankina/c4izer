@@ -4,7 +4,7 @@
 # a parse failure), needs-network, needs-jvm, needs-env, needs-encoding.
 # needs-encoding (P2-501): a file that is not UTF-8; Structurizr's
 # default (UTF-8) parser fails on it too.
-# A root that c4rizer cannot open yet is still a root: its gap is a
+# A root that c4izer cannot open yet is still a root: its gap is a
 # docs/deferred.md row against the owning row, never an exclusion.
 # DECISION: needs-network only when a URL supplies model or view content
 # (!include, workspace extends); a URL theme or image source changes

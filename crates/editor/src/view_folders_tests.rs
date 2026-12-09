@@ -8,7 +8,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::parse;
+use c4izer_core::model::parse;
 use eframe::egui;
 
 use crate::app::{draw_view_list, draw_view_list_with};
@@ -221,7 +221,7 @@ fn p5_600_folder_of_each_view_kind() {
     }
     // An unwritten default view goes by its kind.
     let scope = m.full_key(m.find_written("web").expect("web")).expect("a key");
-    assert_eq!(folder_of(m, &ViewRef::Default { scope, kind: c4rizer_core::model::ViewKind::Component }), ViewFolder::C3);
+    assert_eq!(folder_of(m, &ViewRef::Default { scope, kind: c4izer_core::model::ViewKind::Component }), ViewFolder::C3);
 }
 
 /// P5-601: only non-empty folders, C1..C4 then Other; inside a folder
@@ -257,7 +257,7 @@ fn p5_606_folders_agree_with_folder_of() {
         let mut entries = sh.s.views();
         let scope = model.full_key(model.elements[0].id).expect("a key");
         entries.push(crate::state::ViewEntry {
-            view: ViewRef::Default { scope, kind: c4rizer_core::model::ViewKind::Container },
+            view: ViewRef::Default { scope, kind: c4izer_core::model::ViewKind::Container },
             ..entries[0].clone()
         });
         for f in folders(&model, entries.clone()) {

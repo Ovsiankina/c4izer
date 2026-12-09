@@ -4,7 +4,7 @@
 //! many moves got one, the time from release to the final `Built`, and
 //! the "drop, then drag another box at once" sequence. Numbers are printed
 //! only; every test is `#[ignore]`d and named `perf_e2e_`:
-//! `cargo test -p c4rizer-editor --release -- --ignored perf_e2e_ --nocapture --test-threads 1`.
+//! `cargo test -p c4izer-editor --release -- --ignored perf_e2e_ --nocapture --test-threads 1`.
 // DECISION: printed measurements, no budget: the editor has no SRS
 // number for these yet, and a budget on a shared machine would flake.
 // DECISION: the report casts counts and offsets to floats and back and
@@ -22,9 +22,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::scene::Scene;
-use c4rizer_core::view::BoxId;
+use c4izer_core::geom::Point;
+use c4izer_core::scene::Scene;
+use c4izer_core::view::BoxId;
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};

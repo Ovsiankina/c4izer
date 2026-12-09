@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::scene::Scene;
-use c4rizer_core::view::BoxId;
+use c4izer_core::geom::Point;
+use c4izer_core::scene::Scene;
+use c4izer_core::view::BoxId;
 
 use crate::camera::ScreenPoint;
 use crate::canvas::{Primitive, Source, paint_items};
@@ -234,8 +234,8 @@ const STEPS: &str = r#"workspace "G" {
 /// line nothing is pulled.
 #[test]
 fn p5_502_pull_keeps_the_grid() {
-    let parsed = c4rizer_core::model::parse(STEPS).expect("parses");
-    let scene = c4rizer_core::pipeline::build_view(&parsed.model, "g", &c4rizer_core::place::Keep::default(), &AtomicBool::new(false))
+    let parsed = c4izer_core::model::parse(STEPS).expect("parses");
+    let scene = c4izer_core::pipeline::build_view(&parsed.model, "g", &c4izer_core::place::Keep::default(), &AtomicBool::new(false))
         .expect("builds")
         .scene;
     let named = |name: &str| {
@@ -380,8 +380,8 @@ fn grid_scene(n: usize) -> Scene {
         let _ = writeln!(s, "            at c{i} {} {}", 200 + (i % 32) * 300, 200 + (i / 32) * 200);
     }
     s.push_str("        }\n    }\n}\n");
-    let parsed = c4rizer_core::model::parse(&s).expect("parses");
-    c4rizer_core::pipeline::build_view(&parsed.model, "g", &c4rizer_core::place::Keep::default(), &AtomicBool::new(false))
+    let parsed = c4izer_core::model::parse(&s).expect("parses");
+    c4izer_core::pipeline::build_view(&parsed.model, "g", &c4izer_core::place::Keep::default(), &AtomicBool::new(false))
         .expect("builds")
         .scene
 }

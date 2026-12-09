@@ -1,6 +1,6 @@
 //! Tests of the exporters row, CLI part (SRS 4.7 P3-6, P3-8, P3-400..P3-405,
 //! P3-416, P3-425..P3-430, P3-432): end-to-end on
-//! `env!("CARGO_BIN_EXE_c4rizer")`.
+//! `env!("CARGO_BIN_EXE_c4izer-cli")`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -16,7 +16,7 @@ impl Scratch {
     fn new(name: &str) -> Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c4rizer-export-{}-{n}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("c4izer-export-{}-{n}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         Scratch(dir)
@@ -36,12 +36,12 @@ impl Drop for Scratch {
     }
 }
 
-fn c4rizer(args: &[&str], dir: &Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+fn c4izer(args: &[&str], dir: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("run c4rizer")
+        .expect("run c4izer")
 }
 
 /// The reference file of `fixture`/`format`/`name`, with the final
@@ -65,7 +65,7 @@ fn names(dir: &Path) -> Vec<String> {
 
 /// Runs `export -f <format> -o <out> <file>` and checks exit 0.
 fn export(dir: &Path, file: &Path, format: &str, out: &Path) -> Output {
-    let o = c4rizer(&["export", "-f", format, "-o", out.to_str().unwrap(), file.to_str().unwrap()], dir);
+    let o = c4izer(&["export", "-f", format, "-o", out.to_str().unwrap(), file.to_str().unwrap()], dir);
     assert_eq!(o.status.code(), Some(0), "{format}: {}", text(&o.stderr));
     o
 }
@@ -112,12 +112,12 @@ fn p3_6_every_format_written_by_cli() {
         fs::read_to_string(out.join("workspace-theme.json")).unwrap(),
         reference("styles", "", "all_styles-theme.json")
     );
-    // `static` writes c4rizer's own site (P3-423): the index, then per
+    // `static` writes c4izer's own site (P3-423): the index, then per
     // drawable view its SVG (as `render` writes it) and its page.
     let out = dir.0.join("static");
     export(&dir.0, &file_dynamic(&dir), "static", &out);
     let rendered = dir.0.join("rendered");
-    let o = c4rizer(&["render", file_dynamic(&dir).to_str().unwrap(), "-o", rendered.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["render", file_dynamic(&dir).to_str().unwrap(), "-o", rendered.to_str().unwrap()], &dir.0);
     assert!(o.status.code().is_some_and(|c| c < 2), "{}", text(&o.stderr));
     let svgs = names(&rendered);
     let mut expected: Vec<String> = svgs.iter().map(|n| format!("view-{}", n.replace(".svg", ".html"))).collect();
@@ -141,27 +141,27 @@ fn file_dynamic(dir: &Scratch) -> PathBuf {
 fn p3_8_merge_and_generate_commands() {
     // Both commands are in the usage text and in `help`.
     let dir = Scratch::new("p3_8");
-    let help = c4rizer(&["help"], &dir.0);
-    for line in ["c4rizer merge -w FILE -l LAYOUT.json [-v KEY] -o OUT", "c4rizer generate system-landscape -i DIR -o OUT.dsl"] {
+    let help = c4izer(&["help"], &dir.0);
+    for line in ["c4izer-cli merge -w FILE -l LAYOUT.json [-v KEY] -o OUT", "c4izer-cli generate system-landscape -i DIR -o OUT.dsl"] {
         assert!(text(&help.stdout).contains(line), "{}", text(&help.stdout));
     }
     for name in ["merge", "generate"] {
-        let o = c4rizer(&["help", name], &dir.0);
+        let o = c4izer(&["help", name], &dir.0);
         assert_eq!(o.status.code(), Some(0));
-        assert!(text(&o.stdout).starts_with(&format!("usage: c4rizer {name} ")), "{}", text(&o.stdout));
+        assert!(text(&o.stdout).starts_with(&format!("usage: c4izer-cli {name} ")), "{}", text(&o.stdout));
     }
     // `merge` applies a layout, `generate` merges workspaces; the outputs
     // render.
     let (dir, _, _) = merge_setup("p3_8_merge");
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     fs::create_dir_all(dir.0.join("in")).unwrap();
     fs::copy(dir.0.join("out.dsl"), dir.0.join("in/out.dsl")).unwrap();
     fs::copy(dir.0.join("layout.json"), dir.0.join("in/layout.json")).unwrap();
-    let o = c4rizer(&["generate", "system-landscape", "-i", "in", "-o", "land.dsl"], &dir.0);
+    let o = c4izer(&["generate", "system-landscape", "-i", "in", "-o", "land.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     for file in ["out.dsl", "land.dsl"] {
-        let o = c4rizer(&["render", file, "-o", "svg"], &dir.0);
+        let o = c4izer(&["render", file, "-o", "svg"], &dir.0);
         assert!(o.status.code().is_some_and(|c| c < 2), "{file}: {}", text(&o.stderr));
     }
     assert!(dir.0.join("svg/SystemLandscape.svg").exists());
@@ -178,7 +178,7 @@ fn p3_400_export_writes_into_dir() {
     assert_eq!(stdout.matches("   wrote ").count(), 3, "{stdout}");
     // The long spellings and `-w` say the same.
     let long = dir.0.join("long");
-    let o = c4rizer(
+    let o = c4izer(
         &["export", "--format", "mermaid", "--output", long.to_str().unwrap(), "-w", file.to_str().unwrap()],
         &dir.0,
     );
@@ -192,7 +192,7 @@ fn p3_400_default_output_is_file_folder() {
     let sub = dir.0.join("model");
     fs::create_dir_all(&sub).unwrap();
     fs::copy(Path::new(DATA).join("phase3/dynamic.dsl"), sub.join("dynamic.dsl")).unwrap();
-    let o = c4rizer(&["export", "-f", "websequencediagrams", "model/dynamic.dsl"], &dir.0);
+    let o = c4izer(&["export", "-f", "websequencediagrams", "model/dynamic.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert_eq!(
         names(&sub),
@@ -211,13 +211,13 @@ fn p3_401_unknown_format_is_usage_error() {
         vec!["export", "-f", "pdf", file],
         vec!["export", file],
     ] {
-        let o = c4rizer(&args, &dir.0);
+        let o = c4izer(&args, &dir.0);
         assert_eq!(o.status.code(), Some(2), "{args:?}");
         let err = text(&o.stderr);
         for format in ["plantuml/structurizr", "plantuml/c4plantuml", "mermaid", "websequencediagrams", "dot", "ilograph", "json", "theme", "static", "svg", "png"] {
             assert!(err.contains(format), "{args:?} lists {format}: {err}");
         }
-        assert!(err.contains("usage: c4rizer"), "{err}");
+        assert!(err.contains("usage: c4izer"), "{err}");
     }
     assert_eq!(names(&dir.0), ["dynamic.dsl"], "nothing written");
 }
@@ -229,8 +229,8 @@ fn p3_402_export_svg_png_match_render() {
     let path = file.to_str().unwrap();
     let exported = dir.0.join("export");
     let rendered = dir.0.join("render");
-    let export_run = c4rizer(&["export", "-f", "svg", "-o", exported.to_str().unwrap(), path], &dir.0);
-    let render_run = c4rizer(&["render", path, "-o", rendered.to_str().unwrap()], &dir.0);
+    let export_run = c4izer(&["export", "-f", "svg", "-o", exported.to_str().unwrap(), path], &dir.0);
+    let render_run = c4izer(&["render", path, "-o", rendered.to_str().unwrap()], &dir.0);
     assert_eq!(export_run.status.code(), Some(0), "{}", text(&export_run.stderr));
     assert!(matches!(render_run.status.code(), Some(0 | 1)));
     assert_eq!(names(&exported), names(&rendered));
@@ -242,8 +242,8 @@ fn p3_402_export_svg_png_match_render() {
     // without the `png` feature.
     let exported = dir.0.join("export-png");
     let rendered = dir.0.join("render-png");
-    let export_run = c4rizer(&["export", "-f", "png", "-o", exported.to_str().unwrap(), path], &dir.0);
-    let render_run = c4rizer(&["render", path, "-o", rendered.to_str().unwrap(), "--png"], &dir.0);
+    let export_run = c4izer(&["export", "-f", "png", "-o", exported.to_str().unwrap(), path], &dir.0);
+    let render_run = c4izer(&["render", path, "-o", rendered.to_str().unwrap(), "--png"], &dir.0);
     if render_run.status.code() == Some(2) {
         assert_eq!(export_run.status.code(), Some(2));
         assert_eq!(text(&export_run.stderr), text(&render_run.stderr));
@@ -318,26 +318,26 @@ fn p3_416_every_command_reads_json() {
     let dsl = dir.copy("phase3/deployment.dsl", "shop.dsl");
     let (json, dsl) = (json.to_str().unwrap(), dsl.to_str().unwrap());
     // `validate`, `list` and `inspect` read it as the DSL it came from.
-    let v = c4rizer(&["validate", json], &dir.0);
+    let v = c4izer(&["validate", json], &dir.0);
     assert_eq!(v.status.code(), Some(0), "{}", text(&v.stderr));
     for command in ["list", "inspect"] {
-        let a = c4rizer(&[command, json], &dir.0);
-        let b = c4rizer(&[command, dsl], &dir.0);
+        let a = c4izer(&[command, json], &dir.0);
+        let b = c4izer(&[command, dsl], &dir.0);
         assert_eq!(a.status.code(), b.status.code(), "{command}: {}", text(&a.stderr));
         assert_eq!(text(&a.stdout), text(&b.stdout), "{command}");
     }
     // `lint` and `render` build and draw every view.
-    let lint = c4rizer(&["lint", json], &dir.0);
+    let lint = c4izer(&["lint", json], &dir.0);
     assert!(matches!(lint.status.code(), Some(0 | 1)), "{}", text(&lint.stderr));
     let out = dir.0.join("svg");
-    let render = c4rizer(&["render", json, "-o", out.to_str().unwrap()], &dir.0);
+    let render = c4izer(&["render", json, "-o", out.to_str().unwrap()], &dir.0);
     assert!(matches!(render.status.code(), Some(0 | 1)), "{}", text(&render.stderr));
     for key in ["live", "staging", "live-apps"] {
         assert!(out.join(format!("{key}.svg")).exists(), "{key}.svg");
     }
     // `export` writes from it what it writes from the DSL.
     let out = dir.0.join("puml");
-    let o = c4rizer(&["export", "-f", "plantuml", "-o", out.to_str().unwrap(), json], &dir.0);
+    let o = c4izer(&["export", "-f", "plantuml", "-o", out.to_str().unwrap(), json], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     for name in names(&out) {
         assert_eq!(
@@ -351,7 +351,7 @@ fn p3_416_every_command_reads_json() {
     // naming the file, line and column.
     let bad = dir.0.join("bad.json");
     fs::write(&bad, "{\n  \"model\": [\n").unwrap();
-    let e = c4rizer(&["validate", bad.to_str().unwrap()], &dir.0);
+    let e = c4izer(&["validate", bad.to_str().unwrap()], &dir.0);
     assert_eq!(e.status.code(), Some(2));
     assert!(text(&e.stderr).contains("bad.json:3:"), "{}", text(&e.stderr));
 }
@@ -433,23 +433,23 @@ fn p3_425_merge_writes_layout_copy() {
     // What `import-layout` adds to a copy of FILE is what `merge` writes.
     let copy = dir.0.join("copy.dsl");
     fs::write(&copy, MERGE_DSL).unwrap();
-    let o = c4rizer(&["import-layout", layout.to_str().unwrap(), copy.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["import-layout", layout.to_str().unwrap(), copy.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     let imported = fs::read_to_string(&copy).unwrap();
     assert_ne!(imported, MERGE_DSL);
     let out = dir.0.join("out.dsl");
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert!(text(&o.stdout).contains("wrote out.dsl"), "{}", text(&o.stdout));
     let merged = fs::read_to_string(&out).unwrap();
     assert_eq!(merged, imported);
     assert!(merged.contains("at admin "), "{merged}");
     // Long spellings, flags in any order.
-    let o = c4rizer(&["merge", "--output", "long.dsl", "--layout", "layout.json", "--workspace", "file.dsl"], &dir.0);
+    let o = c4izer(&["merge", "--output", "long.dsl", "--layout", "layout.json", "--workspace", "file.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert_eq!(fs::read_to_string(dir.0.join("long.dsl")).unwrap(), imported);
     // With `-v`, only that view changes.
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-v", "ctx", "-o", "ctx.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-v", "ctx", "-o", "ctx.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     let ctx = fs::read_to_string(dir.0.join("ctx.dsl")).unwrap();
     assert_eq!(from(&ctx, "systemLandscape"), from(MERGE_DSL, "systemLandscape"), "land unchanged");
@@ -475,7 +475,7 @@ fn p3_426_merge_refuses_links_to_its_inputs() {
         ("file.dsl", "layout.json"),
         ("inc.dsl", "part.dsl"),
     ] {
-        let o = c4rizer(&["merge", "-w", input, "-l", "layout.json", "-o", out], &dir.0);
+        let o = c4izer(&["merge", "-w", input, "-l", "layout.json", "-o", out], &dir.0);
         assert_eq!(o.status.code(), Some(2), "{out}: {}", text(&o.stderr));
         let e = text(&o.stderr);
         assert!(e.contains(out), "{out}: {e}");
@@ -493,10 +493,10 @@ fn p3_426_merge_refuses_links_to_its_inputs() {
 #[test]
 fn p3_430_merge_refusals_exit_2() {
     let (dir, _, _) = merge_setup("p3_430_refusals");
-    let o = c4rizer(&["merge", "-w", "layout.json", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "layout.json", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
     assert!(text(&o.stderr).contains("workspace JSON"), "{}", text(&o.stderr));
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-v", "nope", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-v", "nope", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
     assert!(text(&o.stderr).contains("no view \"nope\""), "{}", text(&o.stderr));
     assert!(!dir.0.join("out.dsl").exists());
@@ -512,20 +512,20 @@ fn p3_400_export_never_writes_its_input() {
     let json = dir.0.join("dynamic.json");
     let bytes = fs::read(&json).unwrap();
     // `-f json` of `x.json` without `-o` would write `x.json`.
-    let o = c4rizer(&["export", "-f", "json", json.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["export", "-f", "json", json.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
     assert!(text(&o.stderr).contains("dynamic.json"), "{}", text(&o.stderr));
     assert_eq!(fs::read(&json).unwrap(), bytes);
     // `-f theme` of a file named `workspace-theme.json`.
     let theme = dir.0.join("workspace-theme.json");
     fs::copy(&source, &theme).unwrap();
-    let o = c4rizer(&["export", "-f", "theme", theme.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["export", "-f", "theme", theme.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
     assert_eq!(fs::read(&theme).unwrap(), fs::read(&source).unwrap());
     // A view's file that is the diagram file itself (`render`).
     let named = dir.0.join("seq.svg");
     fs::copy(&source, &named).unwrap();
-    let o = c4rizer(&["render", named.to_str().unwrap(), "-o", dir.0.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["render", named.to_str().unwrap(), "-o", dir.0.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
     assert_eq!(fs::read(&named).unwrap(), fs::read(&source).unwrap());
     // An included file, as a per-view text file.
@@ -534,7 +534,7 @@ fn p3_400_export_never_writes_its_input() {
     fs::write(inc.join("main.dsl"), "workspace {\n    !include structurizr-ctx.mmd\n    views {\n        systemContext s \"ctx\" \"Ctx\" {\n            include *\n        }\n    }\n}\n").unwrap();
     let part = "model {\n    s = softwareSystem \"S\"\n}\n";
     fs::write(inc.join("structurizr-ctx.mmd"), part).unwrap();
-    let o = c4rizer(&["export", "-f", "mermaid", inc.join("main.dsl").to_str().unwrap()], &dir.0);
+    let o = c4izer(&["export", "-f", "mermaid", inc.join("main.dsl").to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
     assert_eq!(fs::read_to_string(inc.join("structurizr-ctx.mmd")).unwrap(), part);
 }
@@ -548,7 +548,7 @@ fn p3_404_case_colliding_keys_refused() {
     fs::write(&file, "workspace {\n    model {\n        s = softwareSystem \"S\"\n    }\n    views {\n        systemContext s \"Ctx\" \"A\" {\n            include *\n        }\n        systemContext s \"ctx\" \"B\" {\n            include *\n        }\n    }\n}\n").unwrap();
     for format in ["mermaid", "plantuml", "dot", "static"] {
         let out = dir.0.join(format);
-        let o = c4rizer(&["export", "-f", format, "-o", out.to_str().unwrap(), file.to_str().unwrap()], &dir.0);
+        let o = c4izer(&["export", "-f", format, "-o", out.to_str().unwrap(), file.to_str().unwrap()], &dir.0);
         assert_eq!(o.status.code(), Some(2), "{format}: {}", text(&o.stderr));
         assert!(text(&o.stderr).contains("\"Ctx\" and \"ctx\""), "{format}: {}", text(&o.stderr));
         assert!(names(&out).is_empty(), "{format}");
@@ -559,7 +559,7 @@ fn p3_404_case_colliding_keys_refused() {
 fn p3_426_merge_never_changes_input() {
     let (dir, _, file) = merge_setup("p3_426");
     let before = fs::metadata(&file).unwrap().modified().unwrap();
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert_eq!(fs::read_to_string(&file).unwrap(), MERGE_DSL);
     assert_eq!(fs::metadata(&file).unwrap().modified().unwrap(), before);
@@ -568,7 +568,7 @@ fn p3_426_merge_never_changes_input() {
     assert_eq!(without_layout(&merged), without_layout(MERGE_DSL));
     assert_ne!(merged, MERGE_DSL);
     // OUT naming FILE is refused and FILE stays as it was.
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "./file.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "./file.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stdout));
     assert!(text(&o.stderr).contains("file.dsl"), "{}", text(&o.stderr));
     assert_eq!(fs::read_to_string(&file).unwrap(), MERGE_DSL);
@@ -577,7 +577,7 @@ fn p3_426_merge_never_changes_input() {
 #[test]
 fn p3_427_merge_matches_canonical_names() {
     let (dir, _, _) = merge_setup("p3_427");
-    let o = c4rizer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "file.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     let merged = fs::read_to_string(dir.0.join("out.dsl")).unwrap();
     // `admin` and `store` match `Person://Admin` and
@@ -601,10 +601,10 @@ fn p3_427_merge_matches_canonical_names() {
 /// Runs `generate system-landscape -i in -o land.dsl` in `dir` and
 /// returns the written file.
 fn generate(dir: &Path) -> String {
-    let o = c4rizer(&["generate", "system-landscape", "-i", "in", "-o", "land.dsl"], dir);
+    let o = c4izer(&["generate", "system-landscape", "-i", "in", "-o", "land.dsl"], dir);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert!(text(&o.stdout).contains("wrote land.dsl"), "{}", text(&o.stdout));
-    let v = c4rizer(&["validate", "land.dsl"], dir);
+    let v = c4izer(&["validate", "land.dsl"], dir);
     assert_eq!(v.status.code(), Some(0), "{}", text(&v.stderr));
     fs::read_to_string(dir.join("land.dsl")).unwrap()
 }
@@ -656,7 +656,7 @@ fn p3_428_generate_landscape() {
     // naming an input of DIR; nothing is written.
     let before = names(&input);
     for out in ["in/land.dsl", "in/a.dsl", "in/sub/new.dsl"] {
-        let o = c4rizer(&["generate", "system-landscape", "-i", "in", "-o", out], &dir.0);
+        let o = c4izer(&["generate", "system-landscape", "-i", "in", "-o", out], &dir.0);
         assert_eq!(o.status.code(), Some(2), "{out}: {}", text(&o.stderr));
         assert!(text(&o.stderr).contains(out.rsplit('/').next().unwrap()), "{out}: {}", text(&o.stderr));
     }
@@ -686,7 +686,7 @@ fn p3_429_generate_keeps_first_description() {
 fn p3_430_merge_generate_exit_codes() {
     let (dir, _, _) = merge_setup("p3_430");
     let usage = |args: &[&str]| {
-        let o = c4rizer(args, &dir.0);
+        let o = c4izer(args, &dir.0);
         assert_eq!(o.status.code(), Some(2), "{args:?}: {}", text(&o.stderr));
         assert!(text(&o.stderr).contains("usage:"), "{args:?}: {}", text(&o.stderr));
     };
@@ -704,7 +704,7 @@ fn p3_430_merge_generate_exit_codes() {
     usage(&["generate", "system-landscape", "-i", ".", "-o", "x.dsl", "-v", "k"]);
     // A parse error of any input: exit 1 naming the file.
     let parse_error = |args: &[&str], name: &str| {
-        let o = c4rizer(args, &dir.0);
+        let o = c4izer(args, &dir.0);
         assert_eq!(o.status.code(), Some(1), "{args:?}: {}", text(&o.stderr));
         assert!(text(&o.stderr).contains(name), "{args:?}: {}", text(&o.stderr));
     };
@@ -723,9 +723,9 @@ fn p3_430_merge_generate_exit_codes() {
     parse_error(&["generate", "system-landscape", "-i", "in", "-o", "land.dsl"], "c.json:");
     assert!(!dir.0.join("land.dsl").exists(), "nothing written on an error");
     // A missing input is an I/O error, exit 2.
-    let o = c4rizer(&["merge", "-w", "missing.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
+    let o = c4izer(&["merge", "-w", "missing.dsl", "-l", "layout.json", "-o", "out.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
-    let o = c4rizer(&["generate", "system-landscape", "-i", "missing", "-o", "land.dsl"], &dir.0);
+    let o = c4izer(&["generate", "system-landscape", "-i", "missing", "-o", "land.dsl"], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stderr));
 }
 
@@ -739,7 +739,7 @@ fn p3_432_animation_export() {
     let dir = Scratch::new("p3_432");
     let file = dir.copy("phase3/dynamic.dsl", "dynamic.dsl");
     let out = dir.0.join("out");
-    let o = c4rizer(&["export", "-f", "svg", "--animation", "-o", out.to_str().unwrap(), file.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["export", "-f", "svg", "--animation", "-o", out.to_str().unwrap(), file.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     assert!(names(&out).len() > 1, "one image per step");
 }
@@ -756,7 +756,7 @@ fn p3_419_import_layout_never_writes_a_json_base() {
         "workspace {\n    model {\n        a = person \"A\"\n        s = softwareSystem \"S\"\n        a -> s \"Uses\"\n    }\n    views {\n        systemContext s \"ctx\" {\n            include *\n        }\n    }\n}\n",
     )
     .unwrap();
-    let o = c4rizer(&["export", "-f", "json", base.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["export", "-f", "json", base.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(0), "{}", text(&o.stderr));
     let json = dir.0.join("base.json");
     let before = fs::read(&json).unwrap();
@@ -769,7 +769,7 @@ fn p3_419_import_layout_never_writes_a_json_base() {
   "views": {"systemContextViews": [{"key": "ctx", "elements": [{"id": "1", "x": 100, "y": 100}, {"id": "2", "x": 100, "y": 600}]}]}}"#,
     )
     .unwrap();
-    let o = c4rizer(&["import-layout", layout.to_str().unwrap(), child.to_str().unwrap()], &dir.0);
+    let o = c4izer(&["import-layout", layout.to_str().unwrap(), child.to_str().unwrap()], &dir.0);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o.stdout));
     assert!(text(&o.stderr).contains("base.json"), "{}", text(&o.stderr));
     assert_eq!(fs::read(&json).unwrap(), before, "the JSON is unchanged");

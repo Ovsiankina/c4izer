@@ -2,8 +2,8 @@
 //! editor's Settings menu): the view's `maxCrossings` line added,
 //! rewritten in place, removed, and undone byte for byte.
 
-use c4rizer_core::edit::{self, Edit};
-use c4rizer_core::model;
+use c4izer_core::edit::{self, Edit};
+use c4izer_core::model;
 
 const PAIR: &str = r#"workspace {
     model {

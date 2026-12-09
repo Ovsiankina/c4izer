@@ -29,7 +29,7 @@ fn r1() -> CornerRadius {
 /// True while the keyboard drives: from a Tab until the next pointer
 /// press (behaviour change 2: the focus ring shows only then).
 pub fn keyboard_driving(ctx: &egui::Context) -> bool {
-    let id = egui::Id::unique("c4rizer-keyboard-driving");
+    let id = egui::Id::unique("c4izer-keyboard-driving");
     let (tab, pointer) = ctx.input(|i| {
         (
             i.key_pressed(egui::Key::Tab),
@@ -371,7 +371,7 @@ pub fn segmented(ui: &mut Ui, items: &[Segment<'_>], fill: bool) -> Option<usize
     for (i, seg) in items.iter().enumerate() {
         let w = if fill { each } else { widths[i] };
         let rect = Rect::from_min_size(egui::pos2(x, outer.min.y + 1.0), Vec2::new(w, SIZE_CONTROL - 2.0));
-        let id = ui.scope_id().with(("c4rizer-seg", i, seg.tip));
+        let id = ui.scope_id().with(("c4izer-seg", i, seg.tip));
         let sense = if seg.enabled { Sense::click() } else { Sense::hover() };
         let response = ui.interact(rect, id, sense);
         let hovered = seg.enabled && response.hovered();
@@ -452,7 +452,7 @@ pub fn section_with_action<R>(
     action: Option<(&str, &str)>,
     body: impl FnOnce(&mut Ui) -> R,
 ) -> (Option<R>, bool) {
-    let key = egui::Id::unique(("c4rizer-section", id));
+    let key = egui::Id::unique(("c4izer-section", id));
     let mut open = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or(default_open);
     let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), SIZE_ROW), Sense::click());
     let icon_rect = Rect::from_min_size(egui::pos2(rect.min.x + PAD, rect.center().y - 6.0), Vec2::splat(12.0));
@@ -613,7 +613,7 @@ pub fn select(ui: &mut Ui, id: &str, current: &str, choices: &[String], selected
     ui.scope(|ui| {
         field_style(ui);
         let width = ui.available_width();
-        egui::ComboBox::from_id_salt(("c4rizer-select", id))
+        egui::ComboBox::from_id_salt(("c4izer-select", id))
             .width(width)
             .height(7.0 * SIZE_ROW)
             .selected_text(current)
@@ -703,7 +703,7 @@ pub fn swatch(ui: &mut Ui, id: &str, value: Option<[u8; 3]>) -> Option<[u8; 3]> 
     }
     p.rect_stroke(chip, CornerRadius::same(1), Stroke::new(1.0, LINE_STRONG), StrokeKind::Inside);
     let mut picked = None;
-    let key = egui::Id::unique(("c4rizer-swatch-colour", id));
+    let key = egui::Id::unique(("c4izer-swatch-colour", id));
     egui::Popup::from_toggle_button_response(&response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .show(|ui| {

@@ -5,19 +5,19 @@
 // Tests name the model `m`, the build `b`, a line `l`, as the router does.
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit;
-use c4rizer_core::export;
-use c4rizer_core::geom::{Contact, Point, Segment};
-use c4rizer_core::lint::Rule;
-use c4rizer_core::model::{self, Model, ModelError, ModelErrorKind, ViewSpec};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::route::{self, LineEnd, RouteConfig, Side};
-use c4rizer_core::scene::SceneLine;
-use c4rizer_core::view::{BoxId, EdgeId};
+use c4izer_core::edit;
+use c4izer_core::export;
+use c4izer_core::geom::{Contact, Point, Segment};
+use c4izer_core::lint::Rule;
+use c4izer_core::model::{self, Model, ModelError, ModelErrorKind, ViewSpec};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::route::{self, LineEnd, RouteConfig, Side};
+use c4izer_core::scene::SceneLine;
+use c4izer_core::view::{BoxId, EdgeId};
 
 const EXAMPLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example.dsl"));
 const GOLDEN: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/golden");
@@ -224,7 +224,7 @@ fn p3_301_dynamic_via_names_step() {
     let v = view(&m, "flow");
     assert_eq!(v.vias[0].order.as_ref().map(|o| o.value.as_str()), Some("3"));
     assert_eq!(v.vias[1].order, None);
-    let plan = c4rizer_core::view::plan(&m, v);
+    let plan = c4izer_core::view::plan(&m, v);
     let of = |order: &str| {
         plan.edges
             .iter()
@@ -235,7 +235,7 @@ fn p3_301_dynamic_via_names_step() {
     };
     assert_eq!(of("3"), [Point::new(40, 50), Point::new(40, 70)], "`via 3:` names step 3");
     assert_eq!(of("2"), [Point::new(0, 50), Point::new(0, 70)], "the plain form names the lowest-numbered step");
-    assert_eq!(of("1"), [] as [c4rizer_core::geom::Point; 0]);
+    assert_eq!(of("1"), [] as [c4izer_core::geom::Point; 0]);
     // The two forms naming the same step are two `via` lines for one line.
     let e = error(&dynamic("            via 2: web -> db 0 500\n            via web -> db 0 600"));
     assert!(matches!(e.kind, ModelErrorKind::DuplicateVia { .. }), "{e}");
@@ -296,8 +296,8 @@ fn p3_302_via_errors() {
 #[test]
 fn p3_4_plan_edge_carries_vertices() {
     let m = parse(&c2("            via web -> db 100 500 -100 700"));
-    let plan = c4rizer_core::view::plan(&m, view(&m, "c2"));
-    let element = |b: c4rizer_core::view::BoxId| m.element(plan.boxes[b.0 as usize].element).name.value.clone();
+    let plan = c4izer_core::view::plan(&m, view(&m, "c2"));
+    let element = |b: c4izer_core::view::BoxId| m.element(plan.boxes[b.0 as usize].element).name.value.clone();
     for e in &plan.edges {
         if element(e.source) == "Web" && element(e.destination) == "Db" {
             assert_eq!(e.vertices, [Point::new(10, 50), Point::new(-10, 70)], "grid units, in order");
@@ -422,7 +422,7 @@ fn p3_308_vertex_line_never_trunk_or_joined() {
 
 #[test]
 fn p3_309_l28_vertex_in_box_or_repeated() {
-    let l28 = |b: &ViewBuild| -> Vec<c4rizer_core::lint::Finding> {
+    let l28 = |b: &ViewBuild| -> Vec<c4izer_core::lint::Finding> {
         b.report.findings.iter().filter(|f| f.rule == Rule::VertexPlacement).cloned().collect()
     };
     let (_, clean) = c2_build("            via web -> db 0 600 450 650");
@@ -434,13 +434,13 @@ fn p3_309_l28_vertex_in_box_or_repeated() {
     let found = l28(&b);
     assert_eq!(found.len(), 2, "{found:?}");
     assert_eq!(Rule::VertexPlacement.code(), "L28");
-    assert_eq!(Rule::VertexPlacement.severity(), c4rizer_core::lint::Severity::Warning);
+    assert_eq!(Rule::VertexPlacement.severity(), c4izer_core::lint::Severity::Warning);
     assert!(found[0].message.contains("Api"), "{}", found[0].message);
     assert_eq!(&src[found[0].spans[0].range()], "700 400");
     assert_eq!(&src[found[1].spans[0].range()], "0 600");
     assert_eq!(found[1].spans[0].range().start, src.rfind("0 600").expect("written"), "the repeat is named");
     let line = line(&m, &b, "Web", "Db");
-    assert!(found.iter().all(|f| f.items == [c4rizer_core::scene::ItemKey::Line(line.edge)]));
+    assert!(found.iter().all(|f| f.items == [c4izer_core::scene::ItemKey::Line(line.edge)]));
 }
 
 /// `edits` applied to `src`: the new text and its inverse.
@@ -541,7 +541,7 @@ fn p3_316_export_draws_scene_lines() {
         // The PNG draws the bent line: pixels at the vertex and along its
         // first leg are line-coloured with the vertex, page-white without.
         let (_, plain) = c2_build("");
-        let ink = |scene: &c4rizer_core::scene::Scene, p: Point| -> bool {
+        let ink = |scene: &c4izer_core::scene::Scene, p: Point| -> bool {
             let width = u32::try_from(scene.bounds.width()).expect("width");
             let png = export::png(scene, width).expect("png");
             let pixmap = resvg::tiny_skia::Pixmap::decode_png(&png).expect("decodes");
@@ -587,8 +587,8 @@ const SHOP_JSON: &str = r#"{"model": {
 
 #[test]
 fn p3_317_import_layout_copies_vertices() {
-    use c4rizer_core::import;
-    use c4rizer_core::model::NoticeKind;
+    use c4izer_core::import;
+    use c4izer_core::model::NoticeKind;
     let src = c2("");
     let parsed = model::parse(&src).expect("parses");
     let imported = import::import_layout(&parsed, SHOP_JSON).expect("imports");
@@ -693,7 +693,7 @@ fn p3_301_swap_steps_renumbers_via_lines() {
     assert!(done.text.contains("via 2: web -> db 400 600"), "{}", done.text);
     let m = parse(&done.text);
     let v = view(&m, "flow");
-    let plan = c4rizer_core::view::plan(&m, v);
+    let plan = c4izer_core::view::plan(&m, v);
     let again = plan
         .edges
         .iter()
@@ -731,7 +731,7 @@ fn p3_304_vertex_on_own_earlier_leg() {
 #[test]
 fn p3_309_vertex_lines_count_like_any_other() {
     let rules = [Rule::Unroutable, Rule::SegmentAngle, Rule::ThroughBox, Rule::Crossings, Rule::LabelOverLine];
-    let of = |r: &c4rizer_core::lint::Report| -> Vec<(Rule, String)> {
+    let of = |r: &c4izer_core::lint::Report| -> Vec<(Rule, String)> {
         r.findings.iter().filter(|f| rules.contains(&f.rule)).map(|f| (f.rule, f.message.clone())).collect()
     };
     // L4: api -> db must cross web -> db to reach its vertex, which lies
@@ -743,7 +743,7 @@ fn p3_309_vertex_lines_count_like_any_other() {
         let (_, b) = c2_build(lines);
         let without: String = lines.lines().filter(|l| !l.trim_start().starts_with("via ")).collect::<Vec<_>>().join("\n");
         let plain_model = parse(&c2(&without));
-        let relinted = c4rizer_core::lint::lint(&plain_model, &b.scene);
+        let relinted = c4izer_core::lint::lint(&plain_model, &b.scene);
         assert_eq!(of(&b.report), of(&relinted), "{lines}: lint treats vertex lines like the rest");
     }
     let (_, b) = c2_build(crossing);
@@ -757,7 +757,7 @@ fn p3_309_vertex_lines_count_like_any_other() {
         b.report
             .findings
             .iter()
-            .any(|f| f.rule == Rule::Unroutable && f.items == [c4rizer_core::scene::ItemKey::Line(web_db)]),
+            .any(|f| f.rule == Rule::Unroutable && f.items == [c4izer_core::scene::ItemKey::Line(web_db)]),
         "{:?}",
         b.report.findings
     );
@@ -805,7 +805,7 @@ fn p3_301_swap_in_parallel_block_renumbers_only_its_steps() {
     assert!(done.text.contains("via 2: api -> db 900 600"), "{}", done.text);
     let m = parse(&done.text);
     let v = view(&m, "p");
-    let plan = c4rizer_core::view::plan(&m, v);
+    let plan = c4izer_core::view::plan(&m, v);
     let carried = plan.edges.iter().find(|e| e.vertices == [Point::new(45, 30)]).expect("web -> api keeps its vertex");
     let step = v.steps.iter().find(|s| s.order == carried.order.clone().unwrap_or_default() && m.element(s.destination.value).name.value == "Api").expect("step");
     assert_eq!(step.description.as_ref().map(|d| d.value.as_str()), Some("Asks"));

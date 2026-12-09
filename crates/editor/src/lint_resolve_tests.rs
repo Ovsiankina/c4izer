@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::lint::Rule;
+use c4izer_core::lint::Rule;
 
 use crate::files::{self, FileEvent, UiState, WriteRequest};
 use crate::state::{Command, Effect, Event, State};
@@ -113,7 +113,7 @@ impl Shell {
             f.rule == rule
                 && name.is_none_or(|n| {
                     f.subjects.iter().any(|m| {
-                        matches!(m, c4rizer_core::scene::ModelId::Element(e) if model.element(*e).name.value == n)
+                        matches!(m, c4izer_core::scene::ModelId::Element(e) if model.element(*e).name.value == n)
                     })
                 })
         })

@@ -4,7 +4,7 @@
 //! draw list come out. Every EDIT requirement is tested here with a
 //! temp-dir file, without a window (HLD §6).
 //!
-//! Depends on: `camera`, `worker`, `files`, `history`, `c4rizer-core`
+//! Depends on: `camera`, `worker`, `files`, `history`, `c4izer-core`
 //! (model, edit, pipeline, place, view, scene, lint, geom).
 
 // Shape: `State::handle(Event) -> Vec<Effect>` is the only mutator. The
@@ -86,20 +86,20 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use c4rizer_core::edit::{
+use c4izer_core::edit::{
     Edit, ElementField, RelationshipField, RelationshipRef, StyleProperty, StyleTarget, TextTarget,
     ViewField, apply,
 };
-use c4rizer_core::geom::{GRID_PX, Point, Rect, snap_px_to_grid};
-use c4rizer_core::lint::Finding;
-use c4rizer_core::model::{
+use c4izer_core::geom::{GRID_PX, Point, Rect, snap_px_to_grid};
+use c4izer_core::lint::Finding;
+use c4izer_core::model::{
     Colour, ElementId, ElementKey, ElementKind, LabelMode, Mode, Model, ModelError, PaperSize, Parsed, RelationshipId, Routing, Shape,
     ViewKind, parse_with,
 };
-use c4rizer_core::pipeline::{ViewBuild, default_view, keep_across_reparse};
-use c4rizer_core::place::Keep;
-use c4rizer_core::scene::{ItemKey, ModelId, Scene, texts_fit};
-use c4rizer_core::view::{BoundaryOf, BoxId, PlanBox};
+use c4izer_core::pipeline::{ViewBuild, default_view, keep_across_reparse};
+use c4izer_core::place::Keep;
+use c4izer_core::scene::{ItemKey, ModelId, Scene, texts_fit};
+use c4izer_core::view::{BoundaryOf, BoxId, PlanBox};
 
 use crate::camera::{Camera, Fit, ScenePoint, ScreenPoint, ZOOM_STEP};
 use crate::files::{self, ContentHash, FileEvent, FileMemory, UiState, WriteRequest, export_dir, export_name};
@@ -394,9 +394,9 @@ pub enum Command {
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-15 / issue #5)
     SetLineStyle {
         /// `all <tag>` or `this line only`.
-        target: c4rizer_core::edit::LineStyleTarget,
+        target: c4izer_core::edit::LineStyleTarget,
         /// The property and value.
-        property: c4rizer_core::edit::LineStyleProperty,
+        property: c4izer_core::edit::LineStyleProperty,
     },
     /// Align the selected boxes, one undo step (EDIT-20).
     Align(Alignment),
@@ -450,7 +450,7 @@ pub enum Command {
     /// Set the open view's crossing style (the right panel's "Crossings"
     /// choice), one undo step (P4-521).
     // APPROVER: new pub item
-    SetCrossingStyle(c4rizer_core::model::CrossingStyle),
+    SetCrossingStyle(c4izer_core::model::CrossingStyle),
     /// Set the open view's crossing budget (the Settings menu's "Max
     /// crossings"), one undo step (CORE-17).
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, Settings menu)
@@ -458,7 +458,7 @@ pub enum Command {
     /// Set the open view's line colours (the Settings menu's "Line
     /// colours": `Plain | From box`), one undo step (P5-309).
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-13)
-    SetLineColours(c4rizer_core::model::LineColours),
+    SetLineColours(c4izer_core::model::LineColours),
     /// Add a tag to every selected box, or every selected line, one undo
     /// step; closes the add-tag popup (P5-204..P5-206).
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-12 / issue #2)
@@ -725,7 +725,7 @@ pub enum Gesture {
     // APPROVER: new pub item
     DraggingVertex {
         /// The line, by its plan edge in the scene shown.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// Index of the vertex in the line's vertices.
         index: usize,
         /// Every vertex of the line, grid units, the dragged one at its
@@ -736,11 +736,11 @@ pub enum Gesture {
     // APPROVER: new pub item
     DraggingEnd {
         /// The line, by its plan edge in the scene shown.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// True for the destination end, false for the source end.
         destination: bool,
         /// The snap point the end sits on, `None` away from every one.
-        snapped: Option<c4rizer_core::anchor::Anchor>,
+        snapped: Option<c4izer_core::anchor::Anchor>,
         /// The pointer, screen px.
         at: ScreenPoint,
     },
@@ -749,7 +749,7 @@ pub enum Gesture {
     // APPROVER: new pub item
     DraggingLabel {
         /// The line, by its plan edge in the scene shown.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// Where the drag started, screen px.
         from: ScreenPoint,
         /// The label's point on its line at the start, scene px: the
@@ -891,9 +891,9 @@ pub enum Action {
         /// The selected lines' relationships.
         relationships: Vec<RelationshipRef>,
         /// `all <tag>` or `this line only`.
-        target: c4rizer_core::edit::LineStyleTarget,
+        target: c4izer_core::edit::LineStyleTarget,
         /// Property and value.
-        property: c4rizer_core::edit::LineStyleProperty,
+        property: c4izer_core::edit::LineStyleProperty,
     },
     /// Reset to tag style on several lines (P5-357).
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-15 / issue #5)
@@ -954,7 +954,7 @@ pub enum Action {
         /// The view.
         view: ViewRef,
         /// The mode written, `None` for no line (`lineColours plain`).
-        mode: Option<c4rizer_core::model::LineColours>,
+        mode: Option<c4izer_core::model::LineColours>,
     },
     /// Set the view's `crossings` line, `None` to remove it (P4-521).
     // APPROVER: new pub item
@@ -962,14 +962,14 @@ pub enum Action {
         /// The view.
         view: ViewRef,
         /// The style written, `None` for no line (`crossings gap`).
-        style: Option<c4rizer_core::model::CrossingStyle>,
+        style: Option<c4izer_core::model::CrossingStyle>,
     },
     /// Add or remove one tag on several boxes or lines, one batch
     /// (P5-204..P5-206).
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-12 / issue #2)
     Tags {
         /// The selected boxes or lines.
-        targets: Vec<c4rizer_core::edit::TagTarget>,
+        targets: Vec<c4izer_core::edit::TagTarget>,
         /// The tag.
         tag: String,
         /// True to add, false to remove.
@@ -990,7 +990,7 @@ pub enum Action {
         /// The view.
         view: ViewRef,
         /// The bridges, each `(carrier, other)`.
-        bridges: Vec<(c4rizer_core::edit::LineRef, c4rizer_core::edit::LineRef)>,
+        bridges: Vec<(c4izer_core::edit::LineRef, c4izer_core::edit::LineRef)>,
         /// Every box of `view` at its centre, px (EDIT-26 first write).
         layout: BTreeMap<ElementKey, (i32, i32)>,
     },
@@ -1024,7 +1024,7 @@ pub enum Action {
         /// The view.
         view: ViewRef,
         /// The bundles, each its members.
-        bundles: Vec<Vec<c4rizer_core::edit::LineRef>>,
+        bundles: Vec<Vec<c4izer_core::edit::LineRef>>,
         /// Every box of `view` at its centre, px (EDIT-26 first write).
         layout: BTreeMap<ElementKey, (i32, i32)>,
     },
@@ -1046,9 +1046,9 @@ pub struct AnchorChange {
     /// The dynamic step number, `None` in other views.
     pub order: Option<String>,
     /// The source end's point, `None` for the router's.
-    pub from: Option<c4rizer_core::anchor::Anchor>,
+    pub from: Option<c4izer_core::anchor::Anchor>,
     /// The destination end's point, `None` for the router's.
-    pub to: Option<c4rizer_core::anchor::Anchor>,
+    pub to: Option<c4izer_core::anchor::Anchor>,
 }
 
 /// One line's new vertex list, as `edit::Edit::SetVia` names it
@@ -1173,7 +1173,7 @@ pub struct DrawList<'a> {
     // DECISION: crate-private (the editor is a binary; no literal outside
     // the crate), so no pub item is added; empty paints every 2px line
     // 1.5px, the default look.
-    pub(crate) written_thickness: Vec<c4rizer_core::view::EdgeId>,
+    pub(crate) written_thickness: Vec<c4izer_core::view::EdgeId>,
     /// While a box drag is under way, the alignment guides, scene px
     /// (P5-503): marks, never scene items.
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-18, #8).
@@ -1297,7 +1297,7 @@ pub enum MenuAction {
     // APPROVER: new pub item
     ReleaseAnchor {
         /// The line, by its plan edge in the scene shown.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// True for the destination end.
         destination: bool,
     },
@@ -1308,21 +1308,21 @@ pub enum MenuAction {
     // APPROVER: new pub item
     UngroupBus {
         /// The line, by its plan edge in the scene shown.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
     },
     /// Take one line out of its bus (P4-425).
     // APPROVER: new pub item
     RemoveFromBus {
         /// The line, by its plan edge in the scene shown.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
     },
     /// "Bridge on the other line" at a crossing (P4-522).
     // APPROVER: new pub item
     FlipBridge {
         /// The crossing's carrier, by its plan edge in the scene shown.
-        carrier: c4rizer_core::view::EdgeId,
+        carrier: c4izer_core::view::EdgeId,
         /// The crossing's passing line.
-        passing: c4rizer_core::view::EdgeId,
+        passing: c4izer_core::view::EdgeId,
     },
     /// "Group…": open the group-name popup for the selected boxes
     /// (P5-107, P5-108).
@@ -1664,7 +1664,7 @@ impl State {
             return on;
         }
         let Some(model) = self.model() else { return false };
-        let read = |props: &[c4rizer_core::model::Property]| {
+        let read = |props: &[c4izer_core::model::Property]| {
             props
                 .iter()
                 .rev()
@@ -2390,7 +2390,7 @@ impl State {
         let ids: Vec<ElementId> = self.selected_elements().iter().filter_map(|k| model.find(k)).collect();
         let first = *ids.first()?;
         let styles: Vec<_> = ids.iter().map(|&id| model.style_of(id)).collect();
-        let shared = |f: &dyn Fn(&c4rizer_core::model::ResolvedStyle) -> String| {
+        let shared = |f: &dyn Fn(&c4izer_core::model::ResolvedStyle) -> String| {
             styles.windows(2).all(|w| f(&w[0]) == f(&w[1]))
         };
         let background = shared(&|s| s.background.to_string()).then_some(styles[0].background);
@@ -4739,7 +4739,7 @@ impl State {
     }
 
     /// The resolved style of the hovered line in the shown plan.
-    fn hovered_style(&self) -> Option<c4rizer_core::model::ResolvedRelationshipStyle> {
+    fn hovered_style(&self) -> Option<c4izer_core::model::ResolvedRelationshipStyle> {
         let (ItemKey::Line(edge) | ItemKey::Label(edge)) = self.hover? else {
             return None;
         };
@@ -5399,7 +5399,7 @@ impl State {
     /// The spec whose `at` lines a layout command in the open view
     /// writes: the declared view (a filtered view's base, P2-313), or the
     /// default view as `pipeline::default_view` builds it (EDIT-15).
-    fn layout_spec(&self) -> Option<(ViewRef, c4rizer_core::model::ViewSpec)> {
+    fn layout_spec(&self) -> Option<(ViewRef, c4izer_core::model::ViewSpec)> {
         let (view, model) = (self.view.as_ref()?, self.model()?);
         if self.unsupported(view) {
             return None;
@@ -5424,11 +5424,11 @@ impl State {
     fn auto_place(&mut self) -> Vec<Effect> {
         let Some((view, spec)) = self.layout_spec() else { return Vec::new() };
         let Some(model) = self.model() else { return Vec::new() };
-        let mut plan = c4rizer_core::view::plan_in(model, &spec, self.mode);
+        let mut plan = c4izer_core::view::plan_in(model, &spec, self.mode);
         for b in &mut plan.boxes {
             b.centre = None;
         }
-        let centres = c4rizer_core::place::place(&plan, &Keep::default());
+        let centres = c4izer_core::place::place(&plan, &Keep::default());
         let boxes: BTreeMap<ElementKey, (i32, i32)> = plan
             .boxes
             .iter()
@@ -5589,13 +5589,13 @@ impl State {
         if spec.options().max_crossings == budget || self.refuse_json() || self.read_only() {
             return Vec::new();
         }
-        let budget = (budget != c4rizer_core::model::ViewOptions::DEFAULT.max_crossings).then_some(budget);
+        let budget = (budget != c4izer_core::model::ViewOptions::DEFAULT.max_crossings).then_some(budget);
         self.write(Action::SetMaxCrossings { view, budget })
     }
 
     /// The line colours of the open view (P5-309), `None` when it has no
     /// layout to edit.
-    pub(crate) fn line_colours(&self) -> Option<c4rizer_core::model::LineColours> {
+    pub(crate) fn line_colours(&self) -> Option<c4izer_core::model::LineColours> {
         self.layout_spec().map(|(_, spec)| spec.options().line_colours)
     }
 
@@ -5604,12 +5604,12 @@ impl State {
     /// mode.
     // DECISION: plain removes the line, as 0 does for `maxCrossings`: the
     // default needs no line.
-    fn set_line_colours(&mut self, mode: c4rizer_core::model::LineColours) -> Vec<Effect> {
+    fn set_line_colours(&mut self, mode: c4izer_core::model::LineColours) -> Vec<Effect> {
         let Some((view, spec)) = self.layout_spec() else { return Vec::new() };
         if spec.options().line_colours == mode || self.refuse_json() || self.read_only() {
             return Vec::new();
         }
-        let mode = (mode != c4rizer_core::model::ViewOptions::DEFAULT.line_colours).then_some(mode);
+        let mode = (mode != c4izer_core::model::ViewOptions::DEFAULT.line_colours).then_some(mode);
         self.write(Action::SetLineColours { view, mode })
     }
 
@@ -6295,11 +6295,11 @@ fn rebuild_first_write(parsed: &Parsed, edits: &[Edit]) -> Vec<Edit> {
         // (deterministic, no routing on the UI thread, EDIT-25): the view
         // as the CLI would place it from the file now, written `at` lines
         // kept by the plan.
-        let plan = c4rizer_core::view::plan(model, spec);
+        let plan = c4izer_core::view::plan(model, spec);
         if plan.boxes.iter().all(|b| placed.contains(&b.element)) {
             continue;
         }
-        let centres = c4rizer_core::place::place(&plan, &Keep::default());
+        let centres = c4izer_core::place::place(&plan, &Keep::default());
         let mut entries: BTreeMap<ElementId, (ElementKey, (i32, i32))> = BTreeMap::new();
         for b in &plan.boxes {
             if placed.contains(&b.element) || moved.contains(&b.element) {
@@ -6418,20 +6418,20 @@ mod tests {
     // the plan gives one). Each drives `State::handle` with a temp-dir
     // file, `files` and `worker::serve`, no window (HLD §6).
 
-    use c4rizer_core::model::ElementKey;
+    use c4izer_core::model::ElementKey;
     use std::collections::BTreeMap;
     use std::path::PathBuf;
     use std::sync::atomic::AtomicBool;
     use std::time::{Duration, Instant};
 
-    use c4rizer_core::edit::{RelationshipRef, StyleProperty, StyleTarget, TextTarget, ViewField};
-    use c4rizer_core::geom::{GRID_PX, Point, Rect, snap_px_to_grid};
-    use c4rizer_core::lint::Rule;
-    use c4rizer_core::model::{Colour, Model, Parsed, Shape, ViewKind, parse};
-    use c4rizer_core::pipeline::build_view;
-    use c4rizer_core::place::Keep;
-    use c4rizer_core::scene::{ItemKey, Scene, texts_fit};
-    use c4rizer_core::view::BoxId;
+    use c4izer_core::edit::{RelationshipRef, StyleProperty, StyleTarget, TextTarget, ViewField};
+    use c4izer_core::geom::{GRID_PX, Point, Rect, snap_px_to_grid};
+    use c4izer_core::lint::Rule;
+    use c4izer_core::model::{Colour, Model, Parsed, Shape, ViewKind, parse};
+    use c4izer_core::pipeline::build_view;
+    use c4izer_core::place::Keep;
+    use c4izer_core::scene::{ItemKey, Scene, texts_fit};
+    use c4izer_core::view::BoxId;
 
     use super::{
         Action, Alignment, Axis, Button, Command, Dialog, Effect, Event, Gesture, HIT_TOLERANCE_PX, Input, Key, Mark,
@@ -7322,7 +7322,7 @@ mod tests {
             .find(|l| scene.boxes[l.source.0 as usize].element == shop && scene.boxes[l.destination.0 as usize].element == bank)
             .expect("lifted line")
             .clone();
-        let name = |r: c4rizer_core::model::RelationshipId| {
+        let name = |r: c4izer_core::model::RelationshipId| {
             let rel = model.relationship(r);
             format!(
                 "{} -> {}",
@@ -7408,7 +7408,7 @@ mod tests {
         });
         assert!(matches!(h.work.last().map(|r| &r.job), Some(Job::Export { .. })));
         let written = std::fs::read_to_string(&out).expect("svg written");
-        assert_eq!(written, c4rizer_core::export::svg(h.scene()));
+        assert_eq!(written, c4izer_core::export::svg(h.scene()));
         assert!(h.s.status().notice.is_some_and(|n| n.contains("exported")));
 
         h.cmd(Command::ExportAll(ExportFormat::Svg));
@@ -7440,7 +7440,7 @@ mod tests {
         let width = u32::from_be_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]);
         let scene_width = u32::try_from(h.scene().bounds.width()).expect("positive width");
         assert_eq!(width, 2 * scene_width);
-        let expected = c4rizer_core::export::png(h.scene(), 2 * scene_width).expect("png");
+        let expected = c4izer_core::export::png(h.scene(), 2 * scene_width).expect("png");
         assert_eq!(bytes, expected);
     }
 
@@ -7715,7 +7715,7 @@ mod tests {
         );
         assert_eq!(
             batch.first(),
-            Some(&c4rizer_core::edit::Edit::AddDefaultView {
+            Some(&c4izer_core::edit::Edit::AddDefaultView {
                 scope: ElementKey::from_written("web"),
                 kind: ViewKind::Component
             })
@@ -7803,8 +7803,8 @@ mod tests {
             },
             &parsed,
         );
-        assert!(matches!(batch.first(), Some(c4rizer_core::edit::Edit::AddDefaultView { scope, .. }) if scope.as_str() == "web"));
-        assert!(matches!(batch.get(1), Some(c4rizer_core::edit::Edit::SetText { .. })));
+        assert!(matches!(batch.first(), Some(c4izer_core::edit::Edit::AddDefaultView { scope, .. }) if scope.as_str() == "web"));
+        assert!(matches!(batch.get(1), Some(c4izer_core::edit::Edit::SetText { .. })));
 
         let bounds = h.scene().item_bounds(ItemKey::Title).expect("title bounds");
         let at = h.s.camera.to_screen(bounds.centre());
@@ -8243,7 +8243,7 @@ mod tests {
         type Shape21 = (Vec<String>, Vec<(String, String)>, usize);
         fn shape(text: &str) -> Shape21 {
             let model = parse(text).expect("every write parses").model;
-            let key = |id: c4rizer_core::model::ElementId| model.element(id).key.as_ref().map_or_else(String::new, |k| k.value.clone());
+            let key = |id: c4izer_core::model::ElementId| model.element(id).key.as_ref().map_or_else(String::new, |k| k.value.clone());
             let elements = model.elements.iter().map(|e| key(e.id)).collect();
             let rels = model
                 .relationships
@@ -8645,11 +8645,11 @@ mod tests {
             (customer, Point::new((cx + 200) / GRID_PX, cy / GRID_PX)),
             (h.box_id("bank"), Point::new(bank.0 / GRID_PX, (bank.1 + 100) / GRID_PX)),
         ]);
-        let expected = c4rizer_core::pipeline::rebuild_after_move(
+        let expected = c4izer_core::pipeline::rebuild_after_move(
             &parsed.model,
             &previous,
             &both,
-            &c4rizer_core::pipeline::PREVIEW_ROUTE,
+            &c4izer_core::pipeline::PREVIEW_ROUTE,
             &AtomicBool::new(false),
         )
         .expect("preview builds");

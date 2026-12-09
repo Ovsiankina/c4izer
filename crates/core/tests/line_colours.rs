@@ -7,13 +7,13 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{self, Edit};
-use c4rizer_core::export::{self, Flavour};
-use c4rizer_core::geom::Point;
-use c4rizer_core::model::{self, Colour, LineColours, Model};
-use c4rizer_core::pipeline::{self, PREVIEW_ROUTE, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::scene::{Scene, Swatch};
+use c4izer_core::edit::{self, Edit};
+use c4izer_core::export::{self, Flavour};
+use c4izer_core::geom::Point;
+use c4izer_core::model::{self, Colour, LineColours, Model};
+use c4izer_core::pipeline::{self, PREVIEW_ROUTE, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::scene::{Scene, Swatch};
 
 const EXAMPLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example.dsl"));
 const DYNAMIC: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/dynamic_view.dsl"));
@@ -83,7 +83,7 @@ fn trio(setting: &str, styles: &str) -> ViewBuild {
 
 /// The stroke colour of the line `from -> to` (box names) in `scene`.
 fn colour(b: &ViewBuild, from: &str, to: &str) -> Colour {
-    let name = |id: c4rizer_core::view::BoxId| b.plan.boxes[id.0 as usize].name.as_str();
+    let name = |id: c4izer_core::view::BoxId| b.plan.boxes[id.0 as usize].name.as_str();
     b.scene
         .lines
         .iter()

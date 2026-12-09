@@ -8,7 +8,7 @@
 //! "Structurizr 6.2.4 (probed)" marks expectations checked by exporting
 //! the same DSL to JSON with the installed Structurizr.
 
-use c4rizer_core::model::{self, Model, ModelError, ModelErrorKind, ViewKind, ViewSpec};
+use c4izer_core::model::{self, Model, ModelError, ModelErrorKind, ViewKind, ViewSpec};
 
 /// A shop, roles only. Relationship order: 0 customer -> web, 1 web -> db
 /// "Reads orders" SQL, 2 web -> db "Writes orders" JDBC, 3 cart -> pay,
@@ -69,9 +69,9 @@ fn orders(m: &Model, key: &str) -> Vec<String> {
 }
 
 /// The full build of view `key`.
-fn build(m: &Model, key: &str) -> c4rizer_core::pipeline::ViewBuild {
+fn build(m: &Model, key: &str) -> c4izer_core::pipeline::ViewBuild {
     let stop = std::sync::atomic::AtomicBool::new(false);
-    c4rizer_core::pipeline::build_view(m, key, &c4rizer_core::place::Keep::default(), &stop).expect("builds")
+    c4izer_core::pipeline::build_view(m, key, &c4izer_core::place::Keep::default(), &stop).expect("builds")
 }
 
 /// `tests/data/phase3/dynamic.dsl`.
@@ -227,7 +227,7 @@ fn p3_201_response_drawn_back_and_dashed() {
     let m = parse(&response_fixture_text());
     let b = build(&m, "signin");
     assert_eq!(b.plan.edges.len(), 4);
-    let name = |id: c4rizer_core::view::BoxId| m.element(b.plan.boxes[id.0 as usize].element).name.value.clone();
+    let name = |id: c4izer_core::view::BoxId| m.element(b.plan.boxes[id.0 as usize].element).name.value.clone();
     let ends: Vec<(String, String)> = b.plan.edges.iter().map(|e| (name(e.source), name(e.destination))).collect();
     let want = [("User", "App"), ("App", "Database"), ("Database", "App"), ("App", "User")];
     assert_eq!(ends, want.map(|(s, d)| (s.to_owned(), d.to_owned())));
@@ -532,7 +532,7 @@ fn p3_211_label_is_number_and_description() {
             customer -> web "Opens the shop"
         }"#));
     let b = build(&m, "flow");
-    let text = |b: &c4rizer_core::pipeline::ViewBuild, i: usize| b.scene.labels[i].text.lines.clone();
+    let text = |b: &c4izer_core::pipeline::ViewBuild, i: usize| b.scene.labels[i].text.lines.clone();
     // The step's own description; else the relationship's; technology
     // on its own line (CORE-14).
     assert_eq!(text(&b, 0), ["1: Opens the shop", "[HTTPS]"]);
@@ -632,7 +632,7 @@ fn p3_214_wildcard_has_no_boundary() {
             customer -> shop
             shop -> bank
         }"#));
-    assert_eq!(build(&m, "estate").plan.boundaries, [] as [c4rizer_core::view::Boundary; 0]);
+    assert_eq!(build(&m, "estate").plan.boundaries, [] as [c4izer_core::view::Boundary; 0]);
 }
 
 /// `tests/data/dynamic_view.dsl` (the row fixture).
@@ -650,7 +650,7 @@ fn row_fixture() -> Model {
 fn p3_212_fixture_labels_keep_off_boundaries() {
     let m = row_fixture();
     // A stroke band 2px either side of each boundary side, in px.
-    let on_stroke = |label: &c4rizer_core::geom::Rect, b: &c4rizer_core::geom::Rect| {
+    let on_stroke = |label: &c4izer_core::geom::Rect, b: &c4izer_core::geom::Rect| {
         let (l, r) = (label, b);
         let across_x = |x: i32| l.min.x < x + 2 && x - 2 < l.max.x && l.max.y > r.min.y && l.min.y < r.max.y;
         let across_y = |y: i32| l.min.y < y + 2 && y - 2 < l.max.y && l.max.x > r.min.x && l.min.x < r.max.x;
@@ -683,7 +683,7 @@ fn p3_212_fixture_labels_keep_off_boundaries() {
         assert!(msg.contains(step), "{msg}");
     }
     // Every other label of the view is clear.
-    let clear = b.scene.labels.iter().filter(|l| l.fit == c4rizer_core::label::Fit::Clear).count();
+    let clear = b.scene.labels.iter().filter(|l| l.fit == c4izer_core::label::Fit::Clear).count();
     assert_eq!(clear, b.scene.labels.len() - 3);
 }
 
@@ -765,7 +765,7 @@ fn p3_216_dynamic_lint_reads_step_labels() {
         }"#);
     let m = parse(&src);
     let report = build(&m, "flow").report;
-    let vague: Vec<&c4rizer_core::lint::Finding> = report.findings.iter().filter(|f| f.rule.code() == "L13").collect();
+    let vague: Vec<&c4izer_core::lint::Finding> = report.findings.iter().filter(|f| f.rule.code() == "L13").collect();
     assert_eq!(vague.len(), 1, "{:?}", report.findings);
     assert_eq!(&src[vague[0].spans[0].range()], "customer -> web \"Uses\"");
     assert!(!report.findings.iter().any(|f| f.rule.code() == "L12"), "{:?}", report.findings);
@@ -786,7 +786,7 @@ fn p3_217_empty_dynamic_view_is_violation() {
         dynamic shop "flow" "Checkout" {
             customer -> web
         }"#));
-    let found: Vec<String> = c4rizer_core::inspect::inspect(&m)
+    let found: Vec<String> = c4izer_core::inspect::inspect(&m)
         .iter()
         .filter(|v| v.inspection.key() == "views.view.empty")
         .map(|v| format!("{:?}", v.subject))
@@ -798,7 +798,7 @@ fn p3_217_empty_dynamic_view_is_violation() {
 /// `TextTarget::Step` rewrites only that step's description literal.
 #[test]
 fn p3_218_set_step_description_writes_only_that_line() {
-    use c4rizer_core::edit::{Edit, TextTarget, apply};
+    use c4izer_core::edit::{Edit, TextTarget, apply};
     let src = ws(r#"        dynamic shop "flow" {
             customer -> web "Opens the shop"
             web -> db
@@ -832,7 +832,7 @@ fn p3_218_set_step_description_writes_only_that_line() {
 /// `Edit::SwapSteps` swaps two step lines byte for byte, keeping indentation; its own inverse.
 #[test]
 fn p3_220_swap_steps_swaps_lines_keeping_bytes() {
-    use c4rizer_core::edit::{Edit, apply};
+    use c4izer_core::edit::{Edit, apply};
     let src = ws("        dynamic shop \"flow\" {\n            customer -> web \"Opens\"\n\t\t\tweb -> db   \"Loads\"  \"SQL\"\n            db -> web\n            {\n                refund\n            }\n            3: web -> db\n        }");
     let parsed = model::parse(&src).expect("parses");
     let swap = |first: u32| Edit::SwapSteps { view: "flow".into(), first };

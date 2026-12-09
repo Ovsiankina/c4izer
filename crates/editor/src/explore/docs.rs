@@ -1,7 +1,7 @@
 //! Reads the files `!docs` and `!adrs` attach (P3-513, P3-516): the
 //! editor does this I/O, core does none.
 //!
-//! Depends on: `c4rizer-core` (`model`, `explore`).
+//! Depends on: `c4izer-core` (`model`, `explore`).
 
 // DECISION: a `!docs` folder is read one level deep, files in file-name
 // order, dot files skipped, Markdown (`.md`, `.markdown`, `.text`) and
@@ -23,8 +23,8 @@
 
 use std::path::{Path, PathBuf};
 
-use c4rizer_core::explore::{Decision, parse_decision};
-use c4rizer_core::model::{Attachment, AttachmentKind, ElementId, Parsed};
+use c4izer_core::explore::{Decision, parse_decision};
+use c4izer_core::model::{Attachment, AttachmentKind, ElementId, Parsed};
 
 /// How a section is shown (P3-514, P3-515).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

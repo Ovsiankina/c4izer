@@ -5,19 +5,19 @@
 // Tests name the model `m`, the build `b`, a line `l`, as the router does.
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::anchor::{self, Anchor, AnchorCorner, AnchorSide};
-use c4rizer_core::edit;
-use c4rizer_core::export;
-use c4rizer_core::geom::{Contact, Dir, Point, Rect, Segment};
-use c4rizer_core::model::{self, Model, NoticeKind, ViewSpec};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::route::{LineEnd, Side};
-use c4rizer_core::scene::SceneLine;
-use c4rizer_core::view::BoxId;
+use c4izer_core::anchor::{self, Anchor, AnchorCorner, AnchorSide};
+use c4izer_core::edit;
+use c4izer_core::export;
+use c4izer_core::geom::{Contact, Dir, Point, Rect, Segment};
+use c4izer_core::model::{self, Model, NoticeKind, ViewSpec};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::route::{LineEnd, Side};
+use c4izer_core::scene::SceneLine;
+use c4izer_core::view::BoxId;
 
 const EXAMPLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example.dsl"));
 const GOLDEN: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/golden");
@@ -145,7 +145,7 @@ fn p4_200_anchor_line_parsed() {
     let m = parse(&dynamic("            anchor 3: web -> db from left"));
     let v = view(&m, "flow");
     assert_eq!(v.anchors[0].order.as_ref().map(|o| o.value.as_str()), Some("3"));
-    let plan = c4rizer_core::view::plan(&m, v);
+    let plan = c4izer_core::view::plan(&m, v);
     let of = |order: &str| plan.edges.iter().find(|e| e.order.as_deref() == Some(order)).expect("edge").source_anchor;
     assert_eq!(of("3"), Some(a("left", None)));
     assert_eq!(of("2"), None);
@@ -264,7 +264,7 @@ fn p4_203_bad_anchor_lines_are_notices() {
 #[test]
 fn p4_204_plan_edge_carries_anchors() {
     let m = parse(&c2("            anchor web -> db from left to topRight"));
-    let plan = c4rizer_core::view::plan(&m, view(&m, "c2"));
+    let plan = c4izer_core::view::plan(&m, view(&m, "c2"));
     let element = |b: BoxId| m.element(plan.boxes[b.0 as usize].element).name.value.clone();
     for e in &plan.edges {
         if element(e.source) == "Web" && element(e.destination) == "Db" {

@@ -13,15 +13,15 @@ mod bench_util;
 use std::fmt::Write as _;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{Edit, apply};
-use c4rizer_core::geom::{GRID_PX, Point};
-use c4rizer_core::lint::{Finding, Rule, lint};
-use c4rizer_core::model::{Model, Parsed, parse};
-use c4rizer_core::pipeline::build_view;
-use c4rizer_core::place::Keep;
-use c4rizer_core::resolve::{Resolution, resolve, resolve_all};
-use c4rizer_core::scene::Scene;
-use c4rizer_core::view::BoxId;
+use c4izer_core::edit::{Edit, apply};
+use c4izer_core::geom::{GRID_PX, Point};
+use c4izer_core::lint::{Finding, Rule, lint};
+use c4izer_core::model::{Model, Parsed, parse};
+use c4izer_core::pipeline::build_view;
+use c4izer_core::place::Keep;
+use c4izer_core::resolve::{Resolution, resolve, resolve_all};
+use c4izer_core::scene::Scene;
+use c4izer_core::view::BoxId;
 
 /// Both identifier modes: a box is named by its bare id, or by its full
 /// id `s.<id>` under `!identifiers hierarchical`.
@@ -97,7 +97,7 @@ fn l6_pairs(model: &Model, scene: &Scene) -> Vec<(usize, usize)> {
     findings(model, scene, Rule::TooClose)
         .iter()
         .map(|f| match f.subjects.as_slice() {
-            [c4rizer_core::scene::ModelId::Element(a), c4rizer_core::scene::ModelId::Element(b)] => {
+            [c4izer_core::scene::ModelId::Element(a), c4izer_core::scene::ModelId::Element(b)] => {
                 (a.0 as usize, b.0 as usize)
             }
             other => panic!("{other:?}"),
@@ -117,7 +117,7 @@ fn resolve_l6(hier: bool, boxes: &[(&str, i32, i32)], clean: bool) -> (Resolutio
     assert_eq!(l6.len(), 1, "fixture has one L6: {l6:?}");
     let r = resolve(&p.model, &s, &l6[0]).expect("L6 resolves");
     assert_eq!(r.label, "Move apart");
-    assert_eq!(r.sizes, [] as [(c4rizer_core::view::BoxId, (i32, i32)); 0]);
+    assert_eq!(r.sizes, [] as [(c4izer_core::view::BoxId, (i32, i32)); 0]);
     let after_text = written(&text, &r);
     let q = parsed(&after_text);
     let t = scene(&q.model);
@@ -229,9 +229,9 @@ fn p5_402_l5_snaps_at_and_size() {
         let rs: Vec<Resolution> = l5.iter().map(|f| resolve(&p.model, &s, f).expect("L5 resolves")).collect();
         assert!(rs.iter().all(|r| r.label == "Snap to grid"));
         assert_eq!(rs[0].moves, vec![(a, at(210, 200))]);
-        assert_eq!(rs[0].sizes, [] as [(c4rizer_core::view::BoxId, (i32, i32)); 0]);
+        assert_eq!(rs[0].sizes, [] as [(c4izer_core::view::BoxId, (i32, i32)); 0]);
         assert_eq!(rs[1].sizes, vec![(a, (260, 140))]);
-        assert_eq!(rs[1].moves, [] as [(c4rizer_core::view::BoxId, c4rizer_core::geom::Point); 0]);
+        assert_eq!(rs[1].moves, [] as [(c4izer_core::view::BoxId, c4izer_core::geom::Point); 0]);
         for r in &rs {
             let q = parsed(&written(&text, r));
             let t = scene(&q.model);
@@ -251,19 +251,19 @@ fn p5_403_l25_grows_the_box_to_fit() {
         let s = scene(&p.model);
         let a = id(&p.model, &s, "a");
         let l25: Vec<Finding> =
-            findings(&p.model, &s, Rule::TextFit).into_iter().filter(|f| f.items == [c4rizer_core::scene::ItemKey::Box(a)]).collect();
+            findings(&p.model, &s, Rule::TextFit).into_iter().filter(|f| f.items == [c4izer_core::scene::ItemKey::Box(a)]).collect();
         assert_eq!(l25.len(), 1);
         let r = resolve(&p.model, &s, &l25[0]).expect("L25 resolves");
         assert_eq!(r.label, "Fit text");
-        assert_eq!(r.moves, [] as [(c4rizer_core::view::BoxId, c4rizer_core::geom::Point); 0]);
+        assert_eq!(r.moves, [] as [(c4izer_core::view::BoxId, c4izer_core::geom::Point); 0]);
         let [(b, (w, h))] = r.sizes[..] else { panic!("{r:?}") };
         assert_eq!(b, a);
         assert!(w >= 100 && h >= 60 && w % 20 == 0 && h % 20 == 0, "{w}x{h}");
         // Smallest: one step less on either side, still at least the
         // current size, does not fit.
         let spec = p.model.view("v").expect("view");
-        let pb = &c4rizer_core::view::plan(&p.model, spec).boxes[a.0 as usize];
-        let fits = |w: i32, h: i32| c4rizer_core::scene::texts_fit(pb, w / 20, h / 20);
+        let pb = &c4izer_core::view::plan(&p.model, spec).boxes[a.0 as usize];
+        let fits = |w: i32, h: i32| c4izer_core::scene::texts_fit(pb, w / 20, h / 20);
         assert!(fits(w, h));
         for (sw, sh) in [(w - 20, h), (w, h - 20)] {
             assert!(sw < 100 || sh < 60 || !fits(sw, sh), "{sw}x{sh} fits too");
@@ -272,7 +272,7 @@ fn p5_403_l25_grows_the_box_to_fit() {
         let t = scene(&q.model);
         let a2 = id(&q.model, &t, "a");
         assert!(
-            !findings(&q.model, &t, Rule::TextFit).iter().any(|f| f.items == [c4rizer_core::scene::ItemKey::Box(a2)]),
+            !findings(&q.model, &t, Rule::TextFit).iter().any(|f| f.items == [c4izer_core::scene::ItemKey::Box(a2)]),
             "L25 left on the grown box"
         );
     }

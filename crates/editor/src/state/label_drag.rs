@@ -4,7 +4,7 @@
 //! the view's `line … position N` through the same action as Up and Down
 //! (P2-708), so it is one batch and one undo step (EDIT-19, EDIT-24).
 //!
-//! Depends on: `state`, `worker`, `c4rizer-core` (geom, scene, view).
+//! Depends on: `state`, `worker`, `c4izer-core` (geom, scene, view).
 
 // DECISION: the pointer moves the label's own point on the line (the
 // on-line label's centre, the callout's attach dot) by the pointer's
@@ -23,10 +23,10 @@
 // write their winning relationship's `line` line), so neither does the
 // drag.
 
-use c4rizer_core::edit::RelationshipRef;
-use c4rizer_core::geom::Point;
-use c4rizer_core::scene::{ItemKey, ModelId};
-use c4rizer_core::view::EdgeId;
+use c4izer_core::edit::RelationshipRef;
+use c4izer_core::geom::Point;
+use c4izer_core::scene::{ItemKey, ModelId};
+use c4izer_core::view::EdgeId;
 
 use super::{Action, Effect, Gesture, HANDLE_PX, LineChange, Selected, State, round_point, vertices::along};
 use crate::camera::ScreenPoint;

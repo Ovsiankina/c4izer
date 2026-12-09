@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::scene::{Scene, SceneLine};
+use c4izer_core::geom::Point;
+use c4izer_core::scene::{Scene, SceneLine};
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};
@@ -119,7 +119,7 @@ impl Shell {
     fn line(&self, from: &str, to: &str) -> SceneLine {
         let scene = self.scene();
         let model = self.s.model().expect("parsed");
-        let name = |b: c4rizer_core::view::BoxId| model.element(scene.boxes[b.0 as usize].element).name.value.clone();
+        let name = |b: c4izer_core::view::BoxId| model.element(scene.boxes[b.0 as usize].element).name.value.clone();
         scene
             .lines
             .iter()
@@ -344,7 +344,7 @@ fn p3_313(ids: Ids) {
     let mut plain = Shell::open(&shop(ids, &[]));
     assert_eq!(sh.scene().lines, plain.scene().lines);
     sh.event(Event::Command(Command::Undo));
-    let m = c4rizer_core::model::parse(&sh.text()).expect("parses").model;
+    let m = c4izer_core::model::parse(&sh.text()).expect("parses").model;
     assert_eq!(m.view("c2").expect("view").vias.len(), 2, "one undo brings both back");
     // Nothing to remove writes nothing.
     plain.event(Event::Command(Command::RemoveAllVertices));
@@ -437,9 +437,9 @@ fn p3_315(ids: Ids) {
 
 /// The workspace JSON (P3-413) the core exports for `dsl`.
 fn json_of(dsl: &str) -> String {
-    let m = c4rizer_core::model::parse(dsl).expect("parses").model;
-    let all = c4rizer_core::pipeline::build_all(&m, &AtomicBool::new(false)).expect("never stopped");
-    c4rizer_core::export::json(&m, &all, Some(dsl))
+    let m = c4izer_core::model::parse(dsl).expect("parses").model;
+    let all = c4izer_core::pipeline::build_all(&m, &AtomicBool::new(false)).expect("never stopped");
+    c4izer_core::export::json(&m, &all, Some(dsl))
 }
 
 /// P3-420: on a workspace JSON the vertex gestures are refused with the

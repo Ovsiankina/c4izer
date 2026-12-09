@@ -21,14 +21,14 @@ use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::lint::Rule;
-use c4rizer_core::model::{
+use c4izer_core::lint::Rule;
+use c4izer_core::model::{
     self, ElementId, FilterMode, ImageSource, Loader, Model, ModelError, ModelErrorKind,
     NoticeKind, Selector, ViewKind, ViewScope,
 };
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::export;
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::export;
 
 /// `model_body` and `views_body` inside one workspace.
 fn ws(model_body: &str, views_body: &str) -> String {
@@ -318,8 +318,8 @@ fn p2_8_landscape_draws_people_and_systems() {
     assert_eq!(b.plan.kind, ViewKind::SystemLandscape);
     assert_eq!(boxes(&m, &b), ["operator", "auditor", "mail", "ledger", "shop", "lonely"]);
     // No scope boundary, no name tag.
-    assert_eq!(b.plan.boundaries, [] as [c4rizer_core::view::Boundary; 0]);
-    assert_eq!(b.scene.boundaries, [] as [c4rizer_core::scene::SceneBoundary; 0]);
+    assert_eq!(b.plan.boundaries, [] as [c4izer_core::view::Boundary; 0]);
+    assert_eq!(b.scene.boundaries, [] as [c4izer_core::scene::SceneBoundary; 0]);
     // Nested relationships lifted (CORE-5): web, api and auth lift to shop.
     assert_eq!(
         lines(&m, &b),
@@ -333,7 +333,7 @@ fn p2_8_landscape_draws_people_and_systems() {
     assert_eq!(b.plan.title.as_deref(), Some("The estate"));
     assert_eq!(b.plan.subtitle.as_deref(), Some("All of it"));
     assert!(b.scene.title.is_some() && b.scene.subtitle.is_some());
-    assert_ne!(b.scene.legend.entries, [] as [c4rizer_core::scene::LegendEntry; 0]);
+    assert_ne!(b.scene.legend.entries, [] as [c4izer_core::scene::LegendEntry; 0]);
     // Every line routed.
     assert!(b.scene.lines.iter().all(|l| l.routed));
     let svg = export::svg(&b.scene);
@@ -343,7 +343,7 @@ fn p2_8_landscape_draws_people_and_systems() {
 /// `systemLandscape ["key"] ["description"]` parses with
 /// `ViewScope::Unscoped`; its body accepts `include`, `exclude`,
 /// `autoLayout`, `default`, `title`, `description`, `properties` and the
-/// c4rizer view extensions; `animation` is kept byte for byte with a P2-3
+/// c4izer view extensions; `animation` is kept byte for byte with a P2-3
 /// notice; the file round-trips (DSL-11).
 #[test]
 fn p2_300_landscape_parses_without_scope() {
@@ -553,7 +553,7 @@ fn p2_306_filtered_base_must_exist_and_be_static() {
 /// `include`, `exclude`, `autoLayout` and `animation` in a filtered body
 /// are errors naming the construct; `default`, `title`, `description`
 /// and `properties` are accepted.
-// TODO(srs): P2-307, c4rizer extensions. Reading taken (B
+// TODO(srs): P2-307, c4izer extensions. Reading taken (B
 // landscape-filtered 1): any line other than the four is an error naming
 // it.
 #[test]
@@ -637,7 +637,7 @@ fn p2_309_filtered_line_needs_both_boxes_and_tag() {
     assert_eq!(lines(&m, &u), ["auditor->ledger"]);
     // Both boxes needed.
     let p = build(&m, "people");
-    assert_eq!(p.plan.edges, [] as [c4rizer_core::view::PlanEdge; 0]);
+    assert_eq!(p.plan.edges, [] as [c4izer_core::view::PlanEdge; 0]);
 }
 
 /// A lifted line merging several relationships.
@@ -664,7 +664,7 @@ fn p2_310_filtered_lifted_line_remerged_from_survivors() {
     // A survivor that is not the base winner becomes the winner.
     let m2 = parse(&filtered_ws("        filtered \"estate\" include \"Element,Untagged\" \"second\""));
     let s = build(&m2, "second");
-    assert_eq!(s.plan.edges, [] as [c4rizer_core::view::PlanEdge; 0]);
+    assert_eq!(s.plan.edges, [] as [c4izer_core::view::PlanEdge; 0]);
     let src = filtered_ws("        filtered \"estate\" exclude \"Tag 2\" \"second\"").replace("\"Notifies through\" \"SMTP\"", "\"Notifies through\" \"SMTP\" \"Late\"");
     let m3 = parse(&src.replace("exclude \"Tag 2\" \"second\"", "include \"Element,Late\" \"second\""));
     let s = build(&m3, "second");
@@ -676,7 +676,7 @@ fn p2_310_filtered_lifted_line_remerged_from_survivors() {
 /// The drawn title is the filtered view's own `title`, else its own
 /// description; L8 applies.
 // TODO(srs): P2-311, options. Reading taken (B landscape-filtered 4): the
-// base view's c4rizer options.
+// base view's c4izer options.
 #[test]
 fn p2_311_filtered_own_title_base_options() {
     let m = parse(&filtered_ws(
@@ -764,7 +764,7 @@ fn p2_19_custom_and_image_views_draw() {
     assert_eq!(b.plan.kind, ViewKind::Custom);
     assert_eq!(boxes(&m, &b), ["board", "pin", "lonely"]);
     assert_eq!(lines(&m, &b), ["board->pin"]);
-    assert_eq!(b.scene.boundaries, [] as [c4rizer_core::scene::SceneBoundary; 0]);
+    assert_eq!(b.scene.boundaries, [] as [c4izer_core::scene::SceneBoundary; 0]);
     let svg = export::svg(&b.scene);
     assert!(svg.contains(">Board<") && svg.contains("[Whiteboard]"));
     // An image view with a local SVG shows it.
@@ -896,7 +896,7 @@ fn p2_320_image_view_local_file_in_scene() {
     assert_eq!(b.plan.title.as_deref(), Some("Picture"));
     assert!(b.scene.title.is_some());
     // An empty key.
-    assert_eq!(b.scene.legend.entries, [] as [c4rizer_core::scene::LegendEntry; 0]);
+    assert_eq!(b.scene.legend.entries, [] as [c4izer_core::scene::LegendEntry; 0]);
     let s = build(m, "svg");
     let image = s.scene.image.as_ref().expect("picture");
     assert_eq!((image.rect.width(), image.rect.height()), (120, 80));
@@ -998,7 +998,7 @@ fn p2_322_image_view_paths_errors_size_scope() {
     // (c) intrinsic size, title below.
     let b = build_files(&image_ws("pic", "image pics/pic.png"), "pic");
     let image = b.scene.image.as_ref().unwrap();
-    assert_eq!(image.rect.min, c4rizer_core::geom::Point::new(0, 0));
+    assert_eq!(image.rect.min, c4izer_core::geom::Point::new(0, 0));
     assert!(b.scene.title.as_ref().unwrap().bounds.min.y >= image.rect.max.y);
     // (d) a URL draws a placeholder naming it, with a notice; no fetch.
     let m = parse(&image_ws("pic", "image https://example.com/pic.png"));
@@ -1355,7 +1355,7 @@ fn p2_335_and_or_combine() {
 // " || ", and evaluates only parts [0] and [1]: a mixed expression puts an
 // operator inside one operand, which then fails to resolve, so it is
 // refused (`MixedOperators`); no parentheses. Java silently drops a third
-// operand of the same operator; c4rizer evaluates all of them (n-ary
+// operand of the same operator; c4izer evaluates all of them (n-ary
 // `And`/`Or`), pending the owner (DSL-4 forbids a silent drop).
 #[test]
 fn p2_336_operands_and_mixed_operators() {
@@ -1447,7 +1447,7 @@ fn fixture() -> model::Parsed {
 fn p2_8_fixture_renders_every_view() {
     let parsed = fixture();
     let all = pipeline::build_all(&parsed.model, &AtomicBool::new(false)).expect("built");
-    assert_eq!(all.unsupported, [] as [c4rizer_core::pipeline::UnsupportedView; 0]);
+    assert_eq!(all.unsupported, [] as [c4izer_core::pipeline::UnsupportedView; 0]);
     let keys: Vec<&str> = all.views.iter().map(|v| v.scene.key.as_str()).collect();
     assert_eq!(
         keys,

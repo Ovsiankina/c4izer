@@ -1,5 +1,5 @@
 [package]
-name = "c4rizer-core"
+name = "c4izer-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

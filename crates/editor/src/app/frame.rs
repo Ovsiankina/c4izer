@@ -3,7 +3,7 @@
 //! (how am I looking at it), the canvas backdrop with its paper marks,
 //! the start screen and the overlays.
 
-use c4rizer_core::geom::{Point, Rect as SceneRect};
+use c4izer_core::geom::{Point, Rect as SceneRect};
 use eframe::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Sense, Stroke, Vec2};
 
 use super::{App, crumb_label, problem_text, view_label};
@@ -438,7 +438,7 @@ impl App {
                 out.push(Event::Command(Command::ShowOpenDialog));
             }
             ui.label(egui::RichText::new("or start with a path:").color(INK_2));
-            ui.label(theme::code("c4rizer-editor FILE", INK_2));
+            ui.label(theme::code("c4izer FILE", INK_2));
         });
         ui.add_space(24.0);
         ui.label(theme::label("Recent files"));
@@ -468,7 +468,7 @@ impl App {
         // The design's head: the box's name, or `Relationship`.
         let head = details.map(|d| if relationship { d.kind } else { d.name });
         let rows = menu_rows(entries, relationship);
-        let shown = egui::Area::new(egui::Id::unique("c4rizer-context-menu"))
+        let shown = egui::Area::new(egui::Id::unique("c4izer-context-menu"))
             .fixed_pos(at)
             .order(egui::Order::Foreground)
             .show(ui.ctx(), |ui| {
@@ -519,7 +519,7 @@ impl App {
             Overlay::QuickNavigation { query, highlighted } => {
                 let width = 480.0_f32.min(canvas.width() - 32.0);
                 let pos = egui::pos2(canvas.center().x - width / 2.0, canvas.min.y + 56.0);
-                egui::Area::new(egui::Id::unique("c4rizer-quick-nav"))
+                egui::Area::new(egui::Id::unique("c4izer-quick-nav"))
                     .fixed_pos(pos)
                     .order(egui::Order::Foreground)
                     .show(ctx, |ui| {
@@ -905,7 +905,7 @@ pub(crate) fn window_pos(canvas: Rect, anchor: Option<Rect>) -> Pos2 {
 
 /// The id of the small window titled `title`, for its `Area`.
 pub(crate) fn window_id(title: &str) -> egui::Id {
-    egui::Id::unique(("c4rizer-window", title))
+    egui::Id::unique(("c4izer-window", title))
 }
 
 /// A small window over the canvas at `at` (`window_pos`; `components/
@@ -1102,7 +1102,7 @@ pub(super) fn settings_menu(ui: &mut egui::Ui, state: &crate::state::State, even
             }
             // P5-309: under "Max crossings" and its count (design section 8).
             if let Some(mode) = line_colours {
-                use c4rizer_core::model::LineColours;
+                use c4izer_core::model::LineColours;
                 egui::Frame::new().inner_margin(egui::Margin::symmetric(8, 4)).show(ui, |ui| {
                     kit::menu_form_row(ui, "Line colours", |ui| {
                         let choices = [LineColours::Plain, LineColours::Box];
@@ -1452,7 +1452,7 @@ mod tests {
     /// other choice asks for it.
     #[test]
     fn p5_309_settings_menu_shows_line_colours() {
-        use c4rizer_core::model::LineColours;
+        use c4izer_core::model::LineColours;
         use eframe::egui::{self, Event as E, PointerButton, Pos2, RawInput, Rect, Shape, Vec2};
 
         use crate::state::{Command, Event};

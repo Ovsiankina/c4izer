@@ -367,7 +367,7 @@ pub struct SceneIcon {
 }
 
 /// The picture of an `image` view, drawn under the title (P2-320), or
-/// the placeholder of a source c4rizer does not draw (P2-321). Serves
+/// the placeholder of a source c4izer does not draw (P2-321). Serves
 /// P2-19, P2-320, P2-321, P2-340.
 // TODO(srs): P2-340, an SVG source holding a script or an external
 // reference. Reading taken (B landscape-filtered 11): embedded as
@@ -3266,7 +3266,7 @@ mod tests {
 }
 "#;
 
-    /// The prototype example converted to c4rizer (tests/data).
+    /// The prototype example converted to c4izer (tests/data).
     const EXAMPLE: &str = include_str!("../../../tests/data/example.dsl");
 
     /// `p` lies on the border of `r`.

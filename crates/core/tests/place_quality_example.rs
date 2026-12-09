@@ -7,12 +7,12 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::{GRID_PX, Point, Rect, grid_to_px};
-use c4rizer_core::label::Fit;
-use c4rizer_core::lint::{Rule, Severity};
-use c4rizer_core::model::{ElementKind, parse};
-use c4rizer_core::pipeline::{ViewBuild, build_all};
-use c4rizer_core::view::ViewPlan;
+use c4izer_core::geom::{GRID_PX, Point, Rect, grid_to_px};
+use c4izer_core::label::Fit;
+use c4izer_core::lint::{Rule, Severity};
+use c4izer_core::model::{ElementKind, parse};
+use c4izer_core::pipeline::{ViewBuild, build_all};
+use c4izer_core::view::ViewPlan;
 
 const EXAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -592,7 +592,7 @@ fn core_14_example_label_leaves_arrowhead_and_start_visible() {
                     "{key}: label of {name} covers the line's start"
                 );
             }
-            if matches!(line.end, c4rizer_core::route::LineEnd::Arrow(_)) {
+            if matches!(line.end, c4izer_core::route::LineEnd::Arrow(_)) {
                 let rev: Vec<Point> = line.points.iter().rev().copied().collect();
                 if let Some(q) = along_first(&rev, 5) {
                     assert!(

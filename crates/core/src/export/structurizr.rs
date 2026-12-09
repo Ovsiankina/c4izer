@@ -1,4 +1,4 @@
-//! The Structurizr view of a c4rizer model, shared by every
+//! The Structurizr view of a c4izer model, shared by every
 //! Structurizr-faithful output (SRS 4.7, row exporters: P3-406..P3-415):
 //! numeric ids in Structurizr creation order, implied and copied
 //! relationships, each view's elements and relationship views in
@@ -46,7 +46,7 @@ pub(crate) struct Rel {
     pub(crate) description: String,
     /// Empty when none.
     pub(crate) technology: String,
-    /// The c4rizer relationship this one is (written or copied), `None`
+    /// The c4izer relationship this one is (written or copied), `None`
     /// for an implied one.
     pub(crate) own: Option<RelationshipId>,
     /// Structurizr's `linkedRelationshipId`: the relationship an implied
@@ -257,7 +257,7 @@ impl<'m> Workspace<'m> {
         self.rels.iter().any(|r| r.source == source && r.destination == destination)
     }
 
-    /// The index in `rels` of c4rizer relationship `r` (written or
+    /// The index in `rels` of c4izer relationship `r` (written or
     /// copied).
     pub(crate) fn rel_of(&self, r: RelationshipId) -> Option<usize> {
         self.rels.iter().position(|x| x.own == Some(r))
@@ -723,7 +723,7 @@ impl<'m> Workspace<'m> {
         style
     }
 
-    /// The c4rizer `instances` text of deployment node `e`, if any.
+    /// The c4izer `instances` text of deployment node `e`, if any.
     pub(crate) fn instances(&self, e: ElementId) -> Option<&str> {
         self.model.element(e).instances.as_ref().map(|i| i.value.as_str())
     }

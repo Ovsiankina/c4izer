@@ -7,8 +7,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{LineStyleProperty, LineStyleTarget, RelationshipRef};
-use c4rizer_core::model::Colour;
+use c4izer_core::edit::{LineStyleProperty, LineStyleTarget, RelationshipRef};
+use c4izer_core::model::Colour;
 
 use crate::files::{self, FileEvent, UiState};
 use crate::state::{Command, Effect, Event, Selected, State};
@@ -225,7 +225,7 @@ fn body_p5_357_no_line_section_for_boxes_or_a_mixed_selection(ids: Ids) {
     let mut sh = Shell::open(ids);
     let original = sh.text();
     assert!(sh.s.line_style_panel().is_none(), "nothing selected");
-    let a = c4rizer_core::model::ElementKey::from_written(sh.refs("a"));
+    let a = c4izer_core::model::ElementKey::from_written(sh.refs("a"));
     sh.s.selection = [Selected::Element(a.clone())].into_iter().collect();
     assert!(sh.s.line_style_panel().is_none(), "a box");
     assert!(sh.s.style_panel().is_some());

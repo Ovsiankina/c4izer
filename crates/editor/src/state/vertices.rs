@@ -4,7 +4,7 @@
 //! P3-310..P3-315). Every vertex edit writes `via` lines only, one batch,
 //! one undo step.
 //!
-//! Depends on: `state`, `worker`, `c4rizer-core` (geom, scene, view).
+//! Depends on: `state`, `worker`, `c4izer-core` (geom, scene, view).
 
 // DECISION: a line's vertices are read from the shown build's plan
 // (`PlanEdge::vertices`), which `view::plan` fills from the file's `via`
@@ -15,10 +15,10 @@
 
 use std::collections::BTreeMap;
 
-use c4rizer_core::geom::{GRID_PX, Point};
-use c4rizer_core::model::ElementKey;
-use c4rizer_core::scene::ItemKey;
-use c4rizer_core::view::{BoxId, EdgeId};
+use c4izer_core::geom::{GRID_PX, Point};
+use c4izer_core::model::ElementKey;
+use c4izer_core::scene::ItemKey;
+use c4izer_core::view::{BoxId, EdgeId};
 
 use super::{Action, Effect, Gesture, HANDLE_PX, Modifiers, State, ViaChange, items_of, snap_centre};
 use crate::camera::ScreenPoint;

@@ -2,7 +2,7 @@
 //! P2-126, P2-136, P2-141, P2-180), driven headlessly like `state`'s own
 //! tests: effects run synchronously with `files` and `worker::serve`.
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc;

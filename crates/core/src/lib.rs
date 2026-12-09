@@ -1,4 +1,4 @@
-//! c4rizer core: parse a diagram file, place, route, label, build a scene
+//! c4izer core: parse a diagram file, place, route, label, build a scene
 //! per view, lint it and export it. No UI, no threads.
 //!
 //! Depends on: its modules only.

@@ -26,8 +26,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::parse;
-use c4rizer_core::pipeline::{ViewBuild, build_all};
+use c4izer_core::model::parse;
+use c4izer_core::pipeline::{ViewBuild, build_all};
 
 const EXAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -255,7 +255,7 @@ fn reference(svg: &str) -> Structure {
 
 /// The structure of one of our builds.
 fn ours(b: &ViewBuild) -> Structure {
-    let name = |id: c4rizer_core::view::BoxId| b.plan.boxes[id.0 as usize].name.clone();
+    let name = |id: c4izer_core::view::BoxId| b.plan.boxes[id.0 as usize].name.clone();
     let mut out = Structure {
         boxes: b.plan.boxes.iter().map(|x| x.name.clone()).collect(),
         ..Structure::default()

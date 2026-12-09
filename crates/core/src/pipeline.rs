@@ -198,7 +198,7 @@ impl fmt::Display for UnknownView {
 
 impl std::error::Error for UnknownView {}
 
-/// A view c4rizer does not draw yet (`ViewKind::drawable` is false).
+/// A view c4izer does not draw yet (`ViewKind::drawable` is false).
 /// Every phase-2 and phase-3 kind is drawn since the dynamic-view and
 /// deployment-view rows landed, so none is listed today. Serves P2-2,
 /// P2-122, P2-123, P2-180.

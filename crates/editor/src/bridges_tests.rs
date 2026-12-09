@@ -5,10 +5,10 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::model::CrossingStyle;
-use c4rizer_core::scene::{ItemKey, Scene};
-use c4rizer_core::view::EdgeId;
+use c4izer_core::geom::Point;
+use c4izer_core::model::CrossingStyle;
+use c4izer_core::scene::{ItemKey, Scene};
+use c4izer_core::view::EdgeId;
 
 use crate::canvas::{Primitive, Source};
 use crate::files::{self, FileEvent, UiState};
@@ -161,7 +161,7 @@ fn p4_521_crossings_choice_writes_the_setting() {
     assert!(carrier.bars.is_empty() && carrier.runs.len() == 1, "a hop");
     sh.event(Event::Command(Command::SetCrossingStyle(CrossingStyle::Plain)));
     assert!(sh.text().contains("            crossings plain\n"));
-    assert_eq!(sh.scene().bridges, [] as [c4rizer_core::scene::SceneBridge; 0]);
+    assert_eq!(sh.scene().bridges, [] as [c4izer_core::scene::SceneBridge; 0]);
     sh.event(Event::Command(Command::SetCrossingStyle(CrossingStyle::Gap)));
     assert_eq!(sh.text(), original, "gap, the default, removes the line");
     assert_eq!(sh.undo_steps(), 3);
@@ -233,7 +233,7 @@ fn p4_523_canvas_paints_the_scene_runs_and_bars() {
             })
             .collect();
         let cam = &sh.s.camera;
-        let screen = |pts: &[c4rizer_core::geom::Point]| -> Vec<(f32, f32)> {
+        let screen = |pts: &[c4izer_core::geom::Point]| -> Vec<(f32, f32)> {
             pts.iter().map(|&p| cam.to_screen(p)).map(|q| (q.x, q.y)).collect()
         };
         // redesign 2026-11-19: each run is painted from its first point
@@ -256,6 +256,6 @@ fn p4_523_canvas_paints_the_scene_runs_and_bars() {
             let (a, b) = (painted.last().unwrap(), want.last().unwrap());
             assert!((a.0 - b.0).hypot(a.1 - b.1) <= 6.0 * cam.zoom + 1e-3, "{lines:?}: {a:?} vs {b:?}");
         }
-        assert_ne!(carrier.runs, [] as [std::vec::Vec<c4rizer_core::geom::Point>; 0]);
+        assert_ne!(carrier.runs, [] as [std::vec::Vec<c4izer_core::geom::Point>; 0]);
     }
 }

@@ -1,10 +1,10 @@
-//! c4rizer CLI: `c4rizer render FILE -o DIR [--png [--width N]] [--mode light|dark]
-//! [--svg-text name|embed|outline]` and `c4rizer lint FILE`, exit code 0
+//! c4izer CLI: `c4izer-cli render FILE -o DIR [--png [--width N]] [--mode light|dark]
+//! [--svg-text name|embed|outline]` and `c4izer-cli lint FILE`, exit code 0
 //! clean, 1 lint errors, 2 parse or I/O error (CLI-1..5); `validate`,
 //! `inspect`, `list`, `version` and `help` as Structurizr's commands of
 //! the same name (P2-22, P2-600..P2-650).
 //!
-//! Depends on: `report`, `c4rizer-core`.
+//! Depends on: `report`, `c4izer-core`.
 
 // Shape of the bin (step-4 contract of a bin crate: internal signatures
 // and layouts, `pub(crate)`):
@@ -51,7 +51,7 @@
 // subcommand (B cli-breadth 9); after a subcommand `--help` stays an
 // unknown flag, so `lint --help` is a usage error as in phase 1.
 // DECISION: parse and I/O errors go to stderr as one line
-// `c4rizer: <path>:<line>:<column>: <what> — <what to change>` (SRS 5.1;
+// `c4izer: <path>:<line>:<column>: <what> — <what to change>` (SRS 5.1;
 // `ModelError`'s `Display` gives `line:column: ...` and asks the caller to
 // prefix the path of `span.file`: FILE, or the included file the error
 // is in, P2-136); stdin is named `<stdin>`. The report goes to stdout.
@@ -76,7 +76,7 @@
 // the variant-to-code mapping is a `match` in step 5, which leaves room
 // for P2-22 `inspect` (exit code = violation count).
 //
-// `--png` needs this crate's `png` feature (`png = ["c4rizer-core/png"]`),
+// `--png` needs this crate's `png` feature (`png = ["c4izer-core/png"]`),
 // which turns on core's `export::png`; it renders with the bundled font
 // (`scene::FONT_REGULAR`, `scene::FONT_BOLD`). Built without the feature,
 // `--png` still parses and `run` returns `CliError::PngUnavailable` (exit
@@ -96,26 +96,26 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::import::{self, ImportError};
-use c4rizer_core::model::{self, Mode, ModelError, ViewKind};
-use c4rizer_core::text::FileId;
-use c4rizer_core::{edit, export, inspect, pipeline};
+use c4izer_core::import::{self, ImportError};
+use c4izer_core::model::{self, Mode, ModelError, ViewKind};
+use c4izer_core::text::FileId;
+use c4izer_core::{edit, export, inspect, pipeline};
 
 /// The usage text printed to stderr on every usage error (exit 2) and to
 /// stdout by `help`. Names all seven subcommands and every argument
 /// (CLI-1, CLI-3, CLI-4, P2-648).
 pub(crate) const USAGE: &str = "\
-usage: c4rizer render FILE -o DIR [--png [--width N]] [--mode light|dark] [--svg-text name|embed|outline]
-       c4rizer lint FILE
-       c4rizer validate -workspace FILE
-       c4rizer inspect -workspace FILE [-severity error,warning,info,ignore]
-       c4rizer list -workspace FILE
-       c4rizer import-layout JSON FILE
-       c4rizer export -f FORMAT [-o DIR] [-workspace] FILE [--positions]
-       c4rizer merge -w FILE -l LAYOUT.json [-v KEY] -o OUT
-       c4rizer generate system-landscape -i DIR -o OUT.dsl
-       c4rizer version
-       c4rizer help [COMMAND]
+usage: c4izer-cli render FILE -o DIR [--png [--width N]] [--mode light|dark] [--svg-text name|embed|outline]
+       c4izer-cli lint FILE
+       c4izer-cli validate -workspace FILE
+       c4izer-cli inspect -workspace FILE [-severity error,warning,info,ignore]
+       c4izer-cli list -workspace FILE
+       c4izer-cli import-layout JSON FILE
+       c4izer-cli export -f FORMAT [-o DIR] [-workspace] FILE [--positions]
+       c4izer-cli merge -w FILE -l LAYOUT.json [-v KEY] -o OUT
+       c4izer-cli generate system-landscape -i DIR -o OUT.dsl
+       c4izer-cli version
+       c4izer-cli help [COMMAND]
 FILE `-` reads the diagram from stdin; `-workspace` may be left out.
 export FORMAT: plantuml, plantuml/structurizr, plantuml/c4plantuml, mermaid,
   websequencediagrams, dot, ilograph, json, theme, static, svg, png
@@ -128,27 +128,27 @@ inspect: the number of error violations shown (at most 254), 255 on an error";
 const COMMAND_LINES: [(&str, &str); 11] = [
     (
         "render",
-        "c4rizer render FILE -o DIR [--png [--width N]] [--mode light|dark] [--svg-text name|embed|outline]",
+        "c4izer-cli render FILE -o DIR [--png [--width N]] [--mode light|dark] [--svg-text name|embed|outline]",
     ),
-    ("lint", "c4rizer lint FILE"),
-    ("validate", "c4rizer validate -workspace FILE"),
+    ("lint", "c4izer-cli lint FILE"),
+    ("validate", "c4izer-cli validate -workspace FILE"),
     (
         "inspect",
-        "c4rizer inspect -workspace FILE [-severity error,warning,info,ignore]",
+        "c4izer-cli inspect -workspace FILE [-severity error,warning,info,ignore]",
     ),
-    ("list", "c4rizer list -workspace FILE"),
-    ("import-layout", "c4rizer import-layout JSON FILE"),
+    ("list", "c4izer-cli list -workspace FILE"),
+    ("import-layout", "c4izer-cli import-layout JSON FILE"),
     (
         "export",
-        "c4rizer export -f FORMAT [-o DIR] [-workspace] FILE [--positions]",
+        "c4izer-cli export -f FORMAT [-o DIR] [-workspace] FILE [--positions]",
     ),
-    ("merge", "c4rizer merge -w FILE -l LAYOUT.json [-v KEY] -o OUT"),
+    ("merge", "c4izer-cli merge -w FILE -l LAYOUT.json [-v KEY] -o OUT"),
     (
         "generate",
-        "c4rizer generate system-landscape -i DIR -o OUT.dsl",
+        "c4izer-cli generate system-landscape -i DIR -o OUT.dsl",
     ),
-    ("version", "c4rizer version"),
-    ("help", "c4rizer help [COMMAND]"),
+    ("version", "c4izer-cli version"),
+    ("help", "c4izer-cli help [COMMAND]"),
 ];
 
 /// The seven subcommands as the no-subcommand and unknown-subcommand
@@ -209,7 +209,7 @@ pub(crate) struct Png {
 /// A parsed command line. Serves CLI-1, CLI-3, CLI-4, P2-22.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Command {
-    /// `c4rizer render FILE -o DIR [--png [--width N]]`: report and
+    /// `c4izer-cli render FILE -o DIR [--png [--width N]]`: report and
     /// write `<view key>.svg` (and `.png`) per view (CLI-1, CLI-4).
     Render {
         /// FILE.
@@ -223,18 +223,18 @@ pub(crate) enum Command {
         /// `--svg-text name|embed|outline`; `name` when not given (P2-651).
         svg_text: SvgText,
     },
-    /// `c4rizer lint FILE`: the same checks and report, no file written
+    /// `c4izer-cli lint FILE`: the same checks and report, no file written
     /// (CLI-3).
     Lint {
         /// FILE.
         input: Input,
     },
-    /// `c4rizer validate -workspace FILE`: parse only (P2-604..P2-607).
+    /// `c4izer-cli validate -workspace FILE`: parse only (P2-604..P2-607).
     Validate {
         /// FILE.
         input: Input,
     },
-    /// `c4rizer inspect -workspace FILE [-severity LIST]` (P2-611..P2-644).
+    /// `c4izer-cli inspect -workspace FILE [-severity LIST]` (P2-611..P2-644).
     Inspect {
         /// FILE.
         input: Input,
@@ -244,12 +244,12 @@ pub(crate) enum Command {
         /// `-inspector <class>`, refused by `run` (P2-643).
         inspector: Option<String>,
     },
-    /// `c4rizer list -workspace FILE`: every element (P2-608..P2-610).
+    /// `c4izer-cli list -workspace FILE`: every element (P2-608..P2-610).
     List {
         /// FILE.
         input: Input,
     },
-    /// `c4rizer import-layout JSON FILE`: `at` lines from a Structurizr
+    /// `c4izer-cli import-layout JSON FILE`: `at` lines from a Structurizr
     /// workspace JSON into FILE, in place (P2-15, P2-504).
     ImportLayout {
         /// JSON, the Structurizr workspace.
@@ -257,7 +257,7 @@ pub(crate) enum Command {
         /// FILE, rewritten in place.
         file: PathBuf,
     },
-    /// `c4rizer export -f <format> [-o DIR] [-w] FILE [--positions]`:
+    /// `c4izer-cli export -f <format> [-o DIR] [-w] FILE [--positions]`:
     /// the format's files into DIR (P3-400..P3-405).
     Export {
         /// FILE (`-w`/`-workspace` may stand before it).
@@ -269,7 +269,7 @@ pub(crate) enum Command {
         /// `--positions`: DOT nodes carry `pos` (P3-411).
         positions: bool,
     },
-    /// `c4rizer merge -w FILE -l LAYOUT.json [-v KEY] -o OUT`: a copy of
+    /// `c4izer-cli merge -w FILE -l LAYOUT.json [-v KEY] -o OUT`: a copy of
     /// FILE with the `at` lines `import-layout` would add from LAYOUT
     /// (P3-425..P3-427).
     Merge {
@@ -282,7 +282,7 @@ pub(crate) enum Command {
         /// OUT.
         out: PathBuf,
     },
-    /// `c4rizer generate system-landscape -i DIR -o OUT.dsl`: one
+    /// `c4izer-cli generate system-landscape -i DIR -o OUT.dsl`: one
     /// landscape from every workspace in DIR (P3-428, P3-429).
     Generate {
         /// DIR.
@@ -290,9 +290,9 @@ pub(crate) enum Command {
         /// OUT.dsl.
         out: PathBuf,
     },
-    /// `c4rizer version` (P2-645).
+    /// `c4izer-cli version` (P2-645).
     Version,
-    /// `c4rizer help [COMMAND]`, `-h`, `--help` (P2-647).
+    /// `c4izer-cli help [COMMAND]`, `-h`, `--help` (P2-647).
     Help {
         /// The subcommand asked about, `None` for all of them.
         command: Option<&'static str>,
@@ -300,7 +300,7 @@ pub(crate) enum Command {
 }
 
 /// A format of `export -f` (P3-400), as Structurizr spells it plus
-/// c4rizer's `dot`, `ilograph`, `svg` and `png`.
+/// c4izer's `dot`, `ilograph`, `svg` and `png`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum ExportFormat {
     /// `plantuml`, `plantuml/structurizr`, `plantuml/c4plantuml`.
@@ -370,7 +370,7 @@ pub(crate) enum UsageError {
     MissingImportFiles,
     /// `export` without `-f` (P3-401).
     MissingFormat,
-    /// `export -f` with a format c4rizer does not write, `fqcn` or a Java
+    /// `export -f` with a format c4izer does not write, `fqcn` or a Java
     /// class name included, as given (P3-401).
     UnknownFormat(String),
     /// `merge` or `generate` without a required option, named as the
@@ -446,7 +446,7 @@ impl fmt::Display for UsageError {
 impl std::error::Error for UsageError {}
 
 /// A failure of `run` that ends it with exit 2 (CLI-2). `Display` is the
-/// one line `main` prints to stderr after `c4rizer: `, naming the file and
+/// one line `main` prints to stderr after `c4izer: `, naming the file and
 /// saying what to change (SRS 5.1). Usage errors are `UsageError`, never
 /// this type. Serves CLI-2, CLI-1, CLI-4.
 #[derive(Debug)]
@@ -596,10 +596,10 @@ impl fmt::Display for CliError {
             ),
             CliError::Report(source) => write!(
                 f,
-                "cannot write the report to stdout ({source}) — keep stdout open until c4rizer exits"
+                "cannot write the report to stdout ({source}) — keep stdout open until c4izer exits"
             ),
             CliError::PngUnavailable => f.write_str(
-                "--png needs PNG support, which this build lacks — rebuild with `cargo build -p c4rizer-cli --features png`",
+                "--png needs PNG support, which this build lacks — rebuild with `cargo build -p c4izer-cli --features png`",
             ),
             CliError::Png { view, message } => write!(
                 f,
@@ -607,10 +607,10 @@ impl fmt::Display for CliError {
             ),
             CliError::InspectorUnsupported(class) => write!(
                 f,
-                "-inspector \"{class}\": custom inspectors are Java classes and need the JVM, which c4rizer does not run — leave out -inspector to run the built-in inspections"
+                "-inspector \"{class}\": custom inspectors are Java classes and need the JVM, which c4izer does not run — leave out -inspector to run the built-in inspections"
             ),
             CliError::OutlineUnavailable => f.write_str(
-                "--svg-text outline needs outline support, which this build lacks — rebuild with `cargo build -p c4rizer-cli --features outline`",
+                "--svg-text outline needs outline support, which this build lacks — rebuild with `cargo build -p c4izer-cli --features outline`",
             ),
             CliError::Outline { view, message } => write!(
                 f,
@@ -860,7 +860,7 @@ fn parse_severities(value: &OsString) -> Result<Vec<inspect::Severity>, UsageErr
 /// `-w`/`-workspace` before FILE, `--positions`.
 // DECISION: format names compare without regard to case, as Structurizr's
 // do; a Java class name (any name with a `.`, `fqcn` included) is an
-// unknown format, as c4rizer runs no JVM.
+// unknown format, as c4izer runs no JVM.
 fn parse_export(mut args: impl Iterator<Item = OsString>) -> Result<Command, UsageError> {
     let mut file: Option<OsString> = None;
     let mut format: Option<ExportFormat> = None;
@@ -1230,7 +1230,7 @@ fn refuse_inputs(outputs: &[PathBuf], inputs: &[PathBuf]) -> Result<(), CliError
         Some((out, input)) => Err(CliError::Refused {
             path: out.to_path_buf(),
             message: format!(
-                "it is an input ({}), which c4rizer never overwrites — choose another output path",
+                "it is an input ({}), which c4izer never overwrites — choose another output path",
                 input.display()
             ),
         }),
@@ -1275,7 +1275,7 @@ fn png_bytes(view: &pipeline::ViewBuild, png: Png) -> Result<Vec<u8>, CliError> 
         },
         NonZeroU32::get,
     );
-    c4rizer_core::export::png(&view.scene, width).map_err(|e| CliError::Png {
+    c4izer_core::export::png(&view.scene, width).map_err(|e| CliError::Png {
         view: view.plan.key.clone(),
         message: e.to_string(),
     })
@@ -1319,10 +1319,10 @@ pub(crate) fn run(
         } => (input, Some((out_dir, *png))),
         Command::Lint { input } => (input, None),
         Command::Version => {
-            // DECISION: the line B cli-breadth 4 approves, `c4rizer
+            // DECISION: the line B cli-breadth 4 approves, `c4izer
             // <version>`; Structurizr's version command prints its own
             // and its libraries' versions through its logger.
-            writeln!(stdout, "c4rizer {}", env!("CARGO_PKG_VERSION")).map_err(CliError::Report)?;
+            writeln!(stdout, "c4izer {}", env!("CARGO_PKG_VERSION")).map_err(CliError::Report)?;
             stdout.flush().map_err(CliError::Report)?;
             return Ok(Exit::Clean);
         }
@@ -1463,7 +1463,7 @@ fn run_import_layout(json: &Path, file: &Path, stdout: &mut impl Write) -> Resul
                 if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("json")) {
                     return Err(CliError::Edit {
                         path: path.to_path_buf(),
-                        message: "it is a workspace JSON, which c4rizer never writes — move the view into the DSL file"
+                        message: "it is a workspace JSON, which c4izer never writes — move the view into the DSL file"
                             .into(),
                     });
                 }
@@ -1497,7 +1497,7 @@ fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "the path names no file"))?;
     let mut tmp_name = OsString::from(".");
     tmp_name.push(name);
-    tmp_name.push(format!(".c4rizer-{}.tmp", std::process::id()));
+    tmp_name.push(format!(".c4izer-{}.tmp", std::process::id()));
     let tmp = dir.join(tmp_name);
     let result = (|| {
         let permissions = std::fs::metadata(&target)?.permissions();
@@ -1524,7 +1524,7 @@ fn write_atomic(path: &Path, text: &str) -> io::Result<()> {
 // DECISION: OUT naming FILE, LAYOUT or a file FILE includes or extends
 // (same device and inode, approver ruling R1) is refused before anything
 // is written, as P3-426 says FILE never changes; a FILE that is
-// workspace JSON is refused too, as c4rizer never writes JSON (P3-420).
+// workspace JSON is refused too, as c4izer never writes JSON (P3-420).
 // DECISION: `-v KEY` naming no view of FILE is refused (exit 2), so a
 // typo never gives an unchanged copy that looks merged.
 // The copy gains what `import-layout` would add, as P3-425 defines it:
@@ -1544,7 +1544,7 @@ fn run_merge(
     if text.trim_start().starts_with('{') {
         return Err(CliError::Refused {
             path: workspace.to_path_buf(),
-            message: "it is a workspace JSON, which c4rizer never writes — merge into the DSL file instead".into(),
+            message: "it is a workspace JSON, which c4izer never writes — merge into the DSL file instead".into(),
         });
     }
     let mut loader = Recording::default();
@@ -1970,15 +1970,15 @@ fn run_model_command(
 }
 
 /// Parses `std::env::args_os()`; on a `UsageError` prints
-/// `c4rizer: <error>` and `USAGE` to stderr and returns exit 2. Otherwise
+/// `c4izer: <error>` and `USAGE` to stderr and returns exit 2. Otherwise
 /// runs the command on the real stdin and stdout and returns 0 for
 /// `Exit::Clean`, 1 for `Exit::LintErrors`; on a `CliError` prints
-/// `c4rizer: <error>` to stderr and returns exit 2. Serves CLI-2.
+/// `c4izer: <error>` to stderr and returns exit 2. Serves CLI-2.
 fn main() -> ExitCode {
     let command = match parse_args(std::env::args_os().skip(1)) {
         Ok(command) => command,
         Err(error) => {
-            eprintln!("c4rizer: {error}\n{USAGE}");
+            eprintln!("c4izer: {error}\n{USAGE}");
             let inspect = std::env::args_os().nth(1).is_some_and(|a| a == "inspect");
             return ExitCode::from(if inspect { INSPECT_ERROR } else { 2 });
         }
@@ -1986,7 +1986,7 @@ fn main() -> ExitCode {
     match run(&command, &mut io::stdin().lock(), &mut io::stdout().lock()) {
         Ok(exit) => exit_code(exit),
         Err(error) => {
-            eprintln!("c4rizer: {error}");
+            eprintln!("c4izer: {error}");
             // P3-430: `merge` and `generate` exit 1 on a parse error of
             // any input (FILE, LAYOUT or a workspace of DIR).
             if matches!(command, Command::Merge { .. } | Command::Generate { .. })
@@ -2086,7 +2086,7 @@ mod tests {
             static NEXT: AtomicU32 = AtomicU32::new(0);
             let n = NEXT.fetch_add(1, Ordering::Relaxed);
             let dir = std::env::temp_dir().join(format!(
-                "c4rizer-cli-unit-{}-{n}-{name}",
+                "c4izer-cli-unit-{}-{n}-{name}",
                 std::process::id()
             ));
             let _ = std::fs::remove_dir_all(&dir);
@@ -2130,7 +2130,7 @@ mod tests {
             input: Input::Path(path.to_path_buf()),
             out_dir: out.to_path_buf(),
             png: None,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
             svg_text: super::SvgText::Name,
         }
     }
@@ -2191,8 +2191,8 @@ mod tests {
         for e in [flag, command, UsageError::NoCommand] {
             assert!(!e.to_string().contains('\n'), "one line: {e}");
         }
-        assert!(USAGE.contains("c4rizer render FILE -o DIR"));
-        assert!(USAGE.contains("c4rizer lint FILE"));
+        assert!(USAGE.contains("c4izer-cli render FILE -o DIR"));
+        assert!(USAGE.contains("c4izer-cli lint FILE"));
     }
 
     /// Review Focus: `render FILE -o DIR --png --width 800` parses with
@@ -2208,7 +2208,7 @@ mod tests {
             png: Some(Png {
                 width: NonZeroU32::new(800),
             }),
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
             svg_text: super::SvgText::Name,
         };
         for order in [
@@ -2224,7 +2224,7 @@ mod tests {
                 input: Input::Path("a.dsl".into()),
                 out_dir: "out".into(),
                 png: Some(Png { width: None }),
-                mode: c4rizer_core::model::Mode::Light,
+                mode: c4izer_core::model::Mode::Light,
             svg_text: super::SvgText::Name,
             }
         );
@@ -2361,7 +2361,7 @@ mod tests {
             input: Input::Path(dir.path().join("absent.dsl")),
             out_dir: out.clone(),
             png: Some(Png { width: None }),
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
             svg_text: super::SvgText::Name,
         };
         let (result, report) = go(&command);

@@ -13,11 +13,11 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use c4rizer_core::export;
-use c4rizer_core::lint::{Rule, Severity};
-use c4rizer_core::model::{self, FsLoader, Parsed, ViewKind};
-use c4rizer_core::pipeline::{self, BuildError};
-use c4rizer_core::place::Keep;
+use c4izer_core::export;
+use c4izer_core::lint::{Rule, Severity};
+use c4izer_core::model::{self, FsLoader, Parsed, ViewKind};
+use c4izer_core::pipeline::{self, BuildError};
+use c4izer_core::place::Keep;
 
 /// `tests/data/structurizr/` of the workspace.
 fn corpus() -> PathBuf {
@@ -235,7 +235,7 @@ fn p2_502_corpus_licence_present() {
 
 // ---- P2-14: every root opens and renders --------------------------------
 
-/// Roots c4rizer cannot open yet, each with a `docs/deferred.md` row
+/// Roots c4izer cannot open yet, each with a `docs/deferred.md` row
 /// naming what blocks it (never an `excluded` MANIFEST line).
 /// `p2_14_corpus_parses` checks every other root;
 /// `p2_14_corpus_parses_deferred_roots` checks these. The last one
@@ -274,7 +274,7 @@ fn openable() -> Vec<(String, PathBuf)> {
             (p, path)
         })
         .collect();
-    out.push(("docs/workspace.dsl (c4rizer)".to_owned(), own_workspace()));
+    out.push(("docs/workspace.dsl (c4izer)".to_owned(), own_workspace()));
     out
 }
 
@@ -351,7 +351,7 @@ fn parallel<I: Sync, T: Send>(items: &[I], f: impl Fn(&I) -> T + Sync) -> Vec<T>
 }
 
 /// Every view of every openable root builds and gives an SVG document;
-/// only a view kind c4rizer does not draw yet (dynamic) may be refused as
+/// only a view kind c4izer does not draw yet (dynamic) may be refused as
 /// not supported. Deployment views draw since the deployment-view row:
 /// a refused one is a failure, and the corpus must draw some.
 #[test]
@@ -396,9 +396,9 @@ fn p2_14_corpus_drawable_views_render() {
 
 // ---- P2-28, P2-503: house-style lint report -----------------------------
 
-/// The house-style rules: c4rizer rules a plain Structurizr file cannot
+/// The house-style rules: c4izer rules a plain Structurizr file cannot
 /// be expected to satisfy.
-// TODO(srs): P2-28, whether other c4rizer-only error rules (L8, L9, L10,
+// TODO(srs): P2-28, whether other c4izer-only error rules (L8, L9, L10,
 // L12, L13, L18, L21, L22) count as house style. Reading taken (Part B
 // compat-fixtures 4): {L4, L15} until the owner reads the first report.
 const HOUSE_STYLE: [Rule; 2] = [Rule::Crossings, Rule::C1Technology];

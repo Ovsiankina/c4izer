@@ -228,7 +228,7 @@ fn settings_without_a_file_do_nothing() {
 /// default) removes the line. The scene follows.
 #[test]
 fn p5_309_settings_line_colours_writes_the_view_line() {
-    use c4rizer_core::model::LineColours;
+    use c4izer_core::model::LineColours;
     let (_dir, path, mut h) = shop("settings-line-colours");
     let text = || std::fs::read_to_string(&path).expect("read back");
     assert_eq!(h.s.line_colours(), Some(LineColours::Plain));
@@ -258,7 +258,7 @@ fn p5_309_settings_line_colours_writes_the_view_line() {
 /// P5-309: without a file there is no view to set: nothing is written.
 #[test]
 fn p5_309_line_colours_without_a_file_do_nothing() {
-    use c4rizer_core::model::LineColours;
+    use c4izer_core::model::LineColours;
     let mut s = State::new(UiState::default());
     assert_eq!(s.line_colours(), None);
     assert!(s.handle(Event::Command(Command::SetLineColours(LineColours::Box))).is_empty());

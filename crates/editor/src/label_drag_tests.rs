@@ -7,8 +7,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::scene::{ItemKey, Scene, SceneLabel, SceneLine};
+use c4izer_core::geom::Point;
+use c4izer_core::scene::{ItemKey, Scene, SceneLabel, SceneLine};
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};

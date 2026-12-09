@@ -11,19 +11,19 @@
 // Tests name the model `m`, the build `b`, a line `l`, as the other rows do.
 #![allow(clippy::many_single_char_names, clippy::similar_names, clippy::too_many_lines)]
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::bridge::{self, BAR_HALF_PX, GAP_HALF_SLANT_PX, GAP_HALF_SQUARE_PX, HOP_PX};
-use c4rizer_core::edit::{self, Edit, LineRef};
-use c4rizer_core::export;
-use c4rizer_core::geom::{Contact, Point, Segment};
-use c4rizer_core::lint;
-use c4rizer_core::model::{self, CrossingStyle, Model, NoticeKind};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::scene::{ItemKey, Scene, SceneBridge, SceneLine};
-use c4rizer_core::view::EdgeId;
+use c4izer_core::bridge::{self, BAR_HALF_PX, GAP_HALF_SLANT_PX, GAP_HALF_SQUARE_PX, HOP_PX};
+use c4izer_core::edit::{self, Edit, LineRef};
+use c4izer_core::export;
+use c4izer_core::geom::{Contact, Point, Segment};
+use c4izer_core::lint;
+use c4izer_core::model::{self, CrossingStyle, Model, NoticeKind};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::scene::{ItemKey, Scene, SceneBridge, SceneLine};
+use c4izer_core::view::EdgeId;
 
 const EXAMPLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example.dsl"));
 const WORKSPACE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example/workspace.dsl"));
@@ -231,7 +231,7 @@ fn p4_500_crossings_setting() {
     // `plain` is the drawing without this row: no runs, no bars, no list.
     let s = scene_of(&ring(ORTHO, false, &["crossings plain"]), "ring");
     assert_eq!(s.crossings, 1);
-    assert_eq!(s.bridges, [] as [c4rizer_core::scene::SceneBridge; 0]);
+    assert_eq!(s.bridges, [] as [c4izer_core::scene::SceneBridge; 0]);
     assert!(s.lines.iter().all(|l| l.runs.is_empty() && l.bars.is_empty()));
 }
 
@@ -267,7 +267,7 @@ fn p4_501_bridge_line_notices() {
 fn p4_502_plan_bridges() {
     let b = build(&parse(&ring(ORTHO, false, &["bridge c -> d a -> b"])), "ring");
     assert_eq!(b.plan.bridges, vec![(EdgeId(1), EdgeId(0))]);
-    assert_eq!(build(&parse(&ring(ORTHO, false, &[])), "ring").plan.bridges, [] as [(c4rizer_core::view::EdgeId, c4rizer_core::view::EdgeId); 0]);
+    assert_eq!(build(&parse(&ring(ORTHO, false, &[])), "ring").plan.bridges, [] as [(c4izer_core::view::EdgeId, c4izer_core::view::EdgeId); 0]);
 }
 
 // -------------------------------------------------------------- carrier
@@ -313,7 +313,7 @@ fn p4_505_bridge_line_picks_the_carrier() {
     assert_eq!((site.carrier, site.passing), (EdgeId(1), EdgeId(0)));
     assert!(!site.by_default);
     assert!(line(&s, 0).runs.is_empty(), "the passing line is whole");
-    assert_ne!(line(&s, 1).runs, [] as [std::vec::Vec<c4rizer_core::geom::Point>; 0]);
+    assert_ne!(line(&s, 1).runs, [] as [std::vec::Vec<c4izer_core::geom::Point>; 0]);
     // Naming the default carrier keeps it.
     let s = scene_of(&ring(ORTHO, false, &["bridge a -> b c -> d"]), "ring");
     assert_eq!(only_bridge(&s).carrier, EdgeId(0));
@@ -387,7 +387,7 @@ fn p4_507_bars_clear_of_the_passing_line() {
 fn p4_508_jump_shape_and_side() {
     let s = scene_of(&ring(ORTHO, false, &["crossings jump"]), "ring");
     let c = line(&s, 0);
-    assert_eq!(c.bars, [] as [[c4rizer_core::geom::Point; 2]; 0]);
+    assert_eq!(c.bars, [] as [[c4izer_core::geom::Point; 2]; 0]);
     assert_eq!(c.runs.len(), 1);
     let hop = [Point::new(622, 410), Point::new(622, 410 - HOP_PX), Point::new(638, 410 - HOP_PX), Point::new(638, 410)];
     assert!(c.runs[0].windows(4).any(|w| w == hop), "{:?}", c.runs[0]);
@@ -705,7 +705,7 @@ fn p4_522_set_bridges_edit_flip_and_inverse() {
     assert_eq!(bridge::flipped(&b.plan, &b.scene, &site), vec![(EdgeId(1), EdgeId(0))]);
     let b = build(&parse(&done.text), "ring");
     let site = only_bridge(&b.scene).clone();
-    assert_eq!(bridge::flipped(&b.plan, &b.scene, &site), [] as [(c4rizer_core::view::EdgeId, c4rizer_core::view::EdgeId); 0]);
+    assert_eq!(bridge::flipped(&b.plan, &b.scene, &site), [] as [(c4izer_core::view::EdgeId, c4izer_core::view::EdgeId); 0]);
 }
 
 

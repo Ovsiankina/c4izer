@@ -35,10 +35,10 @@ fn example() -> PathBuf {
 fn startup_ms(tag: &str, args: &[PathBuf]) -> u64 {
     // A panicking test poisons the lock; the next launch is still valid.
     let _one = ONE_AT_A_TIME.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let config = std::env::temp_dir().join(format!("c4rizer-startup-{}-{tag}", std::process::id()));
+    let config = std::env::temp_dir().join(format!("c4izer-startup-{}-{tag}", std::process::id()));
     let _ = std::fs::remove_dir_all(&config);
     std::fs::create_dir_all(&config).expect("config dir");
-    let mut child = Command::new(env!("CARGO_BIN_EXE_c4rizer-editor"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_c4izer"))
         .arg("--startup-report")
         .args(args)
         .env("XDG_CONFIG_HOME", &config)
@@ -72,7 +72,7 @@ fn startup_ms(tag: &str, args: &[PathBuf]) -> u64 {
     ms
 }
 
-/// EDIT-14: `c4rizer-editor --startup-report` prints one line of whole ms
+/// EDIT-14: `c4izer --startup-report` prints one line of whole ms
 /// and exits 0.
 #[test]
 #[ignore = "needs a display; run by the QA startup script"]

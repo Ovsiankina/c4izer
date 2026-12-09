@@ -151,7 +151,7 @@ fn string(out: &mut String, s: &str) {
 // TODO(srs): P3-414, documentation and decisions. Reading taken: core
 // never reads the `!docs`/`!adrs` files, so `documentation` lists each
 // attachment as a section titled by its path, with no content.
-// TODO(srs): P3-417, c4rizer-only view lines (`subtitle`, `technology`,
+// TODO(srs): P3-417, c4izer-only view lines (`subtitle`, `technology`,
 // `bus`, `labelWidth`, `maxCrossings`, `focus`, `hide`) have no place in
 // Structurizr's JSON. Reading taken: not written, so a JSON read back
 // draws without them.

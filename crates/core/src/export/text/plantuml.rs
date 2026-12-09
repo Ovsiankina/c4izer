@@ -6,7 +6,7 @@
 // brackets unescaped (ruling E1); a line break inside a text becomes `\n`
 // (`structurizr::Writer`).
 // DECISION: an icon is drawn only from an `http(s)` URL, as Structurizr
-// does; its scale is Structurizr's fallback 0.5, since c4rizer never
+// does; its scale is Structurizr's fallback 0.5, since c4izer never
 // fetches the picture to measure it (Structurizr would).
 // DECISION: the `plantuml.title`, `plantuml.skinparams`,
 // `plantuml.includes`, `plantuml.sequenceDiagram`, `c4plantuml.tags`,

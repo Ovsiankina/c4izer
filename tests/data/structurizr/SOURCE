@@ -7,7 +7,7 @@
 #   LICENSE (repository root, Apache-2.0)                -> tests/data/structurizr/LICENSE
 # Every file below is copied unmodified; each line gives its git blob id
 # at that commit and its path relative to this folder. MANIFEST and this
-# file are c4rizer's own and are not listed.
+# file are c4izer's own and are not listed.
 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 LICENSE
 6cb363198b7d658863a6bac65d9cd4d9379fbb5e amazon-web-services-local.dsl
 78948465d4a2fb48a07fd4b678c6bf9da49b6163 amazon-web-services.dsl

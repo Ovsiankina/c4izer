@@ -4,11 +4,11 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::export;
-use c4rizer_core::label::Weight;
-use c4rizer_core::model::parse;
-use c4rizer_core::pipeline::build_all;
-use c4rizer_core::scene::{FONT_BOLD, FONT_FAMILY, FONT_REGULAR, Scene, TextBlock};
+use c4izer_core::export;
+use c4izer_core::label::Weight;
+use c4izer_core::model::parse;
+use c4izer_core::pipeline::build_all;
+use c4izer_core::scene::{FONT_BOLD, FONT_FAMILY, FONT_REGULAR, Scene, TextBlock};
 
 const EXAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

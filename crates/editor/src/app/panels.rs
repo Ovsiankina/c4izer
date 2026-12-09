@@ -4,8 +4,8 @@
 //! Lint · Export. A section that does not apply is left out, never
 //! dimmed (behaviour change 12).
 
-use c4rizer_core::edit::{LineStyleProperty, LineStyleTarget, StyleProperty, StyleTarget};
-use c4rizer_core::model::{Colour, CrossingStyle, ElementKey, LabelMode};
+use c4izer_core::edit::{LineStyleProperty, LineStyleTarget, StyleProperty, StyleTarget};
+use c4izer_core::model::{Colour, CrossingStyle, ElementKey, LabelMode};
 use eframe::egui::{self, Align2, Color32, CornerRadius, Rect, Sense, Vec2};
 
 use super::{App, editable_detail_fields, export_choices, svg_text_choices, view_label, view_list_line};
@@ -47,7 +47,7 @@ fn shown_style(state: &State) -> Option<crate::state::StylePanel> {
     if drawn.is_empty() || drawn.len() != ids.len() {
         return Some(panel);
     }
-    let agree = |f: fn(&c4rizer_core::scene::SceneBox) -> Colour| {
+    let agree = |f: fn(&c4izer_core::scene::SceneBox) -> Colour| {
         let first = f(drawn[0]);
         drawn.iter().all(|b| f(b) == first).then_some(first)
     };
@@ -68,7 +68,7 @@ impl App {
         let mut out = Vec::new();
         ui.spacing_mut().item_spacing = Vec2::new(4.0, 0.0);
         egui::ScrollArea::vertical()
-            .id_salt("c4rizer-right-scroll")
+            .id_salt("c4izer-right-scroll")
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -342,7 +342,7 @@ impl App {
 
 /// The rows of one selected relationship: its ends by name, then its bus
 /// when the line is bundled (`components/Details`, P4-426).
-fn relationship_rows(ui: &mut egui::Ui, state: &State, r: &c4rizer_core::edit::RelationshipRef) {
+fn relationship_rows(ui: &mut egui::Ui, state: &State, r: &c4izer_core::edit::RelationshipRef) {
     if let Some(model) = state.model() {
         let name = |key: &ElementKey| model.find(key).map_or_else(|| key.to_string(), |id| model.element(id).name.value.clone());
         kit::prop_row(ui, "from", |ui| {
@@ -441,7 +441,7 @@ fn editable_field(ui: &mut egui::Ui, editable: &[&'static str], label: &'static 
         });
     });
     let rect = inner.response.rect;
-    let r = ui.interact(rect, ui.scope_id().with(("c4rizer-edit-field", label)), Sense::click());
+    let r = ui.interact(rect, ui.scope_id().with(("c4izer-edit-field", label)), Sense::click());
     let r = r.on_hover_text(format!("Double click or Enter to edit the {label}"));
     if r.hovered() {
         ui.painter().rect_stroke(rect, CornerRadius::same(2), egui::Stroke::new(1.0, theme::LINE_STRONG), egui::StrokeKind::Inside);
@@ -468,7 +468,7 @@ fn style_section(ui: &mut egui::Ui, panel: &crate::state::StylePanel, out: &mut 
         // DECISION: the target choice lives in egui's temporary memory
         // (index 0: this box only, i: the i-th shared tag), so the panel
         // stays a pure reader of `State`.
-        let id = egui::Id::unique("c4rizer-style-target");
+        let id = egui::Id::unique("c4izer-style-target");
         let mut choice = ui.ctx().data(|d| d.get_temp::<usize>(id)).unwrap_or(0);
         if choice > panel.tags.len() {
             choice = 0;
@@ -563,7 +563,7 @@ pub(crate) fn line_style_section(ui: &mut egui::Ui, panel: &crate::state::LineSt
         // DECISION: the box section's labels with "line" for "box"
         // (`this line only`, `all <tag>`), so the two sections read alike;
         // the choice lives in egui's temporary memory, as for boxes.
-        let id = egui::Id::unique("c4rizer-line-style-target");
+        let id = egui::Id::unique("c4izer-line-style-target");
         let mut choice = ui.ctx().data(|d| d.get_temp::<usize>(id)).unwrap_or(0);
         if choice > panel.tags.len() {
             choice = 0;
@@ -701,7 +701,7 @@ pub(super) fn lint_section(ui: &mut egui::Ui, state: &State, out: &mut Vec<Event
         ui.spacing_mut().item_spacing.y = 0.0;
         let rows = findings.len() + notices.len();
         egui::ScrollArea::vertical()
-            .id_salt("c4rizer-lint")
+            .id_salt("c4izer-lint")
             .max_height(5.0 * 44.0)
             .auto_shrink([false, true])
             .show(ui, |ui| {
@@ -769,7 +769,7 @@ fn lint_row(ui: &mut egui::Ui, icon: Icon, icon_ink: Color32, text: &str, pick: 
 }
 
 /// Where egui's memory keeps the export panel's SVG text choice.
-const SVG_TEXT_ID: &str = "c4rizer-svg-text";
+const SVG_TEXT_ID: &str = "c4izer-svg-text";
 
 /// The SVG format the export panel's SVG text choice names (P2-663),
 /// plain `Svg` until one is made; File > Export uses it too.
@@ -817,9 +817,9 @@ fn export_section(ui: &mut egui::Ui, out: &mut Vec<Event>) {
         if all_png {
             cmd(out, Command::ExportAll(ExportFormat::Png));
         }
-        // P3-431: every format of `c4rizer export -f` (P3-400), the SVG
+        // P3-431: every format of `c4izer export -f` (P3-400), the SVG
         // with the SVG text chosen above.
-        let id = egui::Id::unique("c4rizer-export-format");
+        let id = egui::Id::unique("c4izer-export-format");
         let formats = export_choices();
         let mut format = ui.ctx().data(|d| d.get_temp::<usize>(id)).unwrap_or(0).min(formats.len() - 1);
         let names: Vec<String> = formats.iter().map(|(l, _)| (*l).to_owned()).collect();

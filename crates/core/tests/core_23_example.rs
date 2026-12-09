@@ -8,9 +8,9 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::parse;
-use c4rizer_core::pipeline::{ViewBuild, build_spec};
-use c4rizer_core::place::Keep;
+use c4izer_core::model::parse;
+use c4izer_core::pipeline::{ViewBuild, build_spec};
+use c4izer_core::place::Keep;
 
 const EXAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

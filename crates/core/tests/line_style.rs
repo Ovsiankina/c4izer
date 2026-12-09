@@ -9,11 +9,11 @@ mod bench_util;
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{self, Applied, Edit, EditErrorKind, LineStyleProperty, LineStyleTarget, RelationshipRef};
-use c4rizer_core::export;
-use c4rizer_core::model::{self, Colour, ElementKey, Model, Parsed};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
+use c4izer_core::edit::{self, Applied, Edit, EditErrorKind, LineStyleProperty, LineStyleTarget, RelationshipRef};
+use c4izer_core::export;
+use c4izer_core::model::{self, Colour, ElementKey, Model, Parsed};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
 
 const SHOP: &str = r#"workspace {
     model {
@@ -138,7 +138,7 @@ fn build(m: &Model, key: &str) -> ViewBuild {
 /// `key` of `src`.
 fn colour(src: &str, key: &str, from: &str, to: &str) -> Colour {
     let b = build(&parse(src).model, key);
-    let name = |id: c4rizer_core::view::BoxId| b.plan.boxes[id.0 as usize].name.clone();
+    let name = |id: c4izer_core::view::BoxId| b.plan.boxes[id.0 as usize].name.clone();
     b.scene
         .lines
         .iter()
@@ -270,7 +270,7 @@ fn body_p5_352_none_removes_the_line_block_and_tag(ids: Ids) {
     // `None` with no per-line tag writes nothing.
     let done = apply(&src, &[this_line(r.clone(), None)]);
     assert_eq!(done.text, src);
-    assert_eq!(done.inverse, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(done.inverse, [] as [c4izer_core::edit::Edit; 0]);
     // `None` on a tag: the line goes, then the emptied block and `styles`
     // and `views`... only what holds nothing else.
     let text = apply(&src, &[all_tag(r, "Sync", None)]).text;
@@ -297,7 +297,7 @@ fn body_p5_353_reset_removes_block_and_tag(ids: Ids) {
     // Nothing per-line: nothing written.
     let done = apply(&src, &[reset(r.clone())]);
     assert_eq!(done.text, src);
-    assert_eq!(done.inverse, [] as [c4rizer_core::edit::Edit; 0]);
+    assert_eq!(done.inverse, [] as [c4izer_core::edit::Edit; 0]);
     let styled = apply(&src, &[this_line(r.clone(), Some(RED))]).text;
     assert!(styled.contains("            tag \"Hot\"\n            tags \"shop.api->shop.db\"\n        }"), "{styled}");
     // Reset: block and tag go, the bytes come back; its undo restores

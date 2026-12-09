@@ -7,7 +7,7 @@
 //! functions on scene geometry: no egui, no allocation per query beyond
 //! the caller's reused guide list.
 //!
-//! Depends on: `c4rizer-core` (geom, scene, view).
+//! Depends on: `c4izer-core` (geom, scene, view).
 
 // DECISION: lines are kept in doubled scene px (`2 * px`): a bounding
 // rect of several boxes can have its centre on a 5px step, and doubling
@@ -15,9 +15,9 @@
 
 use std::collections::BTreeMap;
 
-use c4rizer_core::geom::{GRID_PX, Point, Rect};
-use c4rizer_core::scene::Scene;
-use c4rizer_core::view::BoxId;
+use c4izer_core::geom::{GRID_PX, Point, Rect};
+use c4izer_core::scene::Scene;
+use c4izer_core::view::BoxId;
 
 /// How near a line the dragged rect must come to be pulled onto it,
 /// screen px (P5-501); divided by the zoom for scene px.

@@ -10,8 +10,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::{Model, Parsed, parse};
-use c4rizer_core::scene::Scene;
+use c4izer_core::model::{Model, Parsed, parse};
+use c4izer_core::scene::Scene;
 use eframe::egui;
 
 use crate::camera::ScreenPoint;

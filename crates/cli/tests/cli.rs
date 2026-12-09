@@ -1,13 +1,13 @@
-//! End-to-end tests of the `c4rizer` binary on `tests/data/example.dsl`
+//! End-to-end tests of the `c4izer-cli` binary on `tests/data/example.dsl`
 //! (always addressed as
 //! `concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example.dsl")`:
-//! cargo runs integration tests with cwd `crates/cli`), run through `std::process::Command` on `env!("CARGO_BIN_EXE_c4rizer")`
+//! cargo runs integration tests with cwd `crates/cli`), run through `std::process::Command` on `env!("CARGO_BIN_EXE_c4izer-cli")`
 //! (plan cli-03): CLI-3, CLI-4, CLI-5.
 //!
 //! Golden check 1 of CLI-5 (structure against the prototype SVGs) is
 //! core's `golden_example_structure_matches_reference`
 //! (crates/core/tests/golden.rs); golden check 2 (byte-identical against
-//! c4rizer's own approved SVGs in `tests/data/golden/`, i.e.
+//! c4izer's own approved SVGs in `tests/data/golden/`, i.e.
 //! `concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/golden")`) is
 //! here.
 
@@ -46,7 +46,7 @@ impl Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let dir =
-            std::env::temp_dir().join(format!("c4rizer-cli-e2e-{}-{n}-{name}", std::process::id()));
+            std::env::temp_dir().join(format!("c4izer-cli-e2e-{}-{n}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         Scratch(dir)
@@ -70,8 +70,8 @@ impl Drop for Scratch {
 }
 
 /// Runs the binary in `cwd` with `args`.
-fn c4rizer(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_c4rizer"))
+fn c4izer(cwd: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_c4izer-cli"))
         .current_dir(cwd)
         .args(args)
         .output()
@@ -101,10 +101,10 @@ fn render_example(cwd: &Path, out: &Path, extra: &[&str]) -> Output {
     let out = out.to_str().expect("UTF-8 temp path");
     let mut args = vec!["render", EXAMPLE, "-o", out];
     args.extend_from_slice(extra);
-    c4rizer(cwd, &args)
+    c4izer(cwd, &args)
 }
 
-/// CLI-3: `c4rizer lint <example.dsl>`, run in an empty temporary
+/// CLI-3: `c4izer-cli lint <example.dsl>`, run in an empty temporary
 /// directory, prints the same report as `render` minus the `wrote` lines,
 /// exits with the same code, leaves the directory empty, and leaves
 /// FILE's bytes unchanged.
@@ -112,7 +112,7 @@ fn render_example(cwd: &Path, out: &Path, extra: &[&str]) -> Output {
 fn cli_3_lint_writes_nothing() {
     let before = fs::read(EXAMPLE).expect("example readable");
     let cwd = Scratch::new("lint");
-    let lint = c4rizer(cwd.path(), &["lint", EXAMPLE]);
+    let lint = c4izer(cwd.path(), &["lint", EXAMPLE]);
     assert!(names(cwd.path()).is_empty(), "lint wrote files");
     assert_eq!(fs::read(EXAMPLE).unwrap(), before, "FILE changed");
     assert!(stderr(&lint).is_empty(), "{}", stderr(&lint));
@@ -149,7 +149,7 @@ fn png_width(png: &[u8]) -> u32 {
 /// CLI-4: `render ... -o DIR --png` writes `<view key>.png` beside each
 /// `<view key>.svg`, a valid PNG twice the SVG width; with `--width 400`
 /// it is 400px wide.
-// Needs this crate's `png` feature (`cargo test -p c4rizer-cli --features
+// Needs this crate's `png` feature (`cargo test -p c4izer-cli --features
 // png`); without it `--png` exits 2 (`png_without_feature_exits_2`).
 #[cfg(feature = "png")]
 #[test]
@@ -181,11 +181,11 @@ fn cli_4_png_written() {
 /// views' SVGs byte-identical to `tests/data/golden/<key>.svg`. Check (1)
 /// is core's golden test (header).
 ///
-/// Bless mechanism: with `C4RIZER_BLESS=1` in the environment the test
+/// Bless mechanism: with `C4IZER_BLESS=1` in the environment the test
 /// copies each rendered SVG to `tests/data/golden/<key>.svg` (creating
 /// the directory) and passes; without it, a missing golden file fails
-/// with a message saying to run `C4RIZER_BLESS=1 cargo test -p
-/// c4rizer-cli cli_5_example_golden`. Blessed files are not approved
+/// with a message saying to run `C4IZER_BLESS=1 cargo test -p
+/// c4izer-cli cli_5_example_golden`. Blessed files are not approved
 /// until the owner accepts them in the step-6 PR diff (CLI-5: "approved
 /// once by the owner"); a deliberate change re-blesses and the PR shows
 /// the diff.
@@ -198,7 +198,7 @@ fn cli_5_example_golden() {
     let run = render_example(dir.path(), &out, &[]);
     assert!(matches!(run.status.code(), Some(0 | 1)), "{}", stderr(&run));
     let golden = Path::new(GOLDEN);
-    let bless = std::env::var_os("C4RIZER_BLESS").is_some_and(|v| v == "1");
+    let bless = std::env::var_os("C4IZER_BLESS").is_some_and(|v| v == "1");
     if bless {
         fs::create_dir_all(golden).expect("golden dir");
     }
@@ -212,13 +212,13 @@ fn cli_5_example_golden() {
         }
         let Ok(want) = fs::read(&path) else {
             panic!(
-                "{} is missing — run `C4RIZER_BLESS=1 cargo test -p c4rizer-cli cli_5_example_golden` and have the owner approve the files",
+                "{} is missing — run `C4IZER_BLESS=1 cargo test -p c4izer-cli cli_5_example_golden` and have the owner approve the files",
                 path.display()
             );
         };
         assert!(
             got == want,
-            "{name} differs from {} — if the change is deliberate, re-bless with C4RIZER_BLESS=1 and show the diff in the PR",
+            "{name} differs from {} — if the change is deliberate, re-bless with C4IZER_BLESS=1 and show the diff in the PR",
             path.display()
         );
     }
@@ -269,16 +269,16 @@ fn cli_2_binary_exit_codes() {
     let clean = clean.to_str().unwrap();
     let vague = vague.to_str().unwrap();
 
-    let run = c4rizer(dir.path(), &["lint", clean]);
+    let run = c4izer(dir.path(), &["lint", clean]);
     assert_eq!(run.status.code(), Some(0), "{}", stdout(&run));
-    let run = c4rizer(dir.path(), &["lint", vague]);
+    let run = c4izer(dir.path(), &["lint", vague]);
     assert_eq!(run.status.code(), Some(1), "{}", stdout(&run));
     assert!(stdout(&run).contains("   ERROR: "));
 
-    let run = c4rizer(dir.path(), &["lint", "absent.dsl"]);
+    let run = c4izer(dir.path(), &["lint", "absent.dsl"]);
     assert_eq!(run.status.code(), Some(2));
     assert!(
-        stderr(&run).starts_with("c4rizer: absent.dsl: "),
+        stderr(&run).starts_with("c4izer: absent.dsl: "),
         "{}",
         stderr(&run)
     );
@@ -289,12 +289,12 @@ fn cli_2_binary_exit_codes() {
         &["lint", clean, "--pdf"][..],
         &[][..],
     ] {
-        let run = c4rizer(dir.path(), args);
+        let run = c4izer(dir.path(), args);
         assert_eq!(run.status.code(), Some(2), "{args:?}");
         assert!(stdout(&run).is_empty(), "{args:?}");
         let err = stderr(&run);
-        assert!(err.starts_with("c4rizer: "), "{err}");
-        assert!(err.contains("usage: c4rizer render FILE -o DIR"), "{err}");
+        assert!(err.starts_with("c4izer: "), "{err}");
+        assert!(err.contains("usage: c4izer-cli render FILE -o DIR"), "{err}");
     }
 }
 
@@ -320,7 +320,7 @@ fn p2_314_cli_renders_base_view() {
 "#,
     );
     let out = dir.path().join("out");
-    let run = c4rizer(
+    let run = c4izer(
         dir.path(),
         &["render", file.to_str().unwrap(), "-o", out.to_str().unwrap()],
     );
@@ -335,7 +335,7 @@ fn cli_1_renders_landscape_and_filtered() {
     let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/landscape_filtered.dsl");
     let dir = Scratch::new("landscape-filtered");
     let out = dir.path().join("out");
-    let run = c4rizer(dir.path(), &["render", fixture, "-o", out.to_str().unwrap()]);
+    let run = c4izer(dir.path(), &["render", fixture, "-o", out.to_str().unwrap()]);
     assert!(matches!(run.status.code(), Some(0 | 1)), "{}", stderr(&run));
     assert_eq!(
         names(&out),

@@ -19,7 +19,7 @@ trap 'rm -rf "$work"' EXIT
 (cd "$work" && unzip -qo "$war" 'WEB-INF/lib/*')
 cp="$work/WEB-INF/lib/*"
 
-# c4rizer-only view lines (layout and drawing aids) are removed so that
+# c4izer-only view lines (layout and drawing aids) are removed so that
 # Structurizr parses the fixture; they never change a text export.
 strip() {
   grep -Ev '^[[:space:]]*(subtitle|technology|bus|labelWidth|maxCrossings|at|size|hide|focus|via|line)[[:space:]]' "$1"

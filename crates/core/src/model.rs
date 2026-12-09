@@ -514,11 +514,11 @@ pub enum Mode {
 }
 
 /// A relationship style's or per-view line's `routing`. Parsed and kept;
-/// every value draws with c4rizer's router. Serves P2-421 (and
+/// every value draws with c4izer's router. Serves P2-421 (and
 /// editor-breadth P2-709, O8).
 // TODO(srs): P2-421, what each value means under the circuit-board
 // router. Reading taken (B styles-themes 1): parsed and stored, every
-// value draws with c4rizer's router (CORE-6..9), no notice.
+// value draws with c4izer's router (CORE-6..9), no notice.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Routing {
@@ -880,7 +880,7 @@ impl ViewKind {
         }
     }
 
-    /// True for the kinds c4rizer draws: the phase-1 kinds after
+    /// True for the kinds c4izer draws: the phase-1 kinds after
     /// dsl-breadth, plus `SystemLandscape`, `Filtered`, `Custom` and
     /// `Image` once landscape-filtered lands, `Deployment` once
     /// deployment-view lands (P3-2), and `Dynamic` once dynamic-view
@@ -1028,7 +1028,7 @@ pub struct Size {
     pub span: Span,
 }
 
-/// A view's c4rizer options with keyword-table defaults filled in.
+/// A view's c4izer options with keyword-table defaults filled in.
 /// Serves DSL-6, CORE-4, CORE-8, CORE-14, CORE-17.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -1041,15 +1041,15 @@ pub struct ViewOptions {
     pub label_width: u32,
     /// `maxCrossings <n>`: crossing budget.
     pub max_crossings: u32,
-    /// `labels line|callout` (c4rizer extension): on-line labels or
+    /// `labels line|callout` (c4izer extension): on-line labels or
     /// callouts beside the line. Serves P4-300.
     // APPROVER: new pub item
     pub labels: LabelMode,
-    /// `crossings gap|jump|plain` (c4rizer extension): how the view marks
+    /// `crossings gap|jump|plain` (c4izer extension): how the view marks
     /// where two lines cross. Serves P4-500.
     // APPROVER: new pub item
     pub crossings: CrossingStyle,
-    /// `lineColours plain|box` (c4rizer extension): unstyled lines in the
+    /// `lineColours plain|box` (c4izer extension): unstyled lines in the
     /// plain line colour, or in the fill of the box they point to.
     /// Serves P5-300.
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-13)
@@ -1057,7 +1057,7 @@ pub struct ViewOptions {
 }
 
 /// What colour a view gives its unstyled lines: `lineColours plain|box`
-/// (or `lineColors`; c4rizer extension). A relationship style colour
+/// (or `lineColors`; c4izer extension). A relationship style colour
 /// wins over both. Serves P5-300..P5-305.
 // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-13, OR-14)
 #[non_exhaustive]
@@ -1092,7 +1092,7 @@ impl LineColours {
     }
 }
 
-/// How a view marks line crossings: `crossings gap|jump|plain` (c4rizer
+/// How a view marks line crossings: `crossings gap|jump|plain` (c4izer
 /// extension). Serves P4-500, P4-506, P4-508.
 // APPROVER: new pub item
 #[non_exhaustive]
@@ -1129,7 +1129,7 @@ impl CrossingStyle {
     }
 }
 
-/// How a view draws its line labels: `labels line|callout` (c4rizer
+/// How a view draws its line labels: `labels line|callout` (c4izer
 /// extension). Serves P4-300..P4-302.
 // APPROVER: new pub item
 #[non_exhaustive]
@@ -1193,7 +1193,7 @@ pub struct ViewSpec {
     pub description: Option<Literal>,
     /// The `title` line; wins over the description as the drawn title.
     pub title: Option<Literal>,
-    /// `subtitle "..."` (c4rizer extension).
+    /// `subtitle "..."` (c4izer extension).
     pub subtitle: Option<Literal>,
     /// Every `include` entry, in order, all lines concatenated.
     pub include: Vec<Spanned<Selector>>,
@@ -1215,13 +1215,13 @@ pub struct ViewSpec {
     pub label_width: Option<Spanned<u32>>,
     /// `maxCrossings <n>`.
     pub max_crossings: Option<Spanned<u32>>,
-    /// `labels line|callout` (c4rizer extension). Serves P4-300.
+    /// `labels line|callout` (c4izer extension). Serves P4-300.
     // APPROVER: new pub item
     pub labels: Option<Spanned<LabelMode>>,
-    /// `crossings gap|jump|plain` (c4rizer extension). Serves P4-500.
+    /// `crossings gap|jump|plain` (c4izer extension). Serves P4-500.
     // APPROVER: new pub item
     pub crossings: Option<Spanned<CrossingStyle>>,
-    /// `lineColours plain|box` (or `lineColors`; c4rizer extension): the
+    /// `lineColours plain|box` (or `lineColors`; c4izer extension): the
     /// value as written. Serves P5-300.
     // PENDING SIGN-OFF: new pub item (owner request 2026-11-23, OR-13)
     pub line_colours: Option<Spanned<LineColours>>,
@@ -1247,32 +1247,32 @@ pub struct ViewSpec {
     /// The `default` line, if written: the view the editor opens when no
     /// last-viewed view applies (EDIT-13). Serves P2-20, P2-338.
     pub default: Option<Span>,
-    /// `paperSize <keyword>` (c4rizer extension): the view's canvas size,
+    /// `paperSize <keyword>` (c4izer extension): the view's canvas size,
     /// `None` for auto (P2-701). Serves P2-701..P2-704.
     pub paper_size: Option<Spanned<PaperSize>>,
     /// `line <relationship> [position N] [routing R] [jump on|off]`
-    /// lines (c4rizer extension), in file order, at most one per
+    /// lines (c4izer extension), in file order, at most one per
     /// relationship. Serves P2-708..P2-710.
     pub lines: Vec<LineLayout>,
     /// `via <src> -> <dst> <x> <y> ...` lines (`via <n>: ...` in a
     /// dynamic view), in file order, at most one per drawn line: the
     /// hand-added vertices of each line. Serves P3-4, P3-300..P3-302.
     pub vias: Vec<Via>,
-    /// `anchor <src> -> <dst> [from <point>] [to <point>]` lines (c4rizer
+    /// `anchor <src> -> <dst> [from <point>] [to <point>]` lines (c4izer
     /// extension; `anchor <n>: ...` in a dynamic view), in file order, at
     /// most one per drawn line, each naming a line the view draws: a
     /// refused one is left out with a notice (P4-203). Serves
     /// P4-200..P4-203.
     // APPROVER: new pub item
     pub anchors: Vec<AnchorLine>,
-    /// `bundle <src> -> <dst> <src> -> <dst> ...` lines (c4rizer
+    /// `bundle <src> -> <dst> <src> -> <dst> ...` lines (c4izer
     /// extension, the editor's "Bus"), in file order, each keeping only
     /// the members the view draws, no line in two of them, and at least two
     /// members: a refused member or line is left out with a notice
     /// (P4-401). Serves P4-400..P4-402.
     // APPROVER: new pub item
     pub bundles: Vec<BundleLine>,
-    /// `bridge <src> -> <dst> <src> -> <dst>` lines (c4rizer extension),
+    /// `bridge <src> -> <dst> <src> -> <dst>` lines (c4izer extension),
     /// in file order, each naming two lines the view draws, at most one
     /// per pair: a refused one is left out with a notice (P4-501). Serves
     /// P4-501, P4-502, P4-505.
@@ -1565,14 +1565,14 @@ pub enum FilterMode {
 // must be a system landscape, system context, container or component
 // view declared earlier in the file, else `InvalidBaseView` or
 // `UnknownView`.
-// TODO(srs): P2-307, c4rizer extensions in a filtered body. Reading taken
+// TODO(srs): P2-307, c4izer extensions in a filtered body. Reading taken
 // (B landscape-filtered 1): only `default`, `title`, `description` and
 // `properties`; any other line is an error naming it.
 // TODO(srs): P2-310, a lifted line merging several relationships. Reading
 // taken (B landscape-filtered 3): kept when at least one merged
 // relationship passes, drawn re-merged from the survivors only.
 // TODO(srs): P2-311, options of a filtered view. Reading taken (B
-// landscape-filtered 4): the base view's c4rizer options.
+// landscape-filtered 4): the base view's c4izer options.
 // TODO(srs): P2-312, unplaced boxes. Reading taken (B landscape-filtered
 // 1): exactly where the base view places them, auto-placed centres
 // included.
@@ -2013,9 +2013,9 @@ pub enum NoticeKind {
     /// it is skipped (P2-505). `subject` is the key.
     ViewNotInFile,
     /// import-layout: a JSON deployment or image view, or a file view
-    /// c4rizer does not draw or position; it is skipped (P2-510).
+    /// c4izer does not draw or position; it is skipped (P2-510).
     ViewNotDrawable,
-    /// import-layout: a view matched on a key c4rizer generated, which
+    /// import-layout: a view matched on a key c4izer generated, which
     /// the reference says is not stable (P2-505).
     GeneratedKey,
     /// import-layout: a drawn box with no JSON element to take a
@@ -2027,22 +2027,22 @@ pub enum NoticeKind {
     /// import-layout: a matched box whose element has no identifier, so
     /// no `at` line can name it (P2-511). `subject` is its name.
     NoIdentifier,
-    /// import-layout: layout data c4rizer cannot hold (relationship
+    /// import-layout: layout data c4izer cannot hold (relationship
     /// `vertices`, `routing`, `position`; view `paperSize`,
     /// `dimensions`; `themes`), named once per view (P2-510).
     NotImported,
-    /// An `anchor` line c4rizer ignores (P4-203): malformed, naming an
+    /// An `anchor` line c4izer ignores (P4-203): malformed, naming an
     /// unknown element, a line the view does not draw, or a line that
     /// already has one. `subject` says which and why.
     // APPROVER: new pub item
     AnchorIgnored,
-    /// A `bundle` line, or one member of it, c4rizer ignores (P4-401):
+    /// A `bundle` line, or one member of it, c4izer ignores (P4-401):
     /// malformed, naming an unknown element, a line the view does not
     /// draw, a line named twice or already bundled, or a bundle left with
     /// fewer than two members. `subject` says which and why.
     // APPROVER: new pub item
     BundleIgnored,
-    /// A `bridge` line c4rizer ignores (P4-501): malformed, naming an
+    /// A `bridge` line c4izer ignores (P4-501): malformed, naming an
     /// unknown element, a line the view does not draw, the same line
     /// twice, or a pair an earlier `bridge` line already decides.
     /// `subject` says which and why.
@@ -2050,7 +2050,7 @@ pub enum NoticeKind {
     BridgeIgnored,
 }
 
-/// Something the file says that c4rizer accepts with no effect: one per
+/// Something the file says that c4izer accepts with no effect: one per
 /// construct, in file order, in `Model::notices`. Notices are never
 /// errors and add nothing to the exit code (P2-125). `Display` gives
 /// `<line>:<column>: <subject> is accepted and has no effect`; the caller
@@ -2092,7 +2092,7 @@ impl fmt::Display for Notice {
                 write!(f, "view {subject}: no view with this key in the file — skipped")
             }
             NoticeKind::ViewNotDrawable => {
-                write!(f, "view {subject}: c4rizer does not draw or position this view yet — skipped")
+                write!(f, "view {subject}: c4izer does not draw or position this view yet — skipped")
             }
             NoticeKind::GeneratedKey => write!(
                 f,
@@ -2114,7 +2114,7 @@ impl fmt::Display for Notice {
                 write!(f, "{subject}: not fetched and not imported")
             }
             NoticeKind::NotImported => {
-                write!(f, "view {view}: `{subject}` not imported — c4rizer cannot hold it")
+                write!(f, "view {view}: `{subject}` not imported — c4izer cannot hold it")
             }
             NoticeKind::AnchorIgnored => write!(f, "view {view}: {subject} — the anchor line is ignored"),
             NoticeKind::BundleIgnored => write!(f, "view {view}: {subject} — ignored in the bundle line"),
@@ -2607,7 +2607,7 @@ impl Model {
     /// relationship's styles, then `Relationship/Response` styles, as the
     /// Structurizr renderer adds that tag for a response; dashed unless one
     /// of them sets `style`.
-    // DECISION: dashed by default although c4rizer lines are solid
+    // DECISION: dashed by default although c4izer lines are solid
     // (CORE-10): Structurizr draws every line dashed by default, so its
     // responses are dashed, and the approver ruled them dashed; the
     // dash tells a response from a request between the same two boxes.
@@ -6356,7 +6356,7 @@ impl Builder<'_> {
         }
     }
 
-    /// A view of a kind c4rizer does not draw yet (P2-2, P2-121, P2-124,
+    /// A view of a kind c4izer does not draw yet (P2-2, P2-121, P2-124,
     /// P2-179): parsed and checked, in `Model::views`, never planned.
     /// `systemLandscape [key] [description]`, `custom [key] [title]
     /// [description]`, `filtered <base> <include|exclude> <tags> [key]
@@ -6547,7 +6547,7 @@ impl Builder<'_> {
 
     /// The body of a filtered view: `default`, `title`, `description` and
     /// `properties` (P2-307); any other line is an error naming it.
-    // TODO(srs): P2-307, c4rizer extensions in a filtered body. DECISION:
+    // TODO(srs): P2-307, c4izer extensions in a filtered body. DECISION:
     // reading taken (B landscape-filtered 1): refused like `include`,
     // naming the word (`UnknownConstruct`), never ignored (DSL-4); the
     // layout lives in the base view's lines (P2-9).
@@ -6721,7 +6721,7 @@ impl Builder<'_> {
     // TODO(srs): P2-320 names no `light`/`dark` block. Reading taken
     // (Structurizr 6.2.4 opens corpus test.dsl, which has both): one
     // source line per block; the view draws its plain source, else the
-    // `light` one, else the `dark` one (c4rizer draws no dark variant).
+    // `light` one, else the `dark` one (c4izer draws no dark variant).
     fn mode_image(
         &mut self,
         statement: &Statement,
@@ -6968,7 +6968,7 @@ impl Builder<'_> {
     // early for a `CustomElement`.
     // DECISION: 6.2.4 also refuses an element whose parent or child is
     // already in the view (`checkParentAndChildrenHaveNotAlreadyBeenAdded`);
-    // the SRS does not ask for it and c4rizer draws both (a difference).
+    // the SRS does not ask for it and c4izer draws both (a difference).
     fn check_step_end(&self, view: &ViewSpec, end: Spanned<ElementId>) -> Result<(), ModelError> {
         let element = self.model.element(end.value);
         let refuse = |reason: String| {
@@ -7000,7 +7000,7 @@ impl Builder<'_> {
             ElementKind::Component => {}
             // P3-204, P3-205 list the kinds a scoped view takes; deployment
             // elements (deployment-view) are not among them.
-            // DECISION: the wording is c4rizer's (not probed against 6.2.4),
+            // DECISION: the wording is c4izer's (not probed against 6.2.4),
             // in the style of the P3-206 sentence.
             _ => {
                 return refuse(
@@ -8622,7 +8622,7 @@ impl SequenceCounter {
 }
 
 /// The view lines a dynamic view takes besides its steps. `at`, `size`,
-/// `paperSize` and `line` are the c4rizer layout lines the editor writes
+/// `paperSize` and `line` are the c4izer layout lines the editor writes
 /// (DSL-9, P2-701, P2-708).
 const DYNAMIC_LINES: &[&str] = &[
     "at",

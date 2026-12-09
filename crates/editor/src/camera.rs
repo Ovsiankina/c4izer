@@ -3,7 +3,7 @@
 //! `state` (input, drag), `canvas` (painting) and `files` (remembered per
 //! file, EDIT-13).
 //!
-//! Depends on: `c4rizer-core` (geom).
+//! Depends on: `c4izer-core` (geom).
 
 // DECISION: split out of `state` (review of the step-4 draft) so `files`
 // can store a `Camera` without depending on `state`; no behaviour moves.
@@ -11,7 +11,7 @@
 // `ScenePoint`, so the unit is in the type: screen px are pointer and
 // paint coordinates, scene px are the scene's i32 px unrounded.
 
-use c4rizer_core::geom::{Point, Rect};
+use c4izer_core::geom::{Point, Rect};
 
 /// Smallest zoom factor (EDIT-9).
 pub const MIN_ZOOM: f32 = 0.1;
@@ -28,7 +28,7 @@ const FIT_MARGIN_PX: f32 = 20.0;
 /// Smallest text drawn on a canvas, scene px: the label and small-text
 /// size of `label` and `scene` (P2-738).
 #[expect(clippy::cast_precision_loss, reason = "a small font size fits f32 exactly")]
-const SMALLEST_TEXT_PX: f32 = c4rizer_core::label::LABEL_FONT_PX as f32;
+const SMALLEST_TEXT_PX: f32 = c4izer_core::label::LABEL_FONT_PX as f32;
 
 /// Smallest text height a fit leaves on screen, px (P2-738).
 // TODO(srs): P2-738, "confirm 9px after measuring". DECISION: reading
@@ -268,7 +268,7 @@ mod tests {
     }
 
     use super::{Camera, MAX_ZOOM, MIN_ZOOM, ScreenPoint};
-    use c4rizer_core::geom::Point;
+    use c4izer_core::geom::Point;
 
     fn close(a: f32, b: f32) -> bool {
         (a - b).abs() < 1e-3
@@ -311,7 +311,7 @@ mod tests {
         assert!(close(q.x - p.x, 10.0) && close(q.y - p.y, 5.0));
     }
 
-    use c4rizer_core::geom::Rect;
+    use c4izer_core::geom::Rect;
 
     /// EDIT-30: a scene larger than the canvas is fitted with a 20px
     /// margin on the tighter axis and centred on the other.

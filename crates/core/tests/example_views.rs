@@ -5,11 +5,11 @@
 
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::export::svg;
-use c4rizer_core::lint::Rule;
-use c4rizer_core::model::{Model, parse};
-use c4rizer_core::pipeline::{AllViews, build_all};
-use c4rizer_core::scene::{Scene, TextBlock};
+use c4izer_core::export::svg;
+use c4izer_core::lint::Rule;
+use c4izer_core::model::{Model, parse};
+use c4izer_core::pipeline::{AllViews, build_all};
+use c4izer_core::scene::{Scene, TextBlock};
 
 const EXAMPLE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -81,7 +81,7 @@ fn core_30_example_texts_fit() {
     assert_eq!(views.views.len(), 4);
     for v in &views.views {
         let texts = texts(&v.scene);
-        assert_ne!(texts, [] as [(&str, &c4rizer_core::scene::TextBlock); 0]);
+        assert_ne!(texts, [] as [(&str, &c4izer_core::scene::TextBlock); 0]);
         for (what, t) in texts {
             assert!(t.fits, "{}: {what} {:?} does not fit", v.plan.key, t.lines);
         }

@@ -2,7 +2,7 @@
 //! steps, their details and in-place text, the Steps list and step
 //! reordering (SRS 4.7 P3-218..P3-221).
 //!
-//! Depends on: `state`, `c4rizer-core` (model, edit, scene, view).
+//! Depends on: `state`, `c4izer-core` (model, edit, scene, view).
 
 // DECISION: a step is selected by its index into `ViewSpec::steps` of
 // the open view (`Selected::Step`): steps have no key in the file, and
@@ -17,10 +17,10 @@
 
 use std::cmp::Ordering;
 
-use c4rizer_core::edit::TextTarget;
-use c4rizer_core::model::{DynamicStep, Model, ViewKind, ViewSpec};
-use c4rizer_core::scene::{ItemKey, Scene};
-use c4rizer_core::view::EdgeId;
+use c4izer_core::edit::TextTarget;
+use c4izer_core::model::{DynamicStep, Model, ViewKind, ViewSpec};
+use c4izer_core::scene::{ItemKey, Scene};
+use c4izer_core::view::EdgeId;
 
 use super::{Action, Details, Effect, Selected, State, TextField};
 use crate::worker::ViewRef;

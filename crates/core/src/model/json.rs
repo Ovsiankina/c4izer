@@ -19,13 +19,13 @@
 // when that is a plain identifier not used before, else gets `e<id>`
 // (with `_` added until no written identifier has it).
 // DECISION: every JSON string lands in the DSL as a quoted string, `"`
-// and `\` escaped and `${` written as `${c4rizer_dollar}{` (a constant
+// and `\` escaped and `${` written as `${c4izer_dollar}{` (a constant
 // holding `$`), so no JSON text substitutes a variable, reads the
 // environment or starts a statement; values the DSL takes unquoted
 // (instances, orders, style values, terminology keys, scope) are checked
 // against their grammar and left out when they do not match. A line
 // break inside a string becomes a space: a DSL string cannot hold one.
-// TODO(srs): P3-419, the `!const c4rizer_dollar` the escape needs is
+// TODO(srs): P3-419, the `!const c4izer_dollar` the escape needs is
 // visible to a file that `extends` the JSON (docs/deferred.md): the DSL
 // has no other way to write `${`.
 // DECISION: every identifier made up here (`e<id>`, deployment groups,
@@ -37,7 +37,7 @@
 // DECISION: an element or relationship id that is not a string of digits
 // fitting `u64`, a position whose centre overflows `i32`, is an error.
 // DECISION: a view element's `at` is the centre of the box at `x`, `y`
-// (top-left) of size `width` x `height` when the JSON gives them (c4rizer
+// (top-left) of size `width` x `height` when the JSON gives them (c4izer
 // writes them, P3-417) and then a `size` line too; with only `x`, `y` the
 // box is Structurizr's default 450x300; `0, 0` everywhere (a workspace
 // never laid out) writes no `at`.
@@ -104,7 +104,7 @@ fn q(text: &str) -> String {
         }
     }
     out.push('"');
-    out.replace("${", "${c4rizer_dollar}{")
+    out.replace("${", "${c4izer_dollar}{")
 }
 
 /// True when `text` is all of `allowed` characters (and not empty).
@@ -464,8 +464,8 @@ impl<'v> Writer<'v> {
                 message,
             });
         }
-        if out.contains("${c4rizer_dollar}") {
-            out = format!("!const c4rizer_dollar \"$\"\n{out}");
+        if out.contains("${c4izer_dollar}") {
+            out = format!("!const c4izer_dollar \"$\"\n{out}");
         }
         Ok(out)
     }

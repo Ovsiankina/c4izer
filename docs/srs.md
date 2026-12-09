@@ -1,4 +1,4 @@
-# SRS: c4rizer
+# SRS: c4izer
 
 _Status: POC-ready draft (single-file format decided 2026-11-15; SRS
 audit folded in 2026-11-15), written by the agent from
@@ -11,7 +11,7 @@ number in its family._
 
 ## 1. Purpose
 
-c4rizer is a Structurizr remake in Rust: C4 models written as text,
+c4izer is a Structurizr remake in Rust: C4 models written as text,
 shown live in a fast desktop editor that reloads on every save, edited
 directly on the canvas, with circuit-board lines (0/45/90 degrees, bus
 lanes, minimal crossings). It replaces Structurizr and the Python
@@ -20,14 +20,14 @@ export formats, as in Structurizr, not the product.
 
 ## 2. Scope and phases
 
-c4rizer is an improved Structurizr: the same features and more, minus
+c4izer is an improved Structurizr: the same features and more, minus
 the heavy server. Owner's words (2026-11-15): "its litterally an
 improved version of structurizr. same features and more." The "more":
 fast startup, live reload, editing text, layout and style on the
 canvas, circuit-board lines (0/45/90 degrees, bus lanes, minimal
 crossings).
 
-The grammar starts from Structurizr DSL; c4rizer's additions (`at`,
+The grammar starts from Structurizr DSL; c4izer's additions (`at`,
 `size`, view options) are extensions in the same single file. Nothing
 in phase 1 may be designed so that a later phase cannot be added.
 
@@ -39,7 +39,7 @@ in phase 1 may be designed so that a later phase cannot be added.
   and filtered views, groups, `!include`, `!identifiers hierarchical`,
   every style property and shape, relationship styles, themes; every
   valid Structurizr `workspace.dsl` opens unchanged (boxes auto-placed
-  until positions are added); `c4rizer import-layout`.
+  until positions are added); `c4izer-cli import-layout`.
 - **Phase 3 (section 4.7):** dynamic and deployment views; hand-added
   line vertices as an override on top of the router (the router stays
   the default); the further export formats the parity table gives
@@ -83,7 +83,7 @@ Every Structurizr feature has a phase; nothing is left unplaced. Built from the 
 | DSL keyword | line continuation `\` at end of line | 2 | lexed in phase 1, rejected per DSL-4 |
 | DSL keyword | `"""` text blocks | 2 | lexed in phase 1, rejected per DSL-4; value rules (indent, escapes) as the Structurizr reference gives them |
 | DSL keyword | `--<archetype>->` relationship | 2 | Needs archetypes |
-| DSL keyword | `-/>` remove relationship (deployment environment) | 3 | Deployment; differs (accepted): Structurizr 6.2.4 refuses it, c4rizer accepts it as a superset (P3-108) |
+| DSL keyword | `-/>` remove relationship (deployment environment) | 3 | Deployment; differs (accepted): Structurizr 6.2.4 refuses it, c4izer accepts it as a superset (P3-108) |
 | DSL keyword | `deploymentEnvironment <name>` | 3 | |
 | DSL keyword | `deploymentGroup <name>` | 3 | |
 | DSL keyword | `deploymentNode <name> [desc] [tech] [tags] [instances]` | 3 | |
@@ -143,7 +143,7 @@ Every Structurizr feature has a phase; nothing is left unplaced. Built from the 
 | relationship style property | `thickness` | 2 | |
 | relationship style property | `color` / `colour` | 2 | |
 | relationship style property | `style solid\|dashed\|dotted` | 2 | |
-| relationship style property | `routing Direct\|Orthogonal\|Curved` | 2 | Maps onto the c4rizer router, which stays the default |
+| relationship style property | `routing Direct\|Orthogonal\|Curved` | 2 | Maps onto the c4izer router, which stays the default |
 | relationship style property | `jump <true\|false>` | 2 | Line jumps at crossings |
 | relationship style property | `fontSize` | 2 | |
 | relationship style property | `width` | 2 | Label width |
@@ -193,23 +193,23 @@ Every Structurizr feature has a phase; nothing is left unplaced. Built from the 
 | export format | `plantuml/c4plantuml` | 3 | |
 | export format | `mermaid` | 3 | |
 | export format | `websequencediagrams` | 3 | Dynamic views only |
-| export format | `static` (HTML site) | 3 | differs (accepted): c4rizer's own script-free HTML+SVG site, not Structurizr's JS viewer (P3-423) |
+| export format | `static` (HTML site) | 3 | differs (accepted): c4izer's own script-free HTML+SVG site, not Structurizr's JS viewer (P3-423) |
 | export format | `json` (Structurizr workspace JSON) | 3 | |
 | export format | `theme` (JSON theme from workspace styles) | 3 | |
 | export format | Custom exporter by FQCN (`plugins` JAR) | never | Needs the JVM |
 | export format | DOT (Graphviz) | 3 | Not in Structurizr CLI 6.2.4; in structurizr-export 6.2.4 (`DOTExporter`) |
 | export format | `ilograph` | 3 | Not in Structurizr CLI 6.2.4; in structurizr-export 6.2.4 (`IlographExporter`) |
-| CLI command | `c4rizer render` | 1 | CLI-1; covers `export -format svg/png` |
-| CLI command | `c4rizer lint` | 1 | CLI-3 |
+| CLI command | `c4izer-cli render` | 1 | CLI-1; covers `export -format svg/png` |
+| CLI command | `c4izer-cli lint` | 1 | CLI-3 |
 | CLI command | `export` (non-SVG/PNG formats) | 3 | |
 | CLI command | `validate -workspace` | 2 | |
 | CLI command | `inspect -workspace [-severity]` | 2 | Exit code = violation count; `-inspector` Java class: never |
 | CLI command | `list -workspace` | 2 | Lists elements |
 | CLI command | `merge -workspace -layout [-view] -output` | 3 | Layout from workspace JSON |
 | CLI command | `generate system-landscape -input -output` | 3 | Merges many workspaces, JSON input |
-| CLI command | `c4rizer cache list\|clear` | 3 | c4rizer only; the network fetch cache (P3-612) |
+| CLI command | `c4izer cache list\|clear` | 3 | c4izer only; the network fetch cache (P3-612) |
 | CLI command | `version`, `help` | 2 | hand-written, like the rest of the CLI (no `clap`); no phase 1 requirement names them |
-| CLI command | `local` (formerly Lite) | 1 | Replaced by `c4rizer-editor` (EDIT-13) |
+| CLI command | `local` (formerly Lite) | 1 | Replaced by `c4izer` (EDIT-13) |
 | CLI command | `playground` | never | Replaced by the editor |
 | CLI command | `server` | never | |
 | CLI command | `push`, `pull`, `branches`, `create`, `delete`, `lock`, `unlock`, `regenerate-apikey` | never | Server-bound |
@@ -244,7 +244,7 @@ Every Structurizr feature has a phase; nothing is left unplaced. Built from the 
 | UI feature | Export PNG/SVG from the UI | 1 | EDIT-7 |
 | UI feature | Graph exploration | 3 | |
 | UI feature | Documentation and decisions viewer | 3 | Content parsed in phase 2 |
-| UI feature | Refresh on file change | 1 | Structurizr local needs a browser refresh; c4rizer live-reloads (EDIT-1) |
+| UI feature | Refresh on file change | 1 | Structurizr local needs a browser refresh; c4izer live-reloads (EDIT-1) |
 | UI feature | Edit gated by workspace write access | never | Accounts |
 | UI feature | iframe embed, image embed, static-site embed | never | Hosting and server |
 | UI feature | Workspace sharing, versions, branches, multi-user | never | Server and collaboration |
@@ -291,20 +291,20 @@ scene to files. The CLI and the editor are thin shells over the core.
 
 Reference behaviour: `~/Projects/c4-design/example/` (model, layout,
 four SVGs), copied into `tests/data/example/` and converted per DSL-12,
-is the first golden test. The prototype rules c4rizer keeps are
+is the first golden test. The prototype rules c4izer keeps are
 written out below (keyword table in 4.1, router rules and lint table in
 4.2); this document, not the prototype, is the contract.
 
 ## 4. Modules
 
-### 4.1 Diagram file (c4rizer DSL)
+### 4.1 Diagram file (c4izer DSL)
 
 #### Responsibility
 
 One text file per architecture is the single source of truth: elements,
 relationships, styles, views, view options and box positions. The
 syntax is Structurizr DSL: every valid Structurizr DSL file is a valid
-c4rizer file by the end of phase 2; c4rizer adds `at`, `size` and view
+c4izer file by the end of phase 2; c4izer adds `at`, `size` and view
 options. Phase 1 parses the subset in the keyword table below.
 
 Shape:
@@ -365,17 +365,17 @@ are the only escapes. `[x]` means optional; `<id>` may be a dotted path
 | `autoLayout` | `[tb\|bt\|lr\|rl] [rankSep] [nodeSep]` | — | kept byte for byte; boxes without an `at` line are auto-placed (CORE-22); `at` lines win; the arguments have no effect |
 | `title` | `"text"` | the view description | drawn as the view title |
 | `description` | `"text"` in a view | positional value | the view description |
-| `subtitle` | `"text"` | empty | c4rizer extension: drawn under the title |
-| `technology` | `on\|off` | `on` | c4rizer extension: `off` hides technology on every line of the view |
-| `bus` | `on\|off` | `off` | c4rizer extension: a line may join another line into the same box, ending in a dot (CORE-8); lanes (CORE-12) are always on |
-| `labelWidth` | `N` | `24` | c4rizer extension: characters per label line |
-| `labels` | `line\|callout` | `line` | c4rizer extension: `callout` draws each label beside its line on a shelf with a slanted leader to the line (P4-300..P4-319) |
-| `crossings` | `gap\|jump\|plain` | `gap` | c4rizer extension: where two lines cross, `gap` cuts one of them with a T bar on each cut end, `jump` makes it hop over the other, `plain` draws the crossing unmarked (P4-500..P4-523) |
-| `maxCrossings` | `N` | `0` | c4rizer extension: crossing budget of the view |
-| `focus` | `<id>...` | none (all lines) | c4rizer extension: draw only lines touching these boxes |
-| `hide` | `<src> -> <dst>` | none | c4rizer extension: leave this line out; one per `hide` line |
-| `at` | `<id> <x> <y>` | auto-placed | c4rizer extension: box centre in px, multiples of 10 |
-| `size` | `<id> <w> <h>` | per kind (CORE-2) | c4rizer extension: box size in px, multiples of 20 so half-sizes stay on the grid |
+| `subtitle` | `"text"` | empty | c4izer extension: drawn under the title |
+| `technology` | `on\|off` | `on` | c4izer extension: `off` hides technology on every line of the view |
+| `bus` | `on\|off` | `off` | c4izer extension: a line may join another line into the same box, ending in a dot (CORE-8); lanes (CORE-12) are always on |
+| `labelWidth` | `N` | `24` | c4izer extension: characters per label line |
+| `labels` | `line\|callout` | `line` | c4izer extension: `callout` draws each label beside its line on a shelf with a slanted leader to the line (P4-300..P4-319) |
+| `crossings` | `gap\|jump\|plain` | `gap` | c4izer extension: where two lines cross, `gap` cuts one of them with a T bar on each cut end, `jump` makes it hop over the other, `plain` draws the crossing unmarked (P4-500..P4-523) |
+| `maxCrossings` | `N` | `0` | c4izer extension: crossing budget of the view |
+| `focus` | `<id>...` | none (all lines) | c4izer extension: draw only lines touching these boxes |
+| `hide` | `<src> -> <dst>` | none | c4izer extension: leave this line out; one per `hide` line |
+| `at` | `<id> <x> <y>` | auto-placed | c4izer extension: box centre in px, multiples of 10 |
+| `size` | `<id> <w> <h>` | per kind (CORE-2) | c4izer extension: box size in px, multiples of 20 so half-sizes stay on the grid |
 | `styles` | `{ }` inside `views` | — | holds `element` styles |
 | `element` | `"<tag>" { }` in `styles` | — | style for every element with that tag |
 | `relationship` | `"<tag>" { ... }` in `styles` | — | accepted and kept byte for byte, no effect until P2-12 (so the prototype example opens, DSL-14) |
@@ -485,7 +485,7 @@ Migration and fixtures
 
 - **DSL-12** `example/workspace.dsl` + `example/layout.json` from the
   prototype are converted once by hand into `tests/data/example.dsl`, a
-  c4rizer file that renders the same four views (keys as in the prototype:
+  c4izer file that renders the same four views (keys as in the prototype:
   `C1`, `C2`, `C3-serving`, `C3-startup`); it is checked in and is the golden-test input.
 - **DSL-14** `docs/workspace.dsl` as checked in and
   `tests/data/example/workspace.dsl` (a checked-in copy of the
@@ -735,7 +735,7 @@ Render and lint from a shell, for scripts and agents.
 
 #### Requirements
 
-- **CLI-1** `c4rizer render FILE -o DIR` writes one SVG per view,
+- **CLI-1** `c4izer-cli render FILE -o DIR` writes one SVG per view,
   named `<view key>.svg`, and prints per view, in order:
   `== <key>: <title>`, then indented by three spaces
   `<n> boxes, <m> lines, <c> crossings (budget <b>)`,
@@ -745,14 +745,14 @@ Render and lint from a shell, for scripts and agents.
   `ERROR: <src> -> <dst> is in the model but on no component view of "<scope>"`.
 - **CLI-2** Exit code is 0 when no view has a lint error, 1 when any
   does, 2 on a parse or I/O error.
-- **CLI-3** `c4rizer lint FILE` does the same checks and prints the
+- **CLI-3** `c4izer-cli lint FILE` does the same checks and prints the
   same report without writing files.
 - **CLI-4** `--png` also writes `<view key>.png` per view, at twice the
   SVG width unless `--width N` gives the width in px.
 - **CLI-5** The golden test on `example/` has two checks: (1) against
   the prototype SVGs: same boxes, same lines, same joined lines, same
   labels present, crossings no higher (CORE-11); (2) against
-  c4rizer's own four SVGs, approved once by the owner and checked in:
+  c4izer's own four SVGs, approved once by the owner and checked in:
   byte-identical; a deliberate change regenerates them and shows the
   diff in the PR.
 
@@ -820,12 +820,12 @@ owner, 2026-11-15); the bundled font of CORE-30.
 Opening and starting
 
 - **EDIT-13** The app starts with no argument and offers Open (file
-  dialog) and a list of recently opened files; `c4rizer-editor FILE`
+  dialog) and a list of recently opened files; `c4izer FILE`
   opens a file directly; per-user UI state (recent files, last view,
-  zoom and pan per file) lives in `$XDG_CONFIG_HOME/c4rizer/`, never
+  zoom and pan per file) lives in `$XDG_CONFIG_HOME/c4izer/`, never
   holds diagram content, and on open the last viewed view is shown if
   it still exists, else the first declared.
-- **EDIT-14** `c4rizer-editor [FILE] --startup-report` prints the ms
+- **EDIT-14** `c4izer [FILE] --startup-report` prints the ms
   from process start to the first presented frame and exits; the budget
   is 500 ms with `example/` and 300 ms with no file, checked by a QA
   script and by one smoke test that launches the binary; other views
@@ -1202,7 +1202,7 @@ and is dropped from P2-7.
   dynamic-view, P3-200) is in `Model::views` with its key and title.
   `pipeline::build_all` lists it in `AllViews::unsupported`, and the
   rest of the file builds as before with no error.
-- **P2-122** For an unsupported view, `c4rizer render` and `c4rizer
+- **P2-122** For an unsupported view, `c4izer-cli render` and `c4izer
   lint` print `== <key>: <title>` and then a line indented by three
   spaces (CLI-1) that contains `not yet supported`. They write no file
   for that view and add nothing to the exit code (CLI-2). TODO(srs): the
@@ -1230,7 +1230,7 @@ and is dropped from P2-7.
   `kroki` source, the `plantuml.*`, `mermaid.*` and `kroki.*` view-set
   properties, `!impliedRelationships <fqcn>`, and a `!docs`/`!adrs`
   importer FQCN.
-- **P2-125** `c4rizer render` and `lint` print every notice before the
+- **P2-125** `c4izer-cli render` and `lint` print every notice before the
   first view, one line each naming the construct, file and line, and
   notices add nothing to the exit code. TODO(srs): the exact line
   format.
@@ -1473,7 +1473,7 @@ is marked "(memory)" and stays TODO(srs).
   an optional description.
   - Its body accepts `include`, `exclude`, `autoLayout`, `default`,
     `title`, `description` and `properties` (the reference's permitted
-    children), plus the c4rizer view extensions of the SRS 4.1 table
+    children), plus the c4izer view extensions of the SRS 4.1 table
     (`subtitle`, `technology`, `bus`, `labelWidth`, `maxCrossings`,
     `focus`, `hide`, `at`, `size`).
   - `animation` is parsed and kept byte for byte (P2-1), draws nothing
@@ -1517,7 +1517,7 @@ is marked "(memory)" and stays TODO(srs).
 - **P2-307** A filtered view's body accepts `default`, `title`,
   `description` and `properties` (reference). `include`, `exclude`,
   `autoLayout` and `animation` there are an error naming the construct.
-  - TODO(srs): whether the c4rizer extensions (`at`, `size`, `focus`,
+  - TODO(srs): whether the c4izer extensions (`at`, `size`, `focus`,
     `hide`, `subtitle`, `technology`, `bus`, `labelWidth`,
     `maxCrossings`) are accepted in a filtered view and override the
     base view's.
@@ -1544,7 +1544,7 @@ is marked "(memory)" and stays TODO(srs).
   merged again?
 - **P2-311** A filtered view's drawn title is its own `title`, else its
   own description (DSL-6), and L8 applies to it. TODO(srs): whether it
-  takes the base view's c4rizer options (`technology`, `bus`,
+  takes the base view's c4izer options (`technology`, `bus`,
   `labelWidth`, `maxCrossings`, `focus`, `hide`, `subtitle`) or the
   defaults.
 - **P2-312** TODO(srs): what happens to a box with no `at` line in the
@@ -1561,10 +1561,10 @@ is marked "(memory)" and stays TODO(srs).
   (EDIT-8) in the folder of its filtered views (P5-600), and so in
   quick navigation (P2-715), the Previous/Next walk (P2-713, P5-605)
   and the view map (P4-101); "Export all views" (EDIT-7) and
-  `c4rizer render` (CLI-1) write it. Owner's ruling 2026-11-30,
+  `c4izer-cli render` (CLI-1) write it. Owner's ruling 2026-11-30,
   replacing "left out of the editor's view list": Structurizr hides the
   base view ("no longer shows in the list of viewable diagrams. This is
-  by design."), c4rizer does not, recorded as "differs (accepted)" in
+  by design."), c4izer does not, recorded as "differs (accepted)" in
   the parity table.
 - **P2-315** TODO(srs): the key generated for a filtered, custom or
   image view with no key. The reference says only that generated keys
@@ -1581,7 +1581,7 @@ is marked "(memory)" and stays TODO(srs).
 - **P2-316** `custom ["key"] ["title"] ["description"]` takes the title
   as its second argument (reference).
   - Its body accepts `include`, `exclude`, `autoLayout`, `default`,
-    `title`, `description` and `properties`, plus the c4rizer view
+    `title`, `description` and `properties`, plus the c4izer view
     extensions as P2-300 lists them.
   - `animation` is handled as in P2-300.
 - **P2-317** Only custom elements (`element` declarations, P2-17) may be
@@ -1741,7 +1741,7 @@ are split into P2-400..P2-439 and P2-440, one testable sentence each.
   for the box still wins over both. `TODO(srs)`: a value that is not a
   multiple of 20 (`size` requires multiples of 20; proposal: round up),
   and whether Structurizr numbers are taken literally in px
-  (Structurizr's default box is 450x300 at 24px text, c4rizer's is
+  (Structurizr's default box is 450x300 at 24px text, c4izer's is
   240x140 at 14px).
 - **P2-403** `stroke <colour>` sets the box outline colour, and with no
   `stroke` the outline is the fill darkened to 72%, as in phase 1 (the
@@ -1841,7 +1841,7 @@ are split into P2-400..P2-439 and P2-440, one testable sentence each.
 - **P2-421** `routing Direct|Orthogonal|Curved` is parsed into the
   resolved relationship style and changes no scene. `TODO(srs)`: what
   each value means under the circuit-board router (the parity table says
-  it "maps onto the c4rizer router"). Both example fixtures style
+  it "maps onto the c4izer router"). Both example fixtures style
   `Relationship` with `routing Orthogonal`.
 - **P2-422** With `jump true`, each crossing on that line is drawn as a
   hop at the crossing point in canvas, SVG and PNG, and L4's crossing
@@ -1897,7 +1897,7 @@ are split into P2-400..P2-439 and P2-440, one testable sentence each.
 - **P2-431** `TODO(srs)`: the dark-mode defaults for diagram background,
   unstyled box and line colours, title, subtitle, key and boundary (the
   reference only says "colour scheme").
-- **P2-432** `c4rizer render FILE -o DIR --mode light|dark` writes the
+- **P2-432** `c4izer-cli render FILE -o DIR --mode light|dark` writes the
   SVGs (and the PNGs with `--png`) in that mode, the default is `light`
   (Structurizr `-mode`), and any other value is a usage error (exit 2).
 - **P2-433** The editor has a light/dark switch that rebuilds the shown
@@ -1987,7 +1987,7 @@ Anything taken from memory is marked as such.
   - `needs-env`: the file needs an environment variable. Rust 2024 makes
     `std::env::set_var` `unsafe`, so a test cannot set one. This reason
     is tied to the `${NAME}` environment lookup (dsl-breadth).
-  - `needs-encoding`: the file is not UTF-8. c4rizer reads UTF-8 only,
+  - `needs-encoding`: the file is not UTF-8. c4izer reads UTF-8 only,
     and Structurizr's default parser fails on such a file too.
 
   The test `p2_501_manifest_covers_every_dsl` fails on any `.dsl` with
@@ -2009,20 +2009,20 @@ Anything taken from memory is marked as such.
 
   The house-style rules are L4 (crossings above `maxCrossings`) and L15
   (C1 line shows a technology), the two the SRS names. `TODO(srs)`:
-  whether other c4rizer-only error rules (for example L8, L9, L10, L12,
+  whether other c4izer-only error rules (for example L8, L9, L10, L12,
   L13, L18, L21, L22) also count as house style.
 - **P2-503** The same report prints, for each lint error rule, the
   number of root files that break it at least once.
   `p2_503_per_rule_file_counts` checks this count on hand-made findings:
   one file breaking a rule twice counts once.
-- **P2-15** (kept) `c4rizer import-layout workspace.json FILE.dsl`
+- **P2-15** (kept) `c4izer-cli import-layout workspace.json FILE.dsl`
   writes an `at` line, snapped to the 10px grid, for every element
   position stored in the Structurizr `workspace.json` that can be
   matched (P2-506) to a box of a view whose key is in both files. It
   changes nothing else in `FILE.dsl` beyond P2-509's exception. P2-504
   to P2-511 give the details. The old coordinate-mapping `TODO(srs)` is
   now P2-508.
-- **P2-504** `c4rizer import-layout JSON FILE` rewrites FILE in place
+- **P2-504** `c4izer-cli import-layout JSON FILE` rewrites FILE in place
   and exits 0 when the run completes, even when it skipped items. It
   exits 2, with FILE left byte-identical, in these cases:
   - a usage error, with the usage text on stderr
@@ -2037,11 +2037,11 @@ Anything taken from memory is marked as such.
 - **P2-505** Views are matched by key. A view in the JSON arrays
   `systemLandscapeViews`, `systemContextViews`, `containerViews`,
   `componentViews`, `customViews` or (since dynamic views draw, P3-200)
-  `dynamicViews` is paired with the c4rizer view
+  `dynamicViews` is paired with the c4izer view
   whose `ViewSpec::key` equals its `key`, compared exactly. A JSON view
-  with no c4rizer view of that key is reported as skipped. A c4rizer
+  with no c4izer view of that key is reported as skipped. A c4izer
   view with no JSON view is left untouched. When a match is on a key
-  c4rizer generated (`ViewSpec::declared_key` is `None`), a warning
+  c4izer generated (`ViewSpec::declared_key` is `None`), a warning
   names the view, because the reference recommends explicit keys when
   layout is kept and says generated ones are not stable.
 - **P2-506** Within a matched view, each box that `view::plan` draws is
@@ -2053,10 +2053,10 @@ Anything taken from memory is marked as such.
   3. same element type and same non-empty description
 
   The reference's fourth step, matching by Structurizr element id, does
-  not apply, because c4rizer elements carry no Structurizr ids. A JSON
+  not apply, because c4izer elements carry no Structurizr ids. A JSON
   element view whose `id` is not in the JSON model is skipped with a
   notice.
-- **P2-507** An element that the JSON view lists but the c4rizer view
+- **P2-507** An element that the JSON view lists but the c4izer view
   does not draw is not imported, because the reference copies layout
   only into elements of the destination view. A drawn box with no JSON
   match keeps its current `at` line, or still has none, and gets one
@@ -2071,7 +2071,7 @@ Anything taken from memory is marked as such.
   `TODO(srs)`: the size to use when no style sets width or height. It is
   Structurizr's renderer default, remembered as 450x300 but not in the
   fetched sources. `TODO(srs)`: whether positions are scaled to
-  c4rizer's smaller box sizes (CORE-2); the reference has no such step.
+  c4izer's smaller box sizes (CORE-2); the reference has no such step.
 - **P2-509** Positions are written by one `edit::apply` call that holds
   one `Edit::Move` per matched box. An existing `at` line is
   overwritten, because the reference copies layout over the destination.
@@ -2081,14 +2081,14 @@ Anything taken from memory is marked as such.
   ... }` onto lines before adding the first `at` line. The test checks
   this with a line diff of FILE before and after. FILE is not rewritten
   when there is no edit.
-- **P2-510** Layout data that c4rizer cannot hold is not imported, and
+- **P2-510** Layout data that c4izer cannot hold is not imported, and
   the report names each kind once per view: relationship `vertices`
   (phase 3, P3-4), relationship `routing` and `position` (P2-12
   `TODO(srs)`), and view `paperSize` and `dimensions`. JSON
   `deploymentViews` and `imageViews` are reported as skipped, not
   positioned (a deployment view draws since P3-2, but its positions
   are not imported). JSON `filteredViews` hold no positions and
-  are ignored, because a c4rizer filtered view takes its base view's
+  are ignored, because a c4izer filtered view takes its base view's
   `at` lines (P2-9). The JSON's `views.configuration.themes` are named
   once and not fetched (P2-13).
 - **P2-511** A matched box whose element has no identifier in FILE
@@ -2143,12 +2143,12 @@ contradicts P2-25 by design).
 
 **validate** (Structurizr: "Validates a workspace.")
 
-- **P2-604** `c4rizer validate -workspace FILE` exits 0 when FILE parses
+- **P2-604** `c4izer-cli validate -workspace FILE` exits 0 when FILE parses
   into a model with no error. TODO(srs): the text of the success line,
   if there is one.
 - **P2-605** `validate` writes no file and runs no placement, routing or
   lint, so lint findings never change its exit code.
-- **P2-606** On a parse or I/O error, `validate` prints `c4rizer:
+- **P2-606** On a parse or I/O error, `validate` prints `c4izer:
   <path>:<line>:<column>: <what> — <what to change>` on stderr (SRS 5.1)
   and exits 2.
 - **P2-607** `validate` exits 2, with a message naming the element that
@@ -2159,7 +2159,7 @@ contradicts P2-25 by design).
 
 **list** (Structurizr: "Lists the elements in a workspace.")
 
-- **P2-608** `c4rizer list -workspace FILE` prints every element of the
+- **P2-608** `c4izer-cli list -workspace FILE` prints every element of the
   model to stdout exactly once, in declaration order (`Model::elements`,
   so parents come before children), and exits 0. TODO(srs): the line
   format, which the reference does not show.
@@ -2170,7 +2170,7 @@ contradicts P2-25 by design).
 
 **inspect** (Structurizr: "Runs the inspections on a workspace.")
 
-- **P2-611** `c4rizer inspect -workspace FILE` prints one line to stdout
+- **P2-611** `c4izer-cli inspect -workspace FILE` prints one line to stdout
   for each inspection violation it shows. TODO(srs): the exact line
   format and any summary line, which the reference does not describe.
 - **P2-612** Each violation line gives the severity, the inspection key
@@ -2273,7 +2273,7 @@ contradicts P2-25 by design).
   violations shown, capped at 254, so 0 means no error was shown. A
   parse, I/O or usage error of `inspect` exits 255; every other command
   keeps exit 2 for errors.
-- **P2-643** `-inspector <class>` is refused: c4rizer prints one line on
+- **P2-643** `-inspector <class>` is refused: c4izer prints one line on
   stderr saying that custom Java inspectors need the JVM and are not
   supported (parity table: never), and exits 2.
 - **P2-644** `inspect` run twice on the same file prints byte-identical
@@ -2281,25 +2281,25 @@ contradicts P2-25 by design).
 
 **version, help, usage**
 
-- **P2-645** `c4rizer version` prints a line containing the workspace
+- **P2-645** `c4izer-cli version` prints a line containing the workspace
   package version (`CARGO_PKG_VERSION`) on stdout and exits 0.
-  TODO(srs): the exact text. Proposal: `c4rizer <version>`.
-- **P2-646** `c4rizer version` followed by any argument prints a usage
+  TODO(srs): the exact text. Proposal: `c4izer <version>`.
+- **P2-646** `c4izer-cli version` followed by any argument prints a usage
   error on stderr and exits 2.
-- **P2-647** `c4rizer help` prints the usage text on stdout and exits 0.
+- **P2-647** `c4izer-cli help` prints the usage text on stdout and exits 0.
   TODO(srs): `help <command>` and `-h`/`--help`. The reference only says
   "Displays a help message."
 - **P2-648** The usage text names every subcommand (`render`, `lint`,
   `validate`, `inspect`, `list`, `version`, `help`) with each of its
   arguments, including `-workspace`, `-severity` and `--svg-text`.
-- **P2-649** Every usage error prints `c4rizer: <error>` and then the
+- **P2-649** Every usage error prints `c4izer: <error>` and then the
   usage text on stderr, and exits 2.
 - **P2-650** The no-subcommand and unknown-subcommand messages name all
   seven subcommands.
 
 **SVG text option (P2-25)**
 
-- **P2-651** `c4rizer render` takes `--svg-text name|embed|outline`.
+- **P2-651** `c4izer-cli render` takes `--svg-text name|embed|outline`.
   TODO(srs): the flag name. Structurizr has no equivalent because it
   exports through a browser.
 - **P2-652** Without `--svg-text`, or with `--svg-text name`, every SVG
@@ -2345,7 +2345,7 @@ contradicts P2-25 by design).
   offer the choices `name`, `embed` and `outline`, with `name` as the
   default.
 - **P2-664** An SVG the editor exports with a given choice is
-  byte-identical to `c4rizer render --svg-text <choice>` for the same
+  byte-identical to `c4izer-cli render --svg-text <choice>` for the same
   view and positions.
 - **P2-665** Picking an SVG text choice in the editor writes nothing to
   the diagram file. The `.dsl` holds only model, views and layout.
@@ -2392,7 +2392,7 @@ Note after it is not part of the sentence.
   TODO(srs): (a) the size list (from memory: A6..A0 portrait and
   landscape, Letter, Legal, slide formats; no fetched page lists it);
   (b) the syntax (Structurizr DSL has none and keeps paper size in
-  workspace JSON, so c4rizer needs a view extension line, as it has
+  workspace JSON, so c4izer needs a view extension line, as it has
   `at`); (c) whether SVG/PNG export (EDIT-7, CLI) uses the canvas
   instead of `Scene::bounds` (the parity note says "Paper size for
   export").
@@ -2410,7 +2410,7 @@ Note after it is not part of the sentence.
   partly outside the canvas to the nearest grid position fully inside
   it, and writes those boxes' `at` lines as one undo step. It writes
   nothing when every box is already inside. TODO(srs): "nearest" is a
-  c4rizer choice (the reference says only "back on to"); what it does
+  c4izer choice (the reference says only "back on to"); what it does
   while the canvas is on auto size.
 - **P2-704** "Centre" moves the selected boxes, or every box of the open
   view when none is selected, by one shared grid-snapped offset that
@@ -2463,7 +2463,7 @@ Note after it is not part of the sentence.
 - **P2-711** `+` and `-` zoom in and out by one `ZOOM_STEP` about the
   canvas widget's centre, clamped to `MIN_ZOOM..=MAX_ZOOM`, without
   changing the file (EDIT-9). Note: the reference gives the keys but not
-  the zoom anchor; the widget centre is c4rizer's choice.
+  the zoom anchor; the widget centre is c4izer's choice.
 - **P2-712** The single-key bindings of this row act only when no text
   field has focus and no in-place edit is open (EDIT-5), and each key
   goes to the first owner that takes it, in this order, while EDIT-16,
@@ -2543,7 +2543,7 @@ Note after it is not part of the sentence.
   relationship description is drawn on the canvas, and box sizes, box
   positions, lines and label positions are unchanged. The reference
   says: "Toggle element/relationship descriptions on/off". TODO(srs):
-  keeping the geometry is a c4rizer choice (P2-730: viewing aids are
+  keeping the geometry is a c4izer choice (P2-730: viewing aids are
   view-only); how the toggle combines with the element style
   `description false` (P2-10).
 - **P2-722** `m` toggles metadata: while it is off, each box's type line
@@ -2586,7 +2586,7 @@ Note after it is not part of the sentence.
   navigation panel". TODO(srs): the parity table has no row for `n`, `i`
   or `l`, which is a defect under section 2. Add one.
 - **P2-728** `i` shows the diagram key/legend (reference: "`i` Show
-  diagram key/legend"). TODO(srs): c4rizer draws the key inside the
+  diagram key/legend"). TODO(srs): c4izer draws the key inside the
   scene (CORE-1), so "show" needs a testable meaning: pan to it, an
   overlay, or toggle it.
 - **P2-729** When P2-712 does not give `l` to a selection, `l` opens the
@@ -2714,7 +2714,7 @@ P2-306, P2-632. Fixture `tests/data/phase3/deployment.dsl`.
   relationship between instances `a` and `b` (both must be instances of
   that environment). When there is no such copied relationship, it is an
   error naming both ends. Structurizr 6.2.4 refuses `-/>` in every block
-  probed; c4rizer keeps accepting it with this meaning, a superset that
+  probed; c4izer keeps accepting it with this meaning, a superset that
   breaks no Structurizr file, recorded as "differs (accepted)" in the
   parity table.
 - **P3-109** Under `!identifiers hierarchical`, a deployment id is
@@ -2771,7 +2771,7 @@ P2-306, P2-632. Fixture `tests/data/phase3/deployment.dsl`.
   to the nearest drawn ancestor by CORE-5. A model relationship between
   elements is never drawn directly on a deployment view.
 - **P3-119** The default title is the `title` line, else the
-  description. The subtitle is the c4rizer `subtitle` line. A view with
+  description. The subtitle is the c4izer `subtitle` line. A view with
   neither title nor description gets L8 as in phase 1 (CORE-1).
 - **P3-120** A deployment view with no key gets `Deployment-NNN`
   (P2-124, already built). It needs no change and is listed here so
@@ -2956,7 +2956,7 @@ and `star`.
 - **P3-224** In the editor, Start shows step 1, and the keys
   Right/Left (and buttons) go forward and back. Stop or Escape shows the
   whole view. Animation changes no file.
-- **P3-225** `c4rizer render --animation FILE -o DIR` writes, for each
+- **P3-225** `c4izer-cli render --animation FILE -o DIR` writes, for each
   animated view, `<key>-<k>.svg` (and `.png` with `--png`) for `k = 1..`
   steps, plus the usual `<key>.svg`. A view with no animation writes
   only `<key>.svg`.
@@ -3037,7 +3037,7 @@ them with the jointjs `Vertices` tool. Fixture
   on disk (EDIT-22, EDIT-24), and is one undo step.
 - **P3-316** SVG and PNG export draw lines with vertices exactly as the
   canvas does (EDIT-12, one scene).
-- **P3-317** `c4rizer import-layout` (compat-fixtures) copies
+- **P3-317** `c4izer-cli import-layout` (compat-fixtures) copies
   `relationshipView.vertices` from a Structurizr JSON as `via` lines,
   each point rounded to the nearest multiple of 10.
 - **P3-318** The JSON export (P3-413) writes each line's vertices as
@@ -3065,7 +3065,7 @@ and `tests/data/phase3/dynamic.dsl`, with reference outputs under
   `plantuml/c4plantuml`, `mermaid`, `websequencediagrams`, `static`,
   `json` (with the `structurizr.dsl` property), `theme`, `dot` and
   `ilograph`. Split into P3-400..P3-424 and P3-431..P3-432.
-- **P3-400** `c4rizer export -f <format> [-o DIR] [-w] FILE` writes the
+- **P3-400** `c4izer-cli export -f <format> [-o DIR] [-w] FILE` writes the
   format's files into `DIR` (default: FILE's folder, as Structurizr's
   `-output`) and exits 0. Accepted spellings are `-f`, `--format`,
   `-o` and `--output`. `-f plantuml` means `plantuml/structurizr`.
@@ -3112,7 +3112,7 @@ and `tests/data/phase3/dynamic.dsl`, with reference outputs under
   per drawn line labelled with its description. It equals, byte for
   byte, the output of `structurizr-export` 6.2.4 `DOTExporter` on the
   fixtures, generated once into the reference folder.
-- **P3-411** Element positions: no text format carries c4rizer
+- **P3-411** Element positions: no text format carries c4izer
   coordinates by default, as Structurizr's output has none. The
   exceptions are `json` (P3-413) and `dot` with `--positions`, where
   each node gets `pos="<x>,<y>!"` from the scene (Graphviz honours
@@ -3129,7 +3129,7 @@ and `tests/data/phase3/dynamic.dsl`, with reference outputs under
   JSON. Read back by Structurizr 6.2.4 (`export -w x.json -f
   plantuml`), it gives the same PlantUML as the source DSL does. That
   check is run once to make the reference output; the test compares
-  c4rizer's own read-back.
+  c4izer's own read-back.
 - **P3-414** The JSON holds every element, relationship (implied and
   copied ones included), view, style, theme reference, property,
   documentation section and decision of the model. Each view element
@@ -3167,7 +3167,7 @@ and `tests/data/phase3/dynamic.dsl`, with reference outputs under
   `tests/data/styles/`.
 - **P3-422** A theme written by P3-421 and loaded with `theme <file>`
   gives the same resolved styles as the source workspace.
-- **P3-423** `static` writes c4rizer's own site, not Structurizr's JS
+- **P3-423** `static` writes c4izer's own site, not Structurizr's JS
   viewer: a folder with `index.html`, one `<key>.svg` per drawable view
   (P2-659 `name` mode), and one HTML page per view. It needs no script
   and no network, and vendors no JS: every page passes the EXP-1 scan.
@@ -3182,7 +3182,7 @@ and `tests/data/phase3/dynamic.dsl`, with reference outputs under
 - **P3-8** `merge` applies the layout of a Structurizr workspace JSON to
   a workspace, and `generate system-landscape` merges several
   workspaces into one landscape. Split into P3-425..P3-430.
-- **P3-425** `c4rizer merge -w FILE -l LAYOUT.json [-v KEY] -o OUT`
+- **P3-425** `c4izer-cli merge -w FILE -l LAYOUT.json [-v KEY] -o OUT`
   writes to OUT a copy of FILE whose views carry the `at`, `size` and
   `via` lines that `import-layout` would add from LAYOUT. With `-v`,
   only that view changes. Spellings follow Structurizr (`-w`, `-l`,
@@ -3192,7 +3192,7 @@ and `tests/data/phase3/dynamic.dsl`, with reference outputs under
 - **P3-427** `merge` matches elements by Structurizr canonical name
   (Structurizr's `DefaultLayoutMergeStrategy`), and an element of FILE
   missing from LAYOUT keeps its current position or auto-placement.
-- **P3-428** `c4rizer generate system-landscape -i DIR -o OUT.dsl`
+- **P3-428** `c4izer-cli generate system-landscape -i DIR -o OUT.dsl`
   reads every `*.dsl` and `*.json` workspace in DIR (sorted by path) and
   writes one DSL file holding every person and software system once
   (matched by name), the relationships between them, and one
@@ -3310,7 +3310,7 @@ themes, URL icons and URL images give a notice or placeholder.
 
 **Opt-in**
 
-- **P3-600** No build of c4rizer opens a network connection unless the
+- **P3-600** No build of c4izer opens a network connection unless the
   user turned network on for that run: `--network` on `render`, `lint`,
   `export`, `validate`, `inspect`, `list`, `merge` and `generate`, or
   the editor's "Allow network for this file" switch.
@@ -3356,7 +3356,7 @@ themes, URL icons and URL images give a notice or placeholder.
 **Cache**
 
 - **P3-609** Every successful fetch is stored in
-  `$XDG_CACHE_HOME/c4rizer/net/` (default `~/.cache/c4rizer/net/`),
+  `$XDG_CACHE_HOME/c4izer/net/` (default `~/.cache/c4izer/net/`),
   one file per URL plus its fetch time. A file is named by an in-house
   FNV-1a hash of its URL, and an index file in that folder maps each
   hash to its URL (no hash crate).
@@ -3369,8 +3369,8 @@ themes, URL icons and URL images give a notice or placeholder.
   exists, and a notice names the URL and the cached copy's fetch date.
   With no cached copy, the construct falls back to its P3-601 behaviour
   and the notice says that the fetch failed.
-- **P3-612** `c4rizer cache clear` deletes the cache folder and exits 0.
-  `c4rizer cache list` prints one line per cached URL with its fetch
+- **P3-612** `c4izer cache clear` deletes the cache folder and exits 0.
+  `c4izer cache list` prints one line per cached URL with its fetch
   time and size.
 
 **Notices and editing**
@@ -3489,7 +3489,7 @@ view-map
 
 anchors
 
-Authority: OR-5; approver rulings 1..6 (2026-11-19): a c4rizer-extension
+Authority: OR-5; approver rulings 1..6 (2026-11-19): a c4izer-extension
 view line in the style of `via` (P3-300), the point stored relative to
 its box, additive core API, unchanged routing without anchors, notices
 instead of errors. Structurizr has no line anchors (jointjs `Vertices`
@@ -3676,7 +3676,7 @@ core API; editor draws the same scene, with a toggle. Ids P4-300..
   `bus`, `technology` or `maxCrossings` line, else after its last
   `include` line, else before the closing brace.
 - **P4-319** The workspace JSON (P3-413) carries no label mode, as for
-  the other c4rizer view settings.
+  the other c4izer view settings.
 
 bus
 
@@ -3685,7 +3685,7 @@ in Factorio, or tracks on a circuit board. I select several arrows and
 say: group them as a bus. Then they run close together, in parallel,
 and never cross one another. It looks tidy." Approver rulings 1..7
 (2026-11-19): written `bundle` in the DSL (the view setting `bus on|off`
-of CORE-8 is unchanged), shown as "Bus" in the editor; a c4rizer view
+of CORE-8 is unchanged), shown as "Bus" in the editor; a c4izer view
 line in the style of `via` and `anchor`; one shared corridor with
 parallel tracks, concentric corners, fan-outs only near the ends;
 members never cross one another where an order allows it; others cross
@@ -4429,12 +4429,12 @@ No `unsafe` expected.
 No personal names in examples or test data; people are roles.
 `tests/data/` holds the prototype's `example/` (model, layout, four
 reference SVGs) under `tests/data/example/`, its hand conversion
-`tests/data/example.dsl` (DSL-12), c4rizer's approved SVGs (CLI-5) and,
+`tests/data/example.dsl` (DSL-12), c4izer's approved SVGs (CLI-5) and,
 in phase 2, `tests/data/structurizr/` (P2-14).
 
 ## 6. Glossary
 
-- **Bus**: c4rizer's circuit-board line style: lanes (lines heading the
+- **Bus**: c4izer's circuit-board line style: lanes (lines heading the
   same way, side by side 20px apart, CORE-12) plus joins (a line
   merging into another that goes to the same box, ending in a dot,
   CORE-8; switched by the `bus` option).

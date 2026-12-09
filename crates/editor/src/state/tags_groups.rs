@@ -4,10 +4,10 @@
 //! popups, the context menu's group entries and their keys. Every write
 //! is one `edit::Edit` batch, one undo step.
 //!
-//! Depends on: `state`, `c4rizer-core` (edit, model).
+//! Depends on: `state`, `c4izer-core` (edit, model).
 
-use c4rizer_core::edit::TagTarget;
-use c4rizer_core::model::{ElementId, ElementKey, ElementKind, Model};
+use c4izer_core::edit::TagTarget;
+use c4izer_core::model::{ElementId, ElementKey, ElementKind, Model};
 
 use super::{Action, Effect, Key, MenuAction, MenuEntry, Overlay, Selected, State};
 
@@ -56,7 +56,7 @@ const fn groupable(kind: ElementKind) -> bool {
 /// both (P5-206).
 enum Targets {
     Boxes(Vec<ElementId>),
-    Lines(Vec<c4rizer_core::model::RelationshipId>),
+    Lines(Vec<c4izer_core::model::RelationshipId>),
 }
 
 impl State {
@@ -355,7 +355,7 @@ impl State {
 }
 
 /// The declared tags of an item, split and trimmed, in order.
-fn declared(literals: &[c4rizer_core::model::Literal]) -> Vec<String> {
+fn declared(literals: &[c4izer_core::model::Literal]) -> Vec<String> {
     literals
         .iter()
         .flat_map(|l| l.value.split(','))

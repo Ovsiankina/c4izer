@@ -10,14 +10,14 @@
 //! against Structurizr 6.2.4's `diagrams.jsp` and `structurizr-diagram.js`
 //! where noted). Test data uses roles, never personal names.
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::{GRID_PX, Point, Rect};
-use c4rizer_core::model::{Model, PaperSize, Parsed, Routing, ViewKind, parse};
-use c4rizer_core::scene::{ItemKey, Scene};
+use c4izer_core::geom::{GRID_PX, Point, Rect};
+use c4izer_core::model::{Model, PaperSize, Parsed, Routing, ViewKind, parse};
+use c4izer_core::scene::{ItemKey, Scene};
 
 use crate::camera::{Camera, Fit, ScreenPoint, ZOOM_STEP};
 use crate::files::{self, FileEvent, UiState, WriteRequest};
@@ -794,8 +794,8 @@ fn p2_700_auto_place_rewrites_every_at_line() {
         unplaced = unplaced.replacen(&format!("            {line}\n"), "", 1);
     }
     let fresh = parse(&unplaced).expect("parses").model;
-    let plan = c4rizer_core::view::plan(&fresh, fresh.view("context").expect("view"));
-    let centres = c4rizer_core::place::place(&plan, &c4rizer_core::place::Keep::default());
+    let plan = c4izer_core::view::plan(&fresh, fresh.view("context").expect("view"));
+    let centres = c4izer_core::place::place(&plan, &c4izer_core::place::Keep::default());
     for b in &plan.boxes {
         let key = &fresh.element(b.element).key.as_ref().expect("key").value;
         let c = centres[b.id.0 as usize];
@@ -1351,7 +1351,7 @@ fn p2_725_tag_filter_marks_untagged_items() {
     assert!(faded.contains(&box_of(&sh, clerk)));
     assert!(faded.iter().any(|k| matches!(k, ItemKey::Line(_))));
     sh.cmd(Command::TagFilter(Vec::new()));
-    assert_eq!(sh.s.draw_list().faded, [] as [c4rizer_core::scene::ItemKey; 0]);
+    assert_eq!(sh.s.draw_list().faded, [] as [c4izer_core::scene::ItemKey; 0]);
     assert_eq!(sh.writes, [] as [crate::files::WriteRequest; 0]);
 }
 
@@ -1372,7 +1372,7 @@ fn p2_726_perspective_list_and_marks() {
     let customer = sh.model().find_written("customer").expect("customer");
     assert!(!faded.contains(&ItemKey::Box(sh.scene().boxes_of(customer)[0])));
     sh.cmd(Command::Perspective(None));
-    assert_eq!(sh.s.draw_list().faded, [] as [c4rizer_core::scene::ItemKey; 0]);
+    assert_eq!(sh.s.draw_list().faded, [] as [c4izer_core::scene::ItemKey; 0]);
 }
 
 // ------------------------------------------------------------ task 11
@@ -1537,7 +1537,7 @@ fn edit_15_double_click_edits_in_place_and_never_enters() {
 /// line label (the relationship's description) and the view title.
 #[test]
 fn edit_5_double_click_edits_label_and_title() {
-    use c4rizer_core::scene::ItemKey;
+    use c4izer_core::scene::ItemKey;
     let mut sh = Shell::with(SHOP);
     let model = sh.model();
     let (from, to) = (model.find_written("customer").expect("customer"), model.find_written("shop").expect("shop"));
@@ -1844,7 +1844,7 @@ fn p2_732_draw_list_extras_are_only_overlays_and_marks() {
     }
     // The scene (what the export draws) is untouched by the aids.
     assert_eq!(sh.scene().boxes.len(), 4, "the filter hides nothing from the scene");
-    assert!(c4rizer_core::export::svg(sh.scene()).contains("Buys things."));
+    assert!(c4izer_core::export::svg(sh.scene()).contains("Buys things."));
 }
 
 /// Every write of this row lands in the open `.dsl` as lines of the view
@@ -1897,7 +1897,7 @@ fn p2_663_export_offers_name_embed_outline() {
     assert_eq!(ExportFormat::SvgOutlined.extension(), "svg");
 }
 
-/// An SVG exported with a choice is byte-identical to `c4rizer render
+/// An SVG exported with a choice is byte-identical to `c4izer render
 /// --svg-text <choice>` (both call the same `export` function on the
 /// same build).
 #[test]
@@ -1911,17 +1911,17 @@ fn p2_664_editor_svg_matches_cli_render() {
         });
         let written = std::fs::read_to_string(&out).expect("exported");
         let parsed = parse(SHOP).expect("parses");
-        let build = c4rizer_core::pipeline::build_view(
+        let build = c4izer_core::pipeline::build_view(
             &parsed.model,
             "context",
-            &c4rizer_core::place::Keep::default(),
+            &c4izer_core::place::Keep::default(),
             &AtomicBool::new(false),
         )
         .expect("builds");
         let expected = match format {
-            ExportFormat::Svg => c4rizer_core::export::svg(&build.scene),
-            ExportFormat::SvgEmbedded => c4rizer_core::export::svg_embedded(&build.scene),
-            _ => c4rizer_core::export::svg_outlined(&build.scene).expect("outlines"),
+            ExportFormat::Svg => c4izer_core::export::svg(&build.scene),
+            ExportFormat::SvgEmbedded => c4izer_core::export::svg_embedded(&build.scene),
+            _ => c4izer_core::export::svg_outlined(&build.scene).expect("outlines"),
         };
         assert_eq!(written, expected, "{format:?}");
     }

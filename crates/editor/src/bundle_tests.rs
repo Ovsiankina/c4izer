@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::geom::{Point, Segment};
-use c4rizer_core::scene::{ItemKey, Scene, SceneLine};
+use c4izer_core::geom::{Point, Segment};
+use c4izer_core::scene::{ItemKey, Scene, SceneLine};
 
 use crate::camera::ScreenPoint;
 use crate::canvas::{Primitive, Source};
@@ -121,7 +121,7 @@ impl Shell {
     fn line(&self, from: &str, to: &str) -> SceneLine {
         let scene = self.scene();
         let model = self.s.model().expect("parsed");
-        let name = |b: c4rizer_core::view::BoxId| model.element(scene.boxes[b.0 as usize].element).name.value.clone();
+        let name = |b: c4izer_core::view::BoxId| model.element(scene.boxes[b.0 as usize].element).name.value.clone();
         scene
             .lines
             .iter()

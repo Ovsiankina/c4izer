@@ -2,7 +2,7 @@
 //! the time of one `pipeline::rebuild_after_move` goes, and which drags
 //! make it slow. Every test is `#[ignore]`d and prefixed `perf_drag_`;
 //! run in release:
-//! `cargo test -p c4rizer-core --release --lib -- --ignored perf_drag_ --nocapture --test-threads 1`.
+//! `cargo test -p c4izer-core --release --lib -- --ignored perf_drag_ --nocapture --test-threads 1`.
 //!
 //! The router counters come from `route/probe.rs` (test builds only), so
 //! these runs carry the hooks' small cost; `perf_core_31_drag_preview_measured`

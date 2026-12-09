@@ -10,15 +10,15 @@
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{self, Edit};
-use c4rizer_core::export;
-use c4rizer_core::geom::{Contact, Point, Rect, Segment};
-use c4rizer_core::label::{CALLOUT_CLEAR_PX, CALLOUT_SLOPES, LEADER_MAX_PX, LEADER_MIN_PX};
-use c4rizer_core::lint::Rule;
-use c4rizer_core::model::{self, LabelMode, Model};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::scene::{Scene, SceneLabel, Tip};
+use c4izer_core::edit::{self, Edit};
+use c4izer_core::export;
+use c4izer_core::geom::{Contact, Point, Rect, Segment};
+use c4izer_core::label::{CALLOUT_CLEAR_PX, CALLOUT_SLOPES, LEADER_MAX_PX, LEADER_MIN_PX};
+use c4izer_core::lint::Rule;
+use c4izer_core::model::{self, LabelMode, Model};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::scene::{Scene, SceneLabel, Tip};
 
 const EXAMPLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example.dsl"));
 const WORKSPACE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example/workspace.dsl"));
@@ -122,7 +122,7 @@ fn broken(scene: &Scene) -> Vec<String> {
         let Some(c) = &l.callout else { continue };
         let name = format!("{} edge {}", scene.key, l.edge.0);
         let r = l.rect;
-        let pad = c4rizer_core::label::LABEL_PAD_X_PX;
+        let pad = c4izer_core::label::LABEL_PAD_X_PX;
         // P4-302: no backing.
         if l.fill.is_some() {
             out.push(format!("{name}: backing fill"));
@@ -301,7 +301,7 @@ fn p4_301_line_mode_is_byte_identical() {
         let want = std::fs::read_to_string(format!("{GOLDEN}/{key}.svg")).expect("golden");
         assert!(export::svg(&b.scene) == want, "{key} differs from its golden with `labels line`");
         assert!(b.labels.labels.iter().flatten().all(|l| l.callout.is_none()));
-        assert_eq!(b.labels.fallbacks, [] as [c4rizer_core::view::EdgeId; 0]);
+        assert_eq!(b.labels.fallbacks, [] as [c4izer_core::view::EdgeId; 0]);
     }
 }
 
@@ -439,7 +439,7 @@ fn p4_311_least_cost_on_a_free_page() {
     let line = &b.scene.lines[0];
     let middle = i32::midpoint(line.points[0].x, line.points[line.points.len() - 1].x);
     assert!((a.x - middle).abs() <= 10, "attach {a:?} near the middle x {middle}");
-    assert_eq!(c.crossings, [] as [c4rizer_core::view::EdgeId; 0]);
+    assert_eq!(c.crossings, [] as [c4izer_core::view::EdgeId; 0]);
     // Deterministic.
     assert_eq!(pair("labels callout").scene, b.scene);
 }

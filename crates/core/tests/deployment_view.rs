@@ -7,14 +7,14 @@
 //! exporting the same DSL with the installed Structurizr
 //! (`~/.local/share/structurizr`).
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::fmt::Write as _;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::lint::Rule;
-use c4rizer_core::model::{self, ElementId, ElementKind, Model, ModelError, ModelErrorKind, ViewKind};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
+use c4izer_core::lint::Rule;
+use c4izer_core::model::{self, ElementId, ElementKind, Model, ModelError, ModelErrorKind, ViewKind};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
 
 /// The row's fixture.
 const FIXTURE: &str = include_str!("../../../tests/data/deployment_view.dsl");
@@ -107,24 +107,24 @@ fn probe(views: &str) -> Model {
 }
 
 /// The scene boundary of deployment node `k` in build `b`.
-fn node_boundary<'b>(m: &Model, b: &'b ViewBuild, k: &str) -> &'b c4rizer_core::scene::SceneBoundary {
+fn node_boundary<'b>(m: &Model, b: &'b ViewBuild, k: &str) -> &'b c4izer_core::scene::SceneBoundary {
     let e = id(m, k);
     b.scene
         .boundaries
         .iter()
-        .find(|x| x.of == c4rizer_core::view::BoundaryOf::DeploymentNode(e))
+        .find(|x| x.of == c4izer_core::view::BoundaryOf::DeploymentNode(e))
         .unwrap_or_else(|| panic!("no boundary {k}"))
 }
 
 /// The scene box drawing element `k` in build `b`.
-fn scene_box<'b>(m: &Model, b: &'b ViewBuild, k: &str) -> &'b c4rizer_core::scene::SceneBox {
+fn scene_box<'b>(m: &Model, b: &'b ViewBuild, k: &str) -> &'b c4izer_core::scene::SceneBox {
     let e = id(m, k);
     b.scene.boxes.iter().find(|x| x.element == e).unwrap_or_else(|| panic!("no box {k}"))
 }
 
 /// How many times the polyline `points` crosses the outline of `r`
 /// (px), sampled every 5px.
-fn crossings_of(points: &[c4rizer_core::geom::Point], r: &c4rizer_core::geom::Rect) -> usize {
+fn crossings_of(points: &[c4izer_core::geom::Point], r: &c4izer_core::geom::Rect) -> usize {
     let inside = |x: i32, y: i32| x > r.min.x && x < r.max.x && y > r.min.y && y < r.max.y;
     let mut samples = Vec::new();
     for w in points.windows(2) {
@@ -527,11 +527,11 @@ fn p3_109_hierarchical_deployment_ids() {
 /// A deployment view is drawable, leaves `unsupported`, draws nested node boundaries with their instances and gives each instance a key.
 #[test]
 fn p3_2_deployment_view_is_drawn() {
-    use c4rizer_core::view::BoundaryOf;
+    use c4izer_core::view::BoundaryOf;
     assert!(ViewKind::Deployment.drawable());
     let m = parse(FIXTURE);
     let all = pipeline::build_all(&m, &AtomicBool::new(false)).expect("build");
-    assert_eq!(all.unsupported, [] as [c4rizer_core::pipeline::UnsupportedView; 0]);
+    assert_eq!(all.unsupported, [] as [c4izer_core::pipeline::UnsupportedView; 0]);
     let keys: Vec<&str> = all.views.iter().map(|v| v.plan.key.as_str()).collect();
     assert_eq!(keys, ["live", "staging", "live-apps"]);
     let b = build(&m, "live");
@@ -592,7 +592,7 @@ fn p3_112_include_node_ids_and_expressions() {
 /// A node with no drawn instance or infrastructure node under it is not drawn.
 #[test]
 fn p3_113_empty_node_not_drawn() {
-    use c4rizer_core::view::BoundaryOf;
+    use c4izer_core::view::BoundaryOf;
     let m = parse(FIXTURE);
     let spare = id(&m, "spare");
     let b = build(&m, "live");
@@ -651,7 +651,7 @@ fn p3_115_instance_count_bottom_right() {
         let r = n.rect;
         assert!(count.bounds.max.x <= r.max.x && count.bounds.max.y <= r.max.y);
         assert!(count.bounds.min.x > r.centre().x && count.bounds.min.y > r.centre().y, "bottom right");
-        assert!(c4rizer_core::export::svg(&b.scene).contains(&format!(">{text}<")));
+        assert!(c4izer_core::export::svg(&b.scene).contains(&format!(">{text}<")));
     }
     assert!(node_boundary(&m, &b, "database").instances.is_none());
     assert!(node_boundary(&m, &b, "cloud").instances.is_none());
@@ -697,9 +697,9 @@ fn p3_117_view_local_keys() {
     assert_eq!(m.element(v.positions[0].element.value).environment, Some(m.environments[1].id));
     // An edit moves it by that key (DSL-9).
     let parsed = model::parse(FIXTURE).expect("fixture");
-    let applied = c4rizer_core::edit::apply(
+    let applied = c4izer_core::edit::apply(
         &parsed,
-        &[c4rizer_core::edit::Edit::Move {
+        &[c4izer_core::edit::Edit::Move {
             view: "staging".into(),
             element: ElementKey::from_written("db_1"),
             centre: Some((600, 800)),
@@ -859,8 +859,8 @@ fn p3_125_deployment_lint_rule_set() {
 /// L27 (error): a line crosses a node boundary holding neither of its ends.
 #[test]
 fn p3_126_l27_line_through_foreign_node() {
-    use c4rizer_core::geom::Point;
-    use c4rizer_core::lint::Severity;
+    use c4izer_core::geom::Point;
+    use c4izer_core::lint::Severity;
     let src = ws(
         &format!("{SHOP}\n        live = deploymentEnvironment \"Live\" {{\n            top = deploymentNode \"Top\" \"T.\" \"EC2\" {{\n                ai = containerInstance a\n            }}\n            mid = deploymentNode \"Mid\" \"M.\" \"EC2\" {{\n                lb = infrastructureNode \"LB\" \"L.\" \"ELB\"\n            }}\n            low = deploymentNode \"Low\" \"L.\" \"EC2\" {{\n                bi = containerInstance b\n            }}\n        }}"),
         "        deployment * \"Live\" \"v\" \"V\" {\n            include *\n            at ai 300 200\n            at lb 300 600\n            at bi 300 1000\n        }",
@@ -872,7 +872,7 @@ fn p3_126_l27_line_through_foreign_node() {
     assert!(!codes(&b).contains(&"L27"), "{:?}", b.report.findings);
     // A line drawn straight down through `Mid` is L27, naming the node.
     b.scene.lines[0].points = vec![Point::new(300, 270), Point::new(300, 930)];
-    let report = c4rizer_core::lint::lint(&m, &b.scene);
+    let report = c4izer_core::lint::lint(&m, &b.scene);
     let l27: Vec<_> = report.findings.iter().filter(|f| f.rule == Rule::ForeignNodeCrossing).collect();
     assert_eq!(l27.len(), 1, "{:?}", report.findings);
     assert!(l27[0].message.contains("\"Mid\""), "{}", l27[0].message);
@@ -905,7 +905,7 @@ fn p3_127_l10_reads_container_technology() {
 /// The five deployment inspections give one violation per node naming it.
 #[test]
 fn p3_128_deployment_inspections() {
-    use c4rizer_core::inspect::{Inspection, Subject, inspect};
+    use c4izer_core::inspect::{Inspection, Subject, inspect};
     let m = parse(FIXTURE);
     let src = FIXTURE.replace(
         "spare = deploymentNode \"Spare\" \"Holds nothing yet.\" \"EC2\"",
@@ -970,7 +970,7 @@ fn p3_128_deployment_inspections() {
 /// `views.view.empty` counts what a deployment view's `include *` selects.
 #[test]
 fn p3_129_view_empty_counts_deployment_include() {
-    use c4rizer_core::inspect::{Inspection, inspect};
+    use c4izer_core::inspect::{Inspection, inspect};
     let m = parse(FIXTURE);
     assert!(!inspect(&m).iter().any(|v| v.inspection == Inspection::ViewEmpty));
     let empty = parse(&ws(

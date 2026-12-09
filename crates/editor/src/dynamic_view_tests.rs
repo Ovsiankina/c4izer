@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::ViewKind;
-use c4rizer_core::scene::Scene;
+use c4izer_core::model::ViewKind;
+use c4izer_core::scene::Scene;
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState};
@@ -180,7 +180,7 @@ fn p3_219_steps_list_selects_line_and_back() {
     sh.event(Event::Command(Command::SelectStep(2)));
     assert_eq!(sh.selection(), [Selected::Step(2)]);
     let marks: Vec<_> = sh.s.draw_list().marks.iter().map(|m| m.item).collect();
-    assert!(marks.contains(&c4rizer_core::scene::ItemKey::Line(c4rizer_core::view::EdgeId(2))), "{marks:?}");
+    assert!(marks.contains(&c4izer_core::scene::ItemKey::Line(c4izer_core::view::EdgeId(2))), "{marks:?}");
     assert!(sh.s.steps()[2].selected);
     // The line selects its row.
     sh.click_label(0);

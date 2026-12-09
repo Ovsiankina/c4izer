@@ -6,12 +6,12 @@
 
 #![allow(clippy::many_single_char_names, reason = "short test bindings: e, p, m, g, t")]
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::{self, ElementId, FsLoader, Model, Parsed};
+use c4izer_core::model::{self, ElementId, FsLoader, Model, Parsed};
 use eframe::egui;
 
 use crate::camera::ScreenPoint;
@@ -350,7 +350,7 @@ fn p3_502_table_sorts_by_every_column() {
     let (mut e, p) = explore();
     let m = &p.model;
     let rows = e.table(m);
-    assert_eq!(rows.len(), c4rizer_core::explore::relationship_rows(m).len());
+    assert_eq!(rows.len(), c4izer_core::explore::relationship_rows(m).len());
     assert!(rows.iter().any(|r| r.row.implied));
     assert!(rows.iter().any(|r| m.relationship(r.row.relationship).copied_from.is_some()));
     for r in &rows {
@@ -709,12 +709,12 @@ fn p3_508_graph_page_draws_view_without_boundaries() {
     let m = &p.model;
     e.open_graph(m, "containers");
     let g = e.graph.as_ref().expect("graph");
-    let plan = c4rizer_core::view::plan(m, m.view("containers").expect("view"));
+    let plan = c4izer_core::view::plan(m, m.view("containers").expect("view"));
     assert!(!plan.boundaries.is_empty(), "the diagram has the shop boundary");
     let keys: Vec<String> = g.plan.boxes.iter().map(|b| m.full_key(b.element).unwrap_or_default().into_string()).collect();
     assert_eq!(keys, ["customer", "web", "db", "bank"]);
     assert_eq!(g.plan.edges.len(), plan.edges.len());
-    assert_eq!(g.positions, c4rizer_core::explore::graph_layout(&g.plan));
+    assert_eq!(g.positions, c4izer_core::explore::graph_layout(&g.plan));
     let ctx = context();
     let before = g.positions.clone();
     for t in 0..3 {
@@ -729,7 +729,7 @@ fn p3_508_graph_page_draws_view_without_boundaries() {
     e.mode = model::Mode::Dark;
     frame(&ctx, &mut e, m, Vec::new(), 5.0);
     let g = e.graph.as_ref().expect("graph");
-    let dark_plan = c4rizer_core::view::plan_in(m, m.view("containers").expect("view"), model::Mode::Dark);
+    let dark_plan = c4izer_core::view::plan_in(m, m.view("containers").expect("view"), model::Mode::Dark);
     let dark: Vec<_> = g.plan.boxes.iter().map(|b| b.style.background).collect();
     assert_eq!(dark, dark_plan.boxes.iter().map(|b| b.style.background).collect::<Vec<_>>());
     assert_ne!(dark, light, "the fixture's colours differ in dark mode");
@@ -1019,7 +1019,7 @@ fn p3_514_markdown_blocks_rendered() {
     // The page draws, and the relative image decodes and is drawn at
     // its own size.
     let logo = phase3().join("explore/shop-docs/logo.png");
-    let (_, w, h) = c4rizer_core::explore::image_asset("logo.png", &std::fs::read(logo).expect("logo")).expect("decodes");
+    let (_, w, h) = c4izer_core::explore::image_asset("logo.png", &std::fs::read(logo).expect("logo")).expect("decodes");
     assert_eq!((w, h), (120, 40));
     let shapes = docs_page(&mut e, &p.model, 2, egui::vec2(1600.0, 4000.0));
     let images: Vec<egui::Vec2> = textured(&shapes).iter().map(|(_, r)| r.size()).collect();
@@ -1038,7 +1038,7 @@ fn p3_514_markdown_blocks_rendered() {
     // logo scales it down), the cache keeps one texture for the file, the
     // last size's; an unchanged width keeps the same texture.
     let path = phase3().join("explore/shop-docs/logo.png");
-    let image = c4rizer_core::explore::image_asset("logo.png", &std::fs::read(&path).expect("logo")).expect("decodes");
+    let image = c4izer_core::explore::image_asset("logo.png", &std::fs::read(&path).expect("logo")).expect("decodes");
     let draw_at = |e: &mut Explore, width: f32, time: f64| {
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))),
@@ -1208,7 +1208,7 @@ fn p3_517_embed_draws_view_unknown_key_placeholder() {
     let (mut e, p) = explore();
     let m = &p.model;
     match e.embed(m, "context") {
-        Embed::View(build) => assert_ne!(build.scene.boxes, [] as [c4rizer_core::scene::SceneBox; 0]),
+        Embed::View(build) => assert_ne!(build.scene.boxes, [] as [c4izer_core::scene::SceneBox; 0]),
         Embed::Placeholder(t) => panic!("{t}"),
     }
     match e.embed(m, "no-such-view") {
@@ -1218,7 +1218,7 @@ fn p3_517_embed_draws_view_unknown_key_placeholder() {
     // Dynamic views are drawn since dynamic-view merged; Structurizr
     // embeds them like any other diagram.
     match e.embed(m, "checkout") {
-        Embed::View(build) => assert_ne!(build.scene.boxes, [] as [c4rizer_core::scene::SceneBox; 0]),
+        Embed::View(build) => assert_ne!(build.scene.boxes, [] as [c4izer_core::scene::SceneBox; 0]),
         Embed::Placeholder(t) => panic!("{t}"),
     }
     // Drawn on the shop's Context section: the context view at its fitted
@@ -1273,7 +1273,7 @@ fn model_page_swatches_in_the_drawn_house_palette() {
     let view = m.view("all").expect("view");
     for (i, mode) in [model::Mode::Light, model::Mode::Dark].into_iter().enumerate() {
         e.mode = mode;
-        let plan = c4rizer_core::view::plan_in(m, view, mode);
+        let plan = c4izer_core::view::plan_in(m, view, mode);
         let want = plan.boxes[0].style.background;
         let want = egui::Color32::from_rgb(want.r, want.g, want.b);
         assert_ne!(want, egui::Color32::from_gray(0xdd), "the plan draws the house palette");

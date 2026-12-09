@@ -5,17 +5,17 @@
 //! are marked lightly. Every bus edit is one `edit::Edit::SetBundles`,
 //! one batch, one undo step.
 //!
-//! Depends on: `state`, `c4rizer-core` (edit, view, scene).
+//! Depends on: `state`, `c4izer-core` (edit, view, scene).
 
 // DECISION: the bundles are read from the shown build's plan
 // (`ViewPlan::bundles`), which `view::plan` fills from the file's
 // `bundle` lines, so the menu, the marks and the file never disagree, as
 // for vertices and anchors.
 
-use c4rizer_core::edit::LineRef;
-use c4rizer_core::model::ElementKey;
-use c4rizer_core::scene::ItemKey;
-use c4rizer_core::view::EdgeId;
+use c4izer_core::edit::LineRef;
+use c4izer_core::model::ElementKey;
+use c4izer_core::scene::ItemKey;
+use c4izer_core::view::EdgeId;
 
 use super::{Action, Effect, MenuAction, MenuEntry, State, items_of};
 
@@ -149,7 +149,7 @@ impl State {
         let (_, build) = self.shown.as_ref()?;
         let model = self.scene_model()?;
         let e = build.plan.edges.get(edge.0 as usize)?;
-        let key = |b: c4rizer_core::view::BoxId| -> Option<ElementKey> {
+        let key = |b: c4izer_core::view::BoxId| -> Option<ElementKey> {
             let element = build.plan.boxes.get(b.0 as usize)?.element;
             model.full_key(element)
         };

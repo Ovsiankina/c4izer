@@ -1,10 +1,10 @@
 //! The lint resolve part of the editor state (SRS 4.9 lint-resolve,
 //! P5-406..P5-409): which findings of the shown build have a resolution
-//! (`c4rizer_core::resolve`), computed once when the build arrives, and
+//! (`c4izer_core::resolve`), computed once when the build arrives, and
 //! the commands that write one finding's resolution or every finding's
 //! at once through the move and resize write path, one undo step each.
 //!
-//! Depends on: `state`, `worker`, `c4rizer-core` (resolve, pipeline,
+//! Depends on: `state`, `worker`, `c4izer-core` (resolve, pipeline,
 //! geom, view).
 
 // DECISION: the resolutions are tied to the shown build by
@@ -15,10 +15,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use c4rizer_core::geom::{GRID_PX, Point};
-use c4rizer_core::pipeline::ViewBuild;
-use c4rizer_core::resolve::{Resolution, resolve, resolve_all};
-use c4rizer_core::view::BoxId;
+use c4izer_core::geom::{GRID_PX, Point};
+use c4izer_core::pipeline::ViewBuild;
+use c4izer_core::resolve::{Resolution, resolve, resolve_all};
+use c4izer_core::view::BoxId;
 
 use super::{Action, Effect, Gesture, State, edit_key};
 

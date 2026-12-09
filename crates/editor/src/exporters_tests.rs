@@ -5,9 +5,9 @@
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit::{StyleProperty, StyleTarget};
-use c4rizer_core::model::{self, Colour, Model};
-use c4rizer_core::scene::Scene;
+use c4izer_core::edit::{StyleProperty, StyleTarget};
+use c4izer_core::model::{self, Colour, Model};
+use c4izer_core::scene::Scene;
 
 use crate::camera::ScreenPoint;
 use crate::files::{self, FileEvent, UiState, WriteRequest};
@@ -116,8 +116,8 @@ impl Shell {
 /// `SHOP` exported as Structurizr workspace JSON (P3-413).
 fn shop_json() -> String {
     let parsed = model::parse(SHOP).expect("fixture parses");
-    let all = c4rizer_core::pipeline::build_all(&parsed.model, &AtomicBool::new(false)).expect("builds");
-    c4rizer_core::export::json(&parsed.model, &all, Some(SHOP))
+    let all = c4izer_core::pipeline::build_all(&parsed.model, &AtomicBool::new(false)).expect("builds");
+    c4izer_core::export::json(&parsed.model, &all, Some(SHOP))
 }
 
 #[test]
@@ -187,7 +187,7 @@ fn p3_420_json_workspace_is_read_only() {
         targets: vec![(ViewRef::Declared("context".into()), out.clone())],
         format: ExportFormat::Svg,
     });
-    assert_eq!(std::fs::read_to_string(&out).expect("exported"), c4rizer_core::export::svg(h.scene()));
+    assert_eq!(std::fs::read_to_string(&out).expect("exported"), c4izer_core::export::svg(h.scene()));
 }
 
 /// A workspace JSON whose file name holds `"` and `\\` opens as itself,
@@ -243,7 +243,7 @@ fn cli_name(format: ExportFormat) -> &'static str {
     }
 }
 
-/// What `c4rizer export -f <format>` writes for the file at `path`, as
+/// What `c4izer export -f <format>` writes for the file at `path`, as
 /// `(name, bytes)`, sorted: read as the CLI reads it (`parse_model`:
 /// JSON when it starts with `{`) and written by the CLI's own
 /// `export_files::files`.
@@ -255,7 +255,7 @@ fn cli_files(path: &Path, format: ExportFormat) -> Vec<(String, Vec<u8>)> {
     } else {
         model::parse_with(&source, Some(path), &mut model::FsLoader).expect("parses").model
     };
-    let all = c4rizer_core::pipeline::build_all(&model, &AtomicBool::new(false)).expect("builds");
+    let all = c4izer_core::pipeline::build_all(&model, &AtomicBool::new(false)).expect("builds");
     let from = crate::export_files::Source {
         model: &model,
         all: &all,
@@ -292,7 +292,7 @@ fn written(dir: &Path) -> Vec<(String, Vec<u8>)> {
 
 #[test]
 fn p3_431_export_dialog_offers_every_format() {
-    // The panel offers every format of `c4rizer export -f` (P3-400),
+    // The panel offers every format of `c4izer export -f` (P3-400),
     // animation aside (P3-432, deferred).
     let names: Vec<&str> = crate::app::export_choices().iter().map(|(n, _)| *n).collect();
     assert_eq!(
@@ -346,7 +346,7 @@ fn p3_431_export_dialog_offers_every_format() {
     // A whole-workspace format asks for a folder even from "Export view".
     h.cmd(Command::ExportView(ExportFormat::Json));
     assert!(matches!(h.dialogs.last(), Some(Dialog::ExportAll { format: ExportFormat::Json, .. })));
-    // From a workspace JSON document: the files `c4rizer export` writes
+    // From a workspace JSON document: the files `c4izer export` writes
     // from that JSON.
     let json_dir = dir.join("json-doc");
     std::fs::create_dir_all(&json_dir).expect("folder");

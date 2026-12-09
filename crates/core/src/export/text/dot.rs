@@ -1,5 +1,5 @@
 //! Graphviz DOT, as `structurizr-export` 6.2.4's `DOTExporter` writes it
-//! (P3-410), read from its sources, with c4rizer's `--positions`
+//! (P3-410), read from its sources, with c4izer's `--positions`
 //! (P3-411).
 
 // DECISION: only an element's name and description are escaped (`"` as

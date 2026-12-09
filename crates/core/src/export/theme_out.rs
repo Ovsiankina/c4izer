@@ -5,7 +5,7 @@
 // later properties winning (the reference merges the two `S6` blocks);
 // entries without a colour scheme come first, then `Dark`, then `Light`,
 // each sorted by tag (reference `styles/all_styles-theme.json`).
-// DECISION: c4rizer stores `dashed true|false` and `style ...` as one
+// DECISION: c4izer stores `dashed true|false` and `style ...` as one
 // property (P2-420); the token's length tells them apart (`true` is 4
 // bytes, every `style` value but `solid` 6), so `dashed true` comes
 // back as `"dashed"`. `solid`/`false` (5 bytes) are written as `style`:

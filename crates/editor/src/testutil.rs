@@ -7,11 +7,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 pub struct TempDir(PathBuf);
 
 impl TempDir {
-    /// Creates `<tmp>/c4rizer-editor-<pid>-<n>-<tag>`.
+    /// Creates `<tmp>/c4izer-editor-<pid>-<n>-<tag>`.
     pub fn new(tag: &str) -> TempDir {
         static N: AtomicU64 = AtomicU64::new(0);
         let n = N.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("c4rizer-editor-{}-{n}-{tag}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("c4izer-editor-{}-{n}-{tag}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create temp dir");
         TempDir(dir)
@@ -75,11 +75,11 @@ pub const SHOP: &str = r#"workspace "Shop" "An online shop." {
 #[test]
 fn shop_fixture_parses_and_builds() {
     use std::sync::atomic::AtomicBool;
-    let parsed = c4rizer_core::model::parse(SHOP).expect("fixture parses");
+    let parsed = c4izer_core::model::parse(SHOP).expect("fixture parses");
     let stop = AtomicBool::new(false);
     for key in ["context", "containers"] {
-        let build = c4rizer_core::pipeline::build_view(&parsed.model, key, &c4rizer_core::place::Keep::default(), &stop).expect("builds");
-        assert_ne!(build.scene.boxes, [] as [c4rizer_core::scene::SceneBox; 0]);
+        let build = c4izer_core::pipeline::build_view(&parsed.model, key, &c4izer_core::place::Keep::default(), &stop).expect("builds");
+        assert_ne!(build.scene.boxes, [] as [c4izer_core::scene::SceneBox; 0]);
     }
 }
 
@@ -174,7 +174,7 @@ fn ids_rewrite_references_not_declarations() {
         Ids::Hierarchical.workspace(text),
         "workspace {\n    !identifiers hierarchical\n    model {\n        web = container \"Web\"\n        shop.web -> shop.db \"Uses web\"\n    }\n    at shop.web 1 2\n    via shop.web -> shop.db 0 600\n}\n"
     );
-    let parsed = c4rizer_core::model::parse(&Ids::Hierarchical.workspace(SHOP)).expect("hierarchical SHOP parses");
+    let parsed = c4izer_core::model::parse(&Ids::Hierarchical.workspace(SHOP)).expect("hierarchical SHOP parses");
     assert!(parsed.model.find_written("shop.web.cart").is_some());
     assert!(parsed.model.find_written("cart").is_none(), "a bare nested id does not resolve");
 }

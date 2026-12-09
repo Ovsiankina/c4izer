@@ -2,7 +2,7 @@
 //! box, 1.5 px stroke, square caps, mitre joins, painted in the colour of
 //! the text beside them.
 //!
-//! Depends on: `c4rizer-core` (`export::rasterize_asset`), `eframe`.
+//! Depends on: `c4izer-core` (`export::rasterize_asset`), `eframe`.
 
 // Shape: each icon is its SVG body, copied from the design pack's
 // screens. It is rasterized once per physical pixel size in white
@@ -160,7 +160,7 @@ type Cache = Arc<Mutex<BTreeMap<(Icon, u32, u32), Option<TextureHandle>>>>;
 
 /// The white texture of `icon` at `px` physical pixels, made once.
 fn texture(ctx: &egui::Context, icon: Icon, px: u32, stroke_milli: u32) -> Option<TextureHandle> {
-    let cache: Cache = ctx.data_mut(|d| d.get_temp_mut_or_default::<Cache>(egui::Id::unique("c4rizer-ui-icons")).clone());
+    let cache: Cache = ctx.data_mut(|d| d.get_temp_mut_or_default::<Cache>(egui::Id::unique("c4izer-ui-icons")).clone());
     let mut cache = cache.lock().ok()?;
     let key = (icon, px, stroke_milli);
     if let Some(hit) = cache.get(&key) {
@@ -168,8 +168,8 @@ fn texture(ctx: &egui::Context, icon: Icon, px: u32, stroke_milli: u32) -> Optio
     }
     #[allow(clippy::cast_precision_loss)]
     let svg = icon.svg(stroke_milli as f32 / 1000.0);
-    let (asset, _, _) = c4rizer_core::explore::image_asset(&format!("icon-{icon:?}.svg"), svg.as_bytes())?;
-    let texture = c4rizer_core::export::rasterize_asset(&asset, px, px).map(|rgba| {
+    let (asset, _, _) = c4izer_core::explore::image_asset(&format!("icon-{icon:?}.svg"), svg.as_bytes())?;
+    let texture = c4izer_core::export::rasterize_asset(&asset, px, px).map(|rgba| {
         let image = egui::ColorImage::from_rgba_unmultiplied([px as usize, px as usize], &rgba);
         ctx.load_texture(format!("ui-icon-{icon:?}-{px}-{stroke_milli}"), image, TextureOptions::LINEAR)
     });
@@ -205,9 +205,9 @@ mod tests {
     #[test]
     fn every_icon_draws() {
         for icon in ALL {
-            let (asset, w, h) = c4rizer_core::explore::image_asset("i.svg", icon.svg(1.5).as_bytes()).expect("an SVG with a size");
+            let (asset, w, h) = c4izer_core::explore::image_asset("i.svg", icon.svg(1.5).as_bytes()).expect("an SVG with a size");
             assert_eq!((w, h), (16, 16));
-            let rgba = c4rizer_core::export::rasterize_asset(&asset, 32, 32).expect("decodes");
+            let rgba = c4izer_core::export::rasterize_asset(&asset, 32, 32).expect("decodes");
             assert!(rgba.chunks(4).any(|p| p[3] > 0), "{icon:?} draws nothing");
         }
     }

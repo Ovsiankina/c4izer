@@ -8,10 +8,10 @@
 //! (docs/plans/phase2-decisions.md Part B, editor-breadth rows 5 and 6).
 //! Test data uses roles, never personal names.
 
-use c4rizer_core::model::ElementKey;
-use c4rizer_core::edit::{Edit, RelationshipRef, apply};
-use c4rizer_core::model::{self, Model, ModelErrorKind, PaperSize, Parsed, Routing};
-use c4rizer_core::view;
+use c4izer_core::model::ElementKey;
+use c4izer_core::edit::{Edit, RelationshipRef, apply};
+use c4izer_core::model::{self, Model, ModelErrorKind, PaperSize, Parsed, Routing};
+use c4izer_core::view;
 
 /// A shop with two people, a system with two containers and a named
 /// relationship; one container view.
@@ -300,9 +300,9 @@ fn p2_710_set_line_jump_edit() {
 /// and a system entry `Tag 2, Software System, Tag 1`.
 #[test]
 fn core_1_key_box_entry_named_by_styled_tag() {
-    use c4rizer_core::pipeline::build_view;
-    use c4rizer_core::place::Keep;
-    use c4rizer_core::scene::Swatch;
+    use c4izer_core::pipeline::build_view;
+    use c4izer_core::place::Keep;
+    use c4izer_core::scene::Swatch;
     use std::sync::atomic::AtomicBool;
     let names = |src: &str, view: &str| -> Vec<String> {
         let m = model_of(src);

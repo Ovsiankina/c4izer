@@ -6,18 +6,18 @@
 // Tests name the model `m`, the build `b`, a line `l`, as the router does.
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
-use c4rizer_core::model::ElementKey;
+use c4izer_core::model::ElementKey;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::edit;
-use c4rizer_core::export;
-use c4rizer_core::geom::{Contact, Dir, Point, Rect, Segment, crossings};
-use c4rizer_core::lint;
-use c4rizer_core::model::{self, Model, NoticeKind};
-use c4rizer_core::pipeline::{self, ViewBuild};
-use c4rizer_core::place::Keep;
-use c4rizer_core::route::{Line, RoutedBundle};
-use c4rizer_core::view::EdgeId;
+use c4izer_core::edit;
+use c4izer_core::export;
+use c4izer_core::geom::{Contact, Dir, Point, Rect, Segment, crossings};
+use c4izer_core::lint;
+use c4izer_core::model::{self, Model, NoticeKind};
+use c4izer_core::pipeline::{self, ViewBuild};
+use c4izer_core::place::Keep;
+use c4izer_core::route::{Line, RoutedBundle};
+use c4izer_core::view::EdgeId;
 
 const EXAMPLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/example/workspace.dsl"));
 
@@ -211,9 +211,9 @@ fn p4_402_plan_carries_bundles() {
     let (_, b) = grid_build(STRAIGHT);
     assert_eq!(b.plan.bundles, vec![vec![EdgeId(0), EdgeId(1), EdgeId(2)]]);
     let (_, b) = grid_build("");
-    assert_eq!(b.plan.bundles, [] as [std::vec::Vec<c4rizer_core::view::EdgeId>; 0]);
-    assert_eq!(b.routes.bundles, [] as [c4rizer_core::route::RoutedBundle; 0]);
-    assert_eq!(b.scene.bundles, [] as [c4rizer_core::route::RoutedBundle; 0]);
+    assert_eq!(b.plan.bundles, [] as [std::vec::Vec<c4izer_core::view::EdgeId>; 0]);
+    assert_eq!(b.routes.bundles, [] as [c4izer_core::route::RoutedBundle; 0]);
+    assert_eq!(b.scene.bundles, [] as [c4izer_core::route::RoutedBundle; 0]);
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn p4_403_no_bundle_same_scene_and_same_boxes() {
     // bytes).
     let m = parse(EXAMPLE);
     for key in ["C1", "C2", "C3-serving", "C3-startup"] {
-        assert_eq!(build(&m, key).routes.bundles, [] as [c4rizer_core::route::RoutedBundle; 0]);
+        assert_eq!(build(&m, key).routes.bundles, [] as [c4izer_core::route::RoutedBundle; 0]);
     }
     // With one: the boxes stay where they were (an autoLayout view).
     let src = example_with("\"C2\" \"Container diagram for Atomanja\" {", "            bundle admin -> app worker -> app witness -> app");
@@ -314,7 +314,7 @@ fn p4_408_no_shared_stretch_falls_back_with_l31() {
     // Neighbours in one row: no stretch between the groups.
     let (m, b) = grid_build("            bundle a -> b b -> c");
     assert!(b.routes.bundles[0].fallback, "{:?}", b.routes.bundles[0]);
-    assert_eq!(b.routes.unroutable(), [] as [c4rizer_core::view::EdgeId; 0]);
+    assert_eq!(b.routes.unroutable(), [] as [c4izer_core::view::EdgeId; 0]);
     let f = findings(&m, &b, "L31");
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(f[0].contains("has no shared stretch; routed as ordinary lines"), "{f:?}");
@@ -460,7 +460,7 @@ fn p4_416_vertices_kept_on_fan_outs() {
     let (m, b) = grid_build(&format!("{STRAIGHT}\n            via a -> x 300 260"));
     let r = routed(&b);
     let e = edge(&m, &b, "A", "X");
-    assert_eq!(r.left, [] as [c4rizer_core::view::EdgeId; 0]);
+    assert_eq!(r.left, [] as [c4izer_core::view::EdgeId; 0]);
     assert!(r.tracks.contains(&e));
     assert!(line(&b, e).points.contains(&Point::new(30, 26)), "{:?}", line(&b, e).points);
 }

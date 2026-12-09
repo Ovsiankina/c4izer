@@ -2,7 +2,7 @@
 //! with a generation number, drops stale ones, sends scenes back. The UI
 //! thread never routes (EDIT-25).
 //!
-//! Depends on: `c4rizer-core` (pipeline, export, geom, model, place,
+//! Depends on: `c4izer-core` (pipeline, export, geom, model, place,
 //! view).
 
 // Shape: plain data in, plain data out. `serve` runs one job
@@ -52,16 +52,16 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
-use c4rizer_core::geom::Point;
-use c4rizer_core::model::{ElementKey, Mode, Model, Parsed, ViewKind};
+use c4izer_core::geom::Point;
+use c4izer_core::model::{ElementKey, Mode, Model, Parsed, ViewKind};
 
 use crate::export_files;
-use c4rizer_core::pipeline::{
+use c4izer_core::pipeline::{
     BuildError, PREVIEW_ROUTE, ViewBuild, build_spec_in, build_view_in, default_view, rebuild_after_move,
     rebuild_with_anchors, rebuild_with_vertices,
 };
-use c4rizer_core::place::Keep;
-use c4rizer_core::view::BoxId;
+use c4izer_core::place::Keep;
+use c4izer_core::view::BoxId;
 
 /// Monotonic request number. A reply whose generation is older than the
 /// newest request of its kind is stale and dropped, by the worker before
@@ -119,7 +119,7 @@ pub enum ExportFormat {
     Svg,
     /// `export::png` at `Job::Export::png_width` (EXP-2), with the
     /// bundled font (`scene::FONT_REGULAR`, `scene::FONT_BOLD`); the
-    /// editor's `c4rizer-core` dependency enables feature `png`.
+    /// editor's `c4izer-core` dependency enables feature `png`.
     Png,
     /// `export::svg_embedded`: SVG with the bundled faces embedded
     /// (P2-663, `--svg-text embed`).
@@ -261,7 +261,7 @@ pub enum Job {
         /// The last full build of the view.
         previous: Arc<ViewBuild>,
         /// The line.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// Its vertices, grid units.
         vertices: Vec<Point>,
     },
@@ -275,11 +275,11 @@ pub enum Job {
         /// The last full build of the view.
         previous: Arc<ViewBuild>,
         /// The line.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// Its source end's anchor.
-        source: Option<c4rizer_core::anchor::Anchor>,
+        source: Option<c4izer_core::anchor::Anchor>,
         /// Its destination end's anchor.
-        destination: Option<c4rizer_core::anchor::Anchor>,
+        destination: Option<c4izer_core::anchor::Anchor>,
     },
     /// A label drag preview (`label_preview`): the labels placed again
     /// with the line's `position` overridden, no line re-routed; dropped
@@ -289,7 +289,7 @@ pub enum Job {
         /// The last full build of the view.
         previous: Arc<ViewBuild>,
         /// The line.
-        edge: c4rizer_core::view::EdgeId,
+        edge: c4izer_core::view::EdgeId,
         /// Its label's position, 0..100.
         position: u8,
     },
@@ -410,7 +410,7 @@ impl Worker {
         let running: Arc<Mutex<Option<Running>>> = Arc::new(Mutex::new(None));
         let shared = Arc::clone(&running);
         let thread = std::thread::Builder::new()
-            .name("c4rizer-worker".to_owned())
+            .name("c4izer-worker".to_owned())
             .spawn(move || run_thread(&inbox, &outbox, &shared, &wake))
             .ok();
         Worker {
@@ -655,14 +655,14 @@ pub fn serve(request: Request, stop: &AtomicBool) -> Option<Reply> {
 // and the rest of the scene does not depend on labels, so the shown
 // scene's tags and texts stay exactly as built. An `edge` out of range
 // gives `previous` unchanged.
-fn label_preview(previous: &ViewBuild, edge: c4rizer_core::view::EdgeId, position: u8) -> ViewBuild {
+fn label_preview(previous: &ViewBuild, edge: c4izer_core::view::EdgeId, position: u8) -> ViewBuild {
     let mut build = previous.clone();
     let Some(e) = build.plan.edges.get_mut(edge.0 as usize) else {
         return build;
     };
     e.style.position = Some(position);
-    build.labels = c4rizer_core::label::place_labels(&build.plan, &build.routes);
-    let fresh = c4rizer_core::scene::build(&build.plan, &build.routes, &build.labels);
+    build.labels = c4izer_core::label::place_labels(&build.plan, &build.routes);
+    let fresh = c4izer_core::scene::build(&build.plan, &build.routes, &build.labels);
     build.scene.labels = fresh.labels;
     build.scene.lines = fresh.lines;
     build
@@ -715,7 +715,7 @@ fn export(
     // DECISION: PDF targets that name the same file are that file's pages
     // in target order, so "every view as one PDF" is one job of one file;
     // the files are written after every view is built.
-    let mut documents: Vec<(PathBuf, Vec<c4rizer_core::scene::Scene>)> = Vec::new();
+    let mut documents: Vec<(PathBuf, Vec<c4izer_core::scene::Scene>)> = Vec::new();
     for target in targets {
         let Built::Done(build) = build(model, &target.view, &target.keep, mode, &never) else {
             return Err(format!(
@@ -724,17 +724,17 @@ fn export(
             ));
         };
         let bytes = match format {
-            ExportFormat::Svg => c4rizer_core::export::svg(&build.scene).into_bytes(),
-            // P2-664: the same functions as `c4rizer render --svg-text`.
-            ExportFormat::SvgEmbedded => c4rizer_core::export::svg_embedded(&build.scene).into_bytes(),
-            ExportFormat::SvgOutlined => c4rizer_core::export::svg_outlined(&build.scene)
+            ExportFormat::Svg => c4izer_core::export::svg(&build.scene).into_bytes(),
+            // P2-664: the same functions as `c4izer render --svg-text`.
+            ExportFormat::SvgEmbedded => c4izer_core::export::svg_embedded(&build.scene).into_bytes(),
+            ExportFormat::SvgOutlined => c4izer_core::export::svg_outlined(&build.scene)
                 .map_err(|e| format!("cannot export view \"{}\" with outlined text: {e}", target.view.key()))?
                 .into_bytes(),
             ExportFormat::Png => {
                 let width = png_width.unwrap_or_else(|| {
                     u32::try_from(build.scene.bounds.width()).unwrap_or(0).saturating_mul(2)
                 });
-                c4rizer_core::export::png(&build.scene, width).map_err(|e| {
+                c4izer_core::export::png(&build.scene, width).map_err(|e| {
                     format!("cannot export view \"{}\" as PNG: {e}", target.view.key())
                 })?
             }
@@ -752,8 +752,8 @@ fn export(
         written.push(target.path.clone());
     }
     for (path, pages) in documents {
-        let pages: Vec<&c4rizer_core::scene::Scene> = pages.iter().collect();
-        let bytes = c4rizer_core::export::pdf(&pages).map_err(|e| format!("cannot export {} as PDF: {e}", path.display()))?;
+        let pages: Vec<&c4izer_core::scene::Scene> = pages.iter().collect();
+        let bytes = c4izer_core::export::pdf(&pages).map_err(|e| format!("cannot export {} as PDF: {e}", path.display()))?;
         export_files::replace_file(&path, &bytes).map_err(|e| format!("cannot write {}: {e}", path.display()))?;
         written.push(path);
     }
@@ -761,7 +761,7 @@ fn export(
 }
 
 /// Writes a Structurizr text format, JSON, theme or the static site
-/// (P3-431) with the same core functions and file names as `c4rizer
+/// (P3-431) with the same core functions and file names as `c4izer
 /// export -f` (P3-400): a per-view text format writes each target's
 /// `structurizr-<key>.<ext>` to the target's path (`PlantUml` adds the
 /// `-key.puml` legend beside it); a whole-workspace format writes every
@@ -769,23 +769,23 @@ fn export(
 /// express are skipped, as the CLI skips them (P3-405).
 // DECISION: these formats are built from the file alone in light mode,
 // as the CLI builds them (`pipeline::build_all`), so the files equal
-// what `c4rizer export` writes; the canvas keep and the dark mode only
+// what `c4izer export` writes; the canvas keep and the dark mode only
 // reach the SVG and PNG exports.
 // DECISION: `structurizr.dsl` of the JSON is the root file's text
 // (`trees[0]`), none for a workspace JSON (P3-420), and the JSON is
 // named after the root file's stem, as the CLI names it.
 fn export_files(parsed: &Parsed, targets: &[ExportTarget], format: ExportFormat) -> Result<Vec<PathBuf>, String> {
     let model = &parsed.model;
-    let Ok(all) = c4rizer_core::pipeline::build_all(model, &AtomicBool::new(false)) else {
+    let Ok(all) = c4izer_core::pipeline::build_all(model, &AtomicBool::new(false)) else {
         return Err("the export was stopped".to_owned());
     };
-    // A workspace JSON is read through a stub `<name>.c4rizer-json.dsl`
+    // A workspace JSON is read through a stub `<name>.c4izer-json.dsl`
     // beside it (`state::parse_doc`): the file is the JSON, with no DSL.
     let root = parsed.paths.first().cloned().unwrap_or_default();
     let root_name = root.file_name().map_or_default(|n| n.to_string_lossy().into_owned());
     let json_doc = root_name.ends_with(JSON_STUB_SUFFIX);
     let file = if json_doc { root.with_file_name(root_name.trim_end_matches(JSON_STUB_SUFFIX)) } else { root.clone() };
-    let dsl = (!json_doc).then(|| parsed.trees.first().map(c4rizer_core::text::SyntaxTree::print)).flatten();
+    let dsl = (!json_doc).then(|| parsed.trees.first().map(c4izer_core::text::SyntaxTree::print)).flatten();
     let name = match format {
         ExportFormat::PlantUml => "plantuml/structurizr",
         ExportFormat::C4PlantUml => "plantuml/c4plantuml",
@@ -813,7 +813,7 @@ fn export_files(parsed: &Parsed, targets: &[ExportTarget], format: ExportFormat)
     let Some(files) = export_files::files(name, &source, false) else {
         unreachable!("every text, JSON, theme and static format is in export_files");
     };
-    // CLI-1's guard, as `c4rizer export` applies it: keys equal up to case
+    // CLI-1's guard, as `c4izer export` applies it: keys equal up to case
     // would overwrite each other's files (per-view formats, static).
     if !matches!(format, ExportFormat::Json | ExportFormat::Theme | ExportFormat::Ilograph) {
         let keys: Vec<&str> = all.views.iter().map(|v| v.plan.key.as_str()).collect();
@@ -868,7 +868,7 @@ fn export_files(parsed: &Parsed, targets: &[ExportTarget], format: ExportFormat)
 
 /// The name suffix of the stub a workspace JSON is parsed through
 /// (`state::parse_doc`).
-pub(crate) const JSON_STUB_SUFFIX: &str = ".c4rizer-json.dsl";
+pub(crate) const JSON_STUB_SUFFIX: &str = ".c4izer-json.dsl";
 
 /// R1: an error naming both paths when an output is a file the
 /// document was read from (the root file, every included or extended
@@ -976,18 +976,18 @@ fn run_thread(
 
 #[cfg(test)]
 mod tests {
-    use c4rizer_core::model::ElementKey;
+    use c4izer_core::model::ElementKey;
     use std::collections::BTreeMap;
     use std::path::PathBuf;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
-    use c4rizer_core::geom::Point;
-    use c4rizer_core::model::{Parsed, ViewKind, parse};
-    use c4rizer_core::pipeline::{PREVIEW_ROUTE, ViewBuild, rebuild_after_move};
-    use c4rizer_core::place::Keep;
-    use c4rizer_core::view::BoxId;
+    use c4izer_core::geom::Point;
+    use c4izer_core::model::{Parsed, ViewKind, parse};
+    use c4izer_core::pipeline::{PREVIEW_ROUTE, ViewBuild, rebuild_after_move};
+    use c4izer_core::place::Keep;
+    use c4izer_core::view::BoxId;
 
     use super::{
         ExportFormat, ExportTarget, Generation, Job, Reply, Request, ViewRef, Worker, latest,
@@ -1029,7 +1029,7 @@ mod tests {
             view: declared(key),
             keep: Keep::default(),
             shown,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
         }
     }
 
@@ -1049,7 +1049,7 @@ mod tests {
             targets: Vec::new(),
             format: ExportFormat::Svg,
             png_width: None,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
         }
     }
 
@@ -1169,7 +1169,7 @@ mod tests {
         Job::DragVertex {
             parsed: Arc::clone(parsed),
             previous: Arc::clone(previous),
-            edge: c4rizer_core::view::EdgeId(0),
+            edge: c4izer_core::view::EdgeId(0),
             vertices: vec![Point::new(x, -20)],
         }
     }
@@ -1187,10 +1187,10 @@ mod tests {
             panic!("expected Dragged, got {reply:?}");
         };
         assert_eq!(generation, Generation(9));
-        let expected = c4rizer_core::pipeline::rebuild_with_vertices(
+        let expected = c4izer_core::pipeline::rebuild_with_vertices(
             &parsed.model,
             &previous,
-            c4rizer_core::view::EdgeId(0),
+            c4izer_core::view::EdgeId(0),
             &[Point::new(x, -20)],
             &PREVIEW_ROUTE,
             &AtomicBool::new(false),
@@ -1245,7 +1245,7 @@ mod tests {
             view: declared("heavy"),
             keep: Keep::default(),
             shown: false,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
         }));
         // Wait until the thread runs it.
         let start = Instant::now();
@@ -1290,7 +1290,7 @@ mod tests {
             view: declared("heavy"),
             keep: Keep::default(),
             shown: true,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
         };
         let worker = Worker::spawn(Arc::new(|| {}));
         worker.send(req(1, job.clone()));
@@ -1368,7 +1368,7 @@ mod tests {
                 view: declared("heavy"),
                 keep: Keep::default(),
                 shown: true,
-                mode: c4rizer_core::model::Mode::Light,
+                mode: c4izer_core::model::Mode::Light,
             })
         };
         let worker = Worker::spawn(Arc::new(|| {}));
@@ -1423,7 +1423,7 @@ mod tests {
             }],
             format: ExportFormat::Svg,
             png_width: None,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
         };
         let reply = serve(req(9, job), &AtomicBool::new(true));
         let Some(Reply::Exported { generation, result }) = reply else {
@@ -1432,7 +1432,7 @@ mod tests {
         assert_eq!(generation, Generation(9));
         assert_eq!(result, Ok(vec![path.clone()]));
         let svg = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(svg, c4rizer_core::export::svg(&previous.scene));
+        assert_eq!(svg, c4izer_core::export::svg(&previous.scene));
         let _: PathBuf = path;
     }
 
@@ -1451,7 +1451,7 @@ mod tests {
             view: view.clone(),
             keep: Keep::default(),
             shown: true,
-            mode: c4rizer_core::model::Mode::Light,
+            mode: c4izer_core::model::Mode::Light,
         };
         let reply = serve(req(3, job(&view)), &AtomicBool::new(false));
         let Some(Reply::Built { build, view: v, .. }) = reply else {

@@ -3,7 +3,7 @@
 //! into `state::Input`; draws nothing outside the scene but selection and
 //! hover marks (EDIT-12). Hit-testing is `Scene::hit`, called by `state`.
 //!
-//! Depends on: `state`, `camera`, `c4rizer-core` (scene), `eframe`
+//! Depends on: `state`, `camera`, `c4izer-core` (scene), `eframe`
 //! (egui).
 
 // Shape: two steps, so EDIT-12 is tested without a window. `paint_items`
@@ -17,13 +17,13 @@
 // is drawn line by line as `TextBlock::lines` gives it, never re-wrapped
 // by egui (CORE-30: the scene already wrapped it), at `size_px * zoom`.
 
-use c4rizer_core::geom::{Point, Rect};
-use c4rizer_core::label::Weight;
-use c4rizer_core::model::{Asset, Colour, Mode, Model, ViewKind, ViewSpec};
-use c4rizer_core::scene::{
+use c4izer_core::geom::{Point, Rect};
+use c4izer_core::label::Weight;
+use c4izer_core::model::{Asset, Colour, Mode, Model, ViewKind, ViewSpec};
+use c4izer_core::scene::{
     Align, FONT_BOLD, FONT_REGULAR, ItemKey, Outline, Scene, Stroke, Swatch, TextBlock, Tip, WindowKind,
 };
-use c4rizer_core::view::EdgeId;
+use c4izer_core::view::EdgeId;
 
 use crate::camera::{Camera, ScreenPoint};
 use crate::state::{Button, DrawList, Input, Key, MarkKind, Modifiers};
@@ -369,7 +369,7 @@ pub fn paint_items(list: &DrawList<'_>) -> Vec<PaintItem> {
         }
     }
     // P2-728: the key may be hidden.
-    let legend: &[c4rizer_core::scene::LegendEntry] = if list.hide_key { &[] } else { &scene.legend.entries };
+    let legend: &[c4izer_core::scene::LegendEntry] = if list.hide_key { &[] } else { &scene.legend.entries };
     for entry in legend {
         let source = Source::Scene(ItemKey::Legend);
         match &entry.swatch {
@@ -1511,7 +1511,7 @@ struct ZoomMotion {
 
 /// The id of the `ZoomMotion` in egui's temp data.
 fn zoom_motion_id() -> eframe::egui::Id {
-    eframe::egui::Id::unique("c4rizer-zoom-motion")
+    eframe::egui::Id::unique("c4izer-zoom-motion")
 }
 
 /// Records this frame's camera `zoom` before the canvas is painted; while
@@ -1556,7 +1556,7 @@ pub(crate) fn icon_image(asset: &Asset, width: f32, height: f32) -> Option<efram
         px
     };
     let (w, h) = (size(width), size(height));
-    let rgba = c4rizer_core::export::rasterize_asset(asset, w, h)?;
+    let rgba = c4izer_core::export::rasterize_asset(asset, w, h)?;
     Some(eframe::egui::ColorImage::from_rgba_unmultiplied(
         [w as usize, h as usize],
         &rgba,
@@ -1579,7 +1579,7 @@ fn icon_texture(
     type Cache = Arc<Mutex<BTreeMap<(Asset, u32, u32), Option<eframe::egui::TextureHandle>>>>;
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let key = (asset.clone(), width.round().max(1.0) as u32, height.round().max(1.0) as u32);
-    let cache: Cache = ctx.data_mut(|d| d.get_temp_mut_or_default::<Cache>(eframe::egui::Id::unique("c4rizer-icons")).clone());
+    let cache: Cache = ctx.data_mut(|d| d.get_temp_mut_or_default::<Cache>(eframe::egui::Id::unique("c4izer-icons")).clone());
     let mut cache = cache.lock().ok()?;
     if let Some(hit) = cache.get(&key) {
         return hit.clone();
@@ -1763,7 +1763,7 @@ pub fn inputs(ctx: &eframe::egui::Context, response: &eframe::egui::Response) ->
     // or off between frames is reported as `Key::Alt`. Read outside
     // `ctx.input`: the context's lock is not re-entrant.
     let (modifiers, pointer) = ctx.input(|i| (i.modifiers, i.pointer.interact_pos()));
-    let id = eframe::egui::Id::unique("c4rizer-alt-held");
+    let id = eframe::egui::Id::unique("c4izer-alt-held");
     let was = ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
     if modifiers.alt != was {
         ctx.data_mut(|d| d.insert_temp(id, modifiers.alt));
@@ -1824,11 +1824,11 @@ const BOLD_NAME: &str = "Inter-Bold";
 mod tests {
     use std::sync::atomic::AtomicBool;
 
-    use c4rizer_core::model::parse;
-    use c4rizer_core::pipeline::build_view;
-    use c4rizer_core::place::Keep;
-    use c4rizer_core::scene::{ItemKey, Scene};
-    use c4rizer_core::view::BoxId;
+    use c4izer_core::model::parse;
+    use c4izer_core::pipeline::build_view;
+    use c4izer_core::place::Keep;
+    use c4izer_core::scene::{ItemKey, Scene};
+    use c4izer_core::view::BoxId;
 
     use super::{PaintItem, Primitive, Source, paint_items};
     use crate::camera::{Camera, ScreenPoint};
@@ -1882,7 +1882,7 @@ mod tests {
         let enter = tab(MarkKind::Enterable);
         let outline = s.item_bounds(item).expect("box").inflate(super::MARK_GAP_PX);
         let cam = Camera::default();
-        let top_right = cam.to_screen(c4rizer_core::geom::Point::new(outline.max.x, outline.min.y));
+        let top_right = cam.to_screen(c4izer_core::geom::Point::new(outline.max.x, outline.min.y));
         let mk = super::mark_colours(s.mode);
         let block = enter
             .iter()
@@ -2044,8 +2044,8 @@ mod tests {
         let regular = &defs.families[&FontFamily::Name(super::REGULAR_FAMILY.into())];
         assert_eq!(regular.len(), 1, "{regular:?}");
         let bytes = |name: &str| (*defs.font_data[name].font).as_ref().to_vec();
-        assert_eq!(bytes(&regular[0]), c4rizer_core::scene::FONT_REGULAR);
-        assert_eq!(bytes(&bold[0]), c4rizer_core::scene::FONT_BOLD);
+        assert_eq!(bytes(&regular[0]), c4izer_core::scene::FONT_REGULAR);
+        assert_eq!(bytes(&bold[0]), c4izer_core::scene::FONT_BOLD);
     }
 
     /// The canvas inputs of one frame: a 400x300 canvas at (100, 100) in
@@ -2418,7 +2418,7 @@ mod tests {
     // (was every mark at 4.5:1 on white).
     #[test]
     fn edit_31_marks_contrast_with_page() {
-        use c4rizer_core::model::Mode;
+        use c4izer_core::model::Mode;
         for (mode, page) in [(Mode::Light, [0xff, 0xff, 0xff]), (Mode::Dark, [0x1e, 0x21, 0x24])] {
             let mk = super::mark_colours(mode);
             for (name, colour, floor) in [("mark", mk.mark, 4.5), ("hint", mk.hint, 3.0)] {

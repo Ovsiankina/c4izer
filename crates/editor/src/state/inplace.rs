@@ -3,12 +3,12 @@
 //! with, taken from the scene, so the field sits IN the shape. A field
 //! whose text is empty gets the slot it would take.
 //!
-//! Depends on: `state` (`TextField`), `c4rizer-core` (scene, label).
+//! Depends on: `state` (`TextField`), `c4izer-core` (scene, label).
 
-use c4rizer_core::geom::{Point, Rect};
-use c4rizer_core::label::{LABEL_FONT_PX, LABEL_LINE_PX, Weight};
-use c4rizer_core::model::Colour;
-use c4rizer_core::scene::{Align, ItemKey, Scene, TextBlock};
+use c4izer_core::geom::{Point, Rect};
+use c4izer_core::label::{LABEL_FONT_PX, LABEL_LINE_PX, Weight};
+use c4izer_core::model::Colour;
+use c4izer_core::scene::{Align, ItemKey, Scene, TextBlock};
 
 use super::TextField;
 
@@ -112,7 +112,7 @@ fn band(left: i32, right: i32, top: i32, lines: usize, line_px: i32) -> Rect {
 // symmetric about the name's centre; the scene's per-shape text area is
 // private to the core and the name is centred in it, so this matches it
 // on rectangles and stays inside on the other shapes.
-fn box_slots(b: &c4rizer_core::scene::SceneBox, fields: &[TextField]) -> Vec<Slot> {
+fn box_slots(b: &c4izer_core::scene::SceneBox, fields: &[TextField]) -> Vec<Slot> {
     let source = ItemKey::Box(b.id);
     let cx = b.name.at.x;
     let half = ((cx - b.rect.min.x).min(b.rect.max.x - cx) - PAD_PX).max(MIN_FIELD_PX / 4);
@@ -167,7 +167,7 @@ fn box_slots(b: &c4rizer_core::scene::SceneBox, fields: &[TextField]) -> Vec<Slo
 // DECISION: a step's label is edited as its description alone; its
 // leading step number is not shown while typing (the number is not part
 // of the written description).
-fn label_slots(scene: &Scene, edge: c4rizer_core::view::EdgeId, fields: &[TextField]) -> Vec<Slot> {
+fn label_slots(scene: &Scene, edge: c4izer_core::view::EdgeId, fields: &[TextField]) -> Vec<Slot> {
     let desc = index_of(fields, "description");
     let tech = index_of(fields, "technology");
     let has_tech = tech.is_some_and(|t| fields[t].original.is_some());

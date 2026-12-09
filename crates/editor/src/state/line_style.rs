@@ -3,10 +3,10 @@
 //! counterpart of `State::style_panel` and `Command::SetStyle`. Every
 //! write is one `edit::Edit` batch, one undo step.
 //!
-//! Depends on: `state`, `c4rizer-core` (edit, model, scene).
+//! Depends on: `state`, `c4izer-core` (edit, model, scene).
 
-use c4rizer_core::edit::{LineStyleProperty, LineStyleTarget, RelationshipRef};
-use c4rizer_core::model::{Colour, RelationshipId};
+use c4izer_core::edit::{LineStyleProperty, LineStyleTarget, RelationshipRef};
+use c4izer_core::model::{Colour, RelationshipId};
 
 use super::{Action, Effect, Selected, State};
 use crate::worker::ViewRef;

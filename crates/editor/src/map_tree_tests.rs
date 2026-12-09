@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use c4rizer_core::model::{Parsed, ViewKind, parse};
+use c4izer_core::model::{Parsed, ViewKind, parse};
 use eframe::egui;
 
 use crate::testutil::{bench, debug_build, many_views};

@@ -1,6 +1,6 @@
-// c4rizer diagram file: the prototype example (tests/data/example/workspace.dsl
+// c4izer diagram file: the prototype example (tests/data/example/workspace.dsl
 // plus layout.json) converted once by hand (DSL-12). Model and styles are
-// unchanged; each view carries its layout as c4rizer lines: subtitle, options,
+// unchanged; each view carries its layout as c4izer lines: subtitle, options,
 // `at` (box centre) and `size`. View keys as in the prototype.
 
 workspace "Atomanja" "Atomanja exists to put financial pressure on your tasks. Be accounted for. Be more productive." {

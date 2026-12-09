@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::{Mode, Shape};
-use c4rizer_core::scene::Scene;
+use c4izer_core::model::{Mode, Shape};
+use c4izer_core::scene::Scene;
 
 use crate::camera::Camera;
 use crate::canvas::{PaintItem, Primitive, Source, paint_items};
@@ -199,7 +199,7 @@ fn p2_433_export_uses_shown_mode() {
     assert!(sh.work.iter().any(|r| matches!(r.job, Job::Export { mode: Mode::Dark, .. })));
     let svg = std::fs::read_to_string(&out).expect("exported");
     assert!(svg.contains("#222222"), "{svg}");
-    assert_eq!(svg, c4rizer_core::export::svg(sh.scene()));
+    assert_eq!(svg, c4izer_core::export::svg(sh.scene()));
 }
 
 /// The SVG `<g>` lines of `class`, in order.
@@ -238,26 +238,26 @@ fn svg_opacity(group: &str) -> u8 {
 #[test]
 #[expect(clippy::too_many_lines, reason = "one walk over every scene item")]
 fn p2_436_draw_list_matches_svg() {
-    use c4rizer_core::scene::ItemKey;
+    use c4izer_core::scene::ItemKey;
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/styles/all_styles.dsl"))
         .expect("fixture");
     // As the editor parses it: through `parse_with` with the file's path,
     // so the local theme and icon files are read (P2-13, P2-409).
     let path = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/data/styles/all_styles.dsl"));
-    let parsed = c4rizer_core::model::parse_with(&text, Some(path), &mut c4rizer_core::model::FsLoader)
+    let parsed = c4izer_core::model::parse_with(&text, Some(path), &mut c4izer_core::model::FsLoader)
         .expect("fixture parses");
     assert!(parsed.model.assets.iter().any(|a| a.path == "icons/database.svg"));
     for mode in [Mode::Light, Mode::Dark] {
-        let build = c4rizer_core::pipeline::build_view_in(
+        let build = c4izer_core::pipeline::build_view_in(
             &parsed.model,
             "all",
-            &c4rizer_core::place::Keep::default(),
+            &c4izer_core::place::Keep::default(),
             mode,
             &AtomicBool::new(false),
         )
         .expect("builds");
         let scene = &build.scene;
-        let svg = c4rizer_core::export::svg(scene);
+        let svg = c4izer_core::export::svg(scene);
         let list = DrawList {
             scene: Some(scene),
             camera: Camera::default(),
@@ -387,8 +387,8 @@ const STORE_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="8" he
 #[test]
 fn p2_13_editor_opens_and_edits_themed_file() {
     use crate::state::{Button, Input, Modifiers};
-    use c4rizer_core::edit::{StyleProperty, StyleTarget};
-    use c4rizer_core::model::Colour;
+    use c4izer_core::edit::{StyleProperty, StyleTarget};
+    use c4izer_core::model::Colour;
     let dir = TempDir::new("styles-themes-themed");
     let path = dir.join("shop.dsl");
     std::fs::write(&path, THEMED).expect("fixture written");
@@ -447,14 +447,14 @@ const THICK: &str = r#"workspace {
 /// unstyled line 1.5px, as the SVG strokes them.
 #[test]
 fn p2_418_canvas_written_thickness_2_matches_svg() {
-    use c4rizer_core::scene::ItemKey;
+    use c4izer_core::scene::ItemKey;
     let dir = TempDir::new("thick");
     let path = dir.join("thick.dsl");
     std::fs::write(&path, THICK).expect("fixture written");
     let sh = Shell::open(&path);
     let list = sh.s.draw_list();
     let scene = list.scene.expect("a scene");
-    let svg = c4rizer_core::export::svg(scene);
+    let svg = c4izer_core::export::svg(scene);
     let items = paint_items(&list);
     let model = sh.s.model().expect("a parse");
     let groups = svg_groups(&svg, "line");

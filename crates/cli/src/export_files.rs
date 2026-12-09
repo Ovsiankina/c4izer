@@ -3,7 +3,7 @@
 //! file, by the CLI (`export`) and the editor's export (P3-431), so both
 //! write the same bytes under the same names.
 //!
-//! Depends on: `c4rizer-core`.
+//! Depends on: `c4izer-core`.
 
 // DECISION: the editor cannot depend on the CLI binary, and core's pub
 // surface is not the place for a CLI format list, so this file is
@@ -14,9 +14,9 @@ use std::ffi::OsString;
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 
-use c4rizer_core::export::{self, Flavour, text};
-use c4rizer_core::model::Model;
-use c4rizer_core::pipeline::AllViews;
+use c4izer_core::export::{self, Flavour, text};
+use c4izer_core::model::Model;
+use c4izer_core::pipeline::AllViews;
 
 /// The workspace the files are written from: its model and built views,
 /// the path it was read from (`None` for stdin) and its text when that is
@@ -110,14 +110,14 @@ const NAME_MAX: usize = 255;
 /// temporary file is created new: one already there (planted, or a
 /// symlink) is an error, never written through. On error the temporary
 /// file is removed and `path` is untouched.
-// DECISION: the temporary name is `.<name>.c4rizer-<pid>.tmp`, `<name>`
+// DECISION: the temporary name is `.<name>.c4izer-<pid>.tmp`, `<name>`
 // cut at a character boundary so the whole stays within 255 bytes.
 pub(crate) fn replace_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let dir = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
     let name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "the path names no file"))?;
-    let suffix = format!(".c4rizer-{}.tmp", std::process::id());
+    let suffix = format!(".c4izer-{}.tmp", std::process::id());
     let name = name.to_string_lossy();
     let room = NAME_MAX.saturating_sub(1 + suffix.len());
     let mut cut = name.len().min(room);
@@ -154,7 +154,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("c4rizer-export-files-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("c4izer-export-files-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -168,10 +168,10 @@ mod tests {
         let victim = dir.join("victim.txt");
         std::fs::write(&victim, "keep").unwrap();
         let out = dir.join("out.txt");
-        let tmp = dir.join(format!(".out.txt.c4rizer-{}.tmp", std::process::id()));
+        let tmp = dir.join(format!(".out.txt.c4izer-{}.tmp", std::process::id()));
         std::os::unix::fs::symlink(&victim, &tmp).unwrap();
         let err = replace_file(&out, b"new").unwrap_err();
-        assert!(err.to_string().contains(&format!(".out.txt.c4rizer-{}.tmp", std::process::id())), "{err}");
+        assert!(err.to_string().contains(&format!(".out.txt.c4izer-{}.tmp", std::process::id())), "{err}");
         assert_eq!(std::fs::read_to_string(&victim).unwrap(), "keep");
         assert!(!out.exists());
         let _ = std::fs::remove_dir_all(&dir);

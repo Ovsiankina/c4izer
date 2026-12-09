@@ -4,16 +4,16 @@
 //! which rewrites the view's `bridge` lines. Every edit is one batch, one
 //! undo step.
 //!
-//! Depends on: `state`, `c4rizer-core` (bridge, edit, model, scene).
+//! Depends on: `state`, `c4izer-core` (bridge, edit, model, scene).
 
 // DECISION: the crossing under the pointer is read from the shown scene
 // (`Scene::bridges`) and the new `bridge` lines from the shown build's
 // plan (`ViewPlan::bridges`) through `bridge::flipped`, so the menu, the
 // drawing and the file never disagree, as for buses.
 
-use c4rizer_core::bridge;
-use c4rizer_core::model::CrossingStyle;
-use c4rizer_core::view::EdgeId;
+use c4izer_core::bridge;
+use c4izer_core::model::CrossingStyle;
+use c4izer_core::view::EdgeId;
 
 use super::{Action, Effect, HIT_TOLERANCE_PX, MenuAction, MenuEntry, State, round_point};
 use crate::camera::ScreenPoint;

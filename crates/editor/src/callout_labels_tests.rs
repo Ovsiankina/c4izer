@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::model::LabelMode;
-use c4rizer_core::scene::{ItemKey, Scene};
+use c4izer_core::model::LabelMode;
+use c4izer_core::scene::{ItemKey, Scene};
 
 use crate::canvas::{Primitive, Source};
 use crate::files::{self, FileEvent, UiState};

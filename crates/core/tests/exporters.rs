@@ -5,9 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use c4rizer_core::export::{self, Flavour};
-use c4rizer_core::model::{self, FsLoader, Model};
-use c4rizer_core::pipeline::{self, AllViews};
+use c4izer_core::export::{self, Flavour};
+use c4izer_core::model::{self, FsLoader, Model};
+use c4izer_core::pipeline::{self, AllViews};
 
 /// The repository's `tests/data`.
 fn data() -> PathBuf {
@@ -47,7 +47,7 @@ fn reference(fixture: &str, format: &str, name: &str) -> String {
 
 /// A fresh scratch folder for test `name`.
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("c4rizer-exporters-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("c4izer-exporters-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -356,7 +356,7 @@ fn summary(m: &Model) -> Vec<String> {
 }
 
 /// Every file of `files` equals its reference in `format`, and the
-/// reference folder holds no file c4rizer did not write.
+/// reference folder holds no file c4izer did not write.
 fn assert_reference(fixture: &str, format: &str, files: &[(String, String)]) {
     let folder = data().join("phase3/reference").join(fixture).join(format);
     let mut expected: Vec<String> = std::fs::read_dir(&folder)
@@ -372,7 +372,7 @@ fn assert_reference(fixture: &str, format: &str, files: &[(String, String)]) {
         if *text != want {
             let line = text.lines().zip(want.lines()).position(|(a, b)| a != b);
             panic!(
-                "{fixture}/{format}/{name} differs at line {:?}:\n--- c4rizer\n{}\n--- structurizr\n{}",
+                "{fixture}/{format}/{name} differs at line {:?}:\n--- c4izer\n{}\n--- structurizr\n{}",
                 line.map(|l| l + 1),
                 line.and_then(|l| text.lines().nth(l)).unwrap_or("<end>"),
                 line.and_then(|l| want.lines().nth(l)).unwrap_or("<end>")
@@ -572,12 +572,12 @@ fn p3_415_json_properties_hold_dsl_and_inspection() {
     let props = j.get("properties").unwrap();
     let decoded = base64_decode(props.get("structurizr.dsl").unwrap().str());
     assert_eq!(decoded, source.as_bytes(), "structurizr.dsl is the root file, base64");
-    let violations = c4rizer_core::inspect::inspect(&m);
+    let violations = c4izer_core::inspect::inspect(&m);
     for (name, severity) in [
-        ("error", c4rizer_core::inspect::Severity::Error),
-        ("warning", c4rizer_core::inspect::Severity::Warning),
-        ("info", c4rizer_core::inspect::Severity::Info),
-        ("ignore", c4rizer_core::inspect::Severity::Ignore),
+        ("error", c4izer_core::inspect::Severity::Error),
+        ("warning", c4izer_core::inspect::Severity::Warning),
+        ("info", c4izer_core::inspect::Severity::Info),
+        ("ignore", c4izer_core::inspect::Severity::Ignore),
     ] {
         let n = violations.iter().filter(|v| v.severity == severity).count();
         let key = format!("structurizr.inspection.{name}");
@@ -693,7 +693,7 @@ fn p3_419_extends_json_base() {
     assert_eq!(webapp1.parent, Some(system1));
     let user = m.elements.iter().find(|e| e.name.value == "User").unwrap().id;
     assert!(m.relationships.iter().any(|r| r.source.value == user && r.destination.value == system1));
-    // A c4rizer JSON as a base gives the model it was written from.
+    // A c4izer JSON as a base gives the model it was written from.
     let dir = scratch("p3_419");
     let (base, all) = load("phase3/deployment.dsl");
     std::fs::write(dir.join("base.json"), export::json(&base, &all, None)).unwrap();
@@ -1037,7 +1037,7 @@ fn p3_418_hostile_json_never_injects() {
     // A scope outside the three values is left out.
     let m = read(&format!(r#"{{"configuration": {{"scope": "landscape{inject}"}}, "model": {{}}}}"#));
     assert!(m.configuration_scope.is_none());
-    assert_eq!(m.elements, [] as [c4rizer_core::model::Element; 0]);
+    assert_eq!(m.elements, [] as [c4izer_core::model::Element; 0]);
     // An order outside its grammar is left out: the step takes the next
     // number.
     let m = read(&wrap(
@@ -1125,7 +1125,7 @@ fn p3_416_json_keeps_perspectives_paper_size_and_default_view() {
     };
     assert_eq!(persp(&back.elements[0].perspectives), persp(&m.elements[0].perspectives));
     assert_eq!(persp(&back.relationships[0].perspectives), persp(&m.relationships[0].perspectives));
-    assert_ne!(m.relationships[0].perspectives, [] as [c4rizer_core::model::Perspective; 0]);
+    assert_ne!(m.relationships[0].perspectives, [] as [c4izer_core::model::Perspective; 0]);
     assert_eq!(back.view("ctx").unwrap().paper_size.map(|p| p.value), m.view("ctx").unwrap().paper_size.map(|p| p.value));
     assert!(back.view("ctx").unwrap().paper_size.is_some());
     assert!(back.view("all").unwrap().default.is_some());
@@ -1174,7 +1174,7 @@ fn p3_406_plantuml_group_icon() {
     assert!(text.contains("rectangle \"Back\\n\\n<img:#aa0000{scale=0.5}>\" <<Group-QmFjaw==>> as group1 {"), "{text}");
 }
 
-/// P3-416: identifiers c4rizer makes up (element, deployment group and
+/// P3-416: identifiers c4izer makes up (element, deployment group and
 /// instance ids) never take one the JSON writes.
 #[test]
 fn p3_416_made_up_ids_never_take_written_ones() {

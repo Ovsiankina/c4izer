@@ -13,7 +13,7 @@
 // DECISION: `->x`, `x->` and `->x->` count a relationship between
 // descendants as one between their ancestors, as Structurizr's implied
 // relationships do, unless `!impliedRelationships false`; `a->b` matches
-// relationships written between `a` and `b` only (c4rizer builds no
+// relationships written between `a` and `b` only (c4izer builds no
 // implied relationship objects).
 
 use std::collections::BTreeSet;
@@ -280,7 +280,7 @@ impl Builder<'_> {
     /// as that kind.
     // DECISION: Structurizr reads each operand on its own and intersects
     // or unites what they select; an element operand next to a
-    // relationship operand selects nothing useful there, so c4rizer reads
+    // relationship operand selects nothing useful there, so c4izer reads
     // every operand as the first one's kind, and a mismatched one is an
     // error naming it.
     pub(super) fn view_expression(&self, text: &str, span: Span) -> Result<Expression, ModelError> {

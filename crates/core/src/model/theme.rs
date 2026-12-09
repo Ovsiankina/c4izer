@@ -425,10 +425,10 @@ fn data_uri(uri: &str) -> Result<Option<(Mime, Vec<u8>)>, ModelErrorKind> {
     Ok(bytes.map(|bytes| (sniff(&bytes).unwrap_or(declared), bytes)))
 }
 
-/// The P2-3 notice subject of an icon Structurizr accepts and c4rizer
+/// The P2-3 notice subject of an icon Structurizr accepts and c4izer
 /// cannot draw (approver ruling 2026-11-17).
 fn undrawn(icon: &str) -> String {
-    format!("icon {icon} (not a PNG, JPEG or SVG image c4rizer can draw)")
+    format!("icon {icon} (not a PNG, JPEG or SVG image c4izer can draw)")
 }
 
 /// True when `path`'s name gives an `image/*` type, as Structurizr's
